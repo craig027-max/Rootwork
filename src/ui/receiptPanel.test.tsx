@@ -38,7 +38,7 @@ vi.mock('../core/receipts', async (importOriginal) => {
 import { App } from '../app/App';
 import { useWondralStore } from '../app/store';
 import { ReceiptPanel } from './ReceiptPanel';
-import { saveReceiptStudentName } from '../core/receipts';
+import { getLatestReceipt, saveReceiptStudentName } from '../core/receipts';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -102,6 +102,7 @@ describe('parent receipt on screen', () => {
     const css = readFileSync(join(process.cwd(), 'src/styles/app.css'), 'utf8');
     expect(css).toMatch(/\.ww-receipt \.ww-input\s*\{[^}]*min-height:\s*44px/);
     expect(css).toMatch(/\.ww-receipt-actions \.btn\s*\{[^}]*min-height:\s*44px/);
+    expect(css).toMatch(/\.ww-receipt dd\s*\{[^}]*overflow-wrap:\s*anywhere/);
   });
 
   it('saves an optional student name and downloads a PDF of the same receipt', async () => {
@@ -198,5 +199,43 @@ describe('a kid does not see the receipt', () => {
     expect(document.querySelector('[data-screen="parent-receipt"]')).toBeTruthy();
     expect(document.body.textContent).toContain('Visa ****4242');
     expect(document.body.textContent).toContain('$49.00');
+  });
+
+  it('shows the receipt once the webhook writes it, still behind the grown-up gate', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.mocked(getLatestReceipt).mockReset();
+      vi.mocked(getLatestReceipt).mockResolvedValueOnce(null).mockResolvedValueOnce(row);
+      useWondralStore.setState({ checkoutNotice: 'unlocked', view: 'dashboard', parentGateAt: null });
+      await show();
+      expect(document.querySelector('[data-screen="parent-gate"]')).toBeTruthy();
+      expect(document.querySelector('[data-screen="receipt-pending"]')).toBeNull();
+      expect(document.body.textContent).not.toContain('$49');
+      expect(document.body.textContent).not.toContain('Visa');
+
+      await act(async () => {
+        useWondralStore.setState({ parentGateAt: Date.now() });
+      });
+      await show();
+      expect(document.querySelector('[data-screen="receipt-pending"]')).toBeTruthy();
+      expect(document.body.textContent).toContain('will show here');
+      expect(document.body.textContent).not.toContain('$49');
+      expect(document.body.textContent).not.toContain('4242');
+      const again = [...document.querySelectorAll('button')].find((button) => button.textContent === 'Check again');
+      expect(again).toBeTruthy();
+      expect(again?.className).not.toContain('btn-sm');
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      expect(document.querySelector('[data-screen="parent-receipt"]')).toBeTruthy();
+      expect(document.body.textContent).toContain('Visa ****4242');
+      expect(document.body.textContent).toContain('$49.00');
+      expect(document.body.textContent).toContain('Thompson Education Apps LLC');
+    } finally {
+      vi.mocked(getLatestReceipt).mockReset();
+      vi.mocked(getLatestReceipt).mockImplementation(async () => row);
+      vi.useRealTimers();
+    }
   });
 });

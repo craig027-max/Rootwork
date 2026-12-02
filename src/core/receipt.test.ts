@@ -34,6 +34,9 @@ describe('receipt from a checkout record', () => {
     );
     expect(text).toContain('Receipt RW-1001');
     expect(text).toContain(`Item ${SINGLE_STUDENT_ANNUAL_ITEM}`);
+    expect(new TextDecoder('latin1').decode(receiptToPdf(buildReceipt(record())))).toContain(
+      '/Encoding /WinAnsiEncoding',
+    );
     expect(text).toContain('Purchase date 03/15/2026');
     expect(text).toContain('Service term 03/15/2026 to 03/15/2027');
     expect(text).toContain('Base price $49.00');

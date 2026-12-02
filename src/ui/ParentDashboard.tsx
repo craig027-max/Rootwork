@@ -4,6 +4,7 @@ import { seatLimit } from '../core/entitlement';
 import { hydrateActiveStudent } from '../core/hydrate';
 import { getAllStudentProgress } from '../core/progress';
 import { getLatestReceipt, type StoredReceipt } from '../core/receipts';
+import { pollLatestReceipt } from '../core/receiptWatch';
 import { AVATARS, DEFAULT_AVATAR } from '../data/avatars';
 import { Card } from './components/Card';
 import { Button } from './components/Button';
@@ -27,7 +28,12 @@ export function ParentDashboard() {
   const signOut = useWondralStore((s) => s.signOut);
   const entitlement = useWondralStore((s) => s.entitlement);
   const authUser = useWondralStore((s) => s.authUser);
+  const checkoutNotice = useWondralStore((s) => s.checkoutNotice);
   const [receipt, setReceipt] = useState<StoredReceipt | null>(null);
+  const [receiptError, setReceiptError] = useState(false);
+  const [receiptAttempt, setReceiptAttempt] = useState(0);
+  const purchaseReturn =
+    checkoutNotice === 'unlocking' || checkoutNotice === 'unlocked' || checkoutNotice === 'pending';
 
   // New purchases are one student. A stored row can still carry more seats
   // (an older multi grant). At the cap the add form is replaced by a notice.
@@ -45,16 +51,25 @@ export function ParentDashboard() {
     let cancelled = false;
     void (async () => {
       try {
-        const row = await getLatestReceipt(authUser.id);
-        if (!cancelled) setReceipt(row);
+        const row = await pollLatestReceipt(() => getLatestReceipt(authUser.id), {
+          attempts: purchaseReturn ? 6 : 1,
+        });
+        if (cancelled) return;
+        if (row) {
+          setReceipt(row);
+          setReceiptError(false);
+          return;
+        }
+        setReceiptError(false);
       } catch (err) {
         console.warn('[receipt] load failed', err);
+        if (!cancelled && purchaseReturn) setReceiptError(true);
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [authUser]);
+  }, [authUser, purchaseReturn, receiptAttempt]);
 
   useEffect(() => {
     let cancelled = false;
@@ -127,6 +142,25 @@ export function ParentDashboard() {
         <p className="ww-eyebrow">Parent dashboard</p>
         <h1 className="text-gradient-hero">Your learners</h1>
       </div>
+
+      {receipt ? (
+        <ReceiptPanel row={receipt} onSaved={setReceipt} />
+      ) : purchaseReturn || receiptError ? (
+        <Card className="ww-stack" data-screen="receipt-pending">
+          <div>
+            <p className="ww-eyebrow">Receipt</p>
+            <h2 className="text-gradient">Your purchase</h2>
+          </div>
+          <div className="ww-notice" role="status">
+            {receiptError
+              ? 'Could not load the receipt yet. It will show here when the payment finishes recording.'
+              : 'Payment received. Your receipt will show here when it finishes recording.'}
+          </div>
+          <Button type="button" onClick={() => setReceiptAttempt((n) => n + 1)}>
+            Check again
+          </Button>
+        </Card>
+      ) : null}
 
       {students.length === 0 ? (
         <div className="ww-notice">
@@ -210,8 +244,6 @@ export function ParentDashboard() {
           </Button>
         </Card>
       )}
-
-      {receipt ? <ReceiptPanel row={receipt} onSaved={setReceipt} /> : null}
 
       <div className="ww-row">
         <Button variant="ghost" onClick={() => void signOut()}>

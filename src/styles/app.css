@@ -3617,7 +3617,22 @@ button.ww-schip:focus-visible {
 }
 .ww-receipt dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-body);
+}
+@media (max-width: 480px) {
+  .ww-receipt {
+    grid-template-columns: 1fr;
+    gap: 2px 0;
+  }
+  .ww-receipt dd {
+    margin-bottom: 10px;
+  }
+}
+.ww-banner-dismiss {
+  min-width: 44px;
+  min-height: 44px;
 }
 .ww-receipt-label {
   font-family: var(--font-body);
