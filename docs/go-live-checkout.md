@@ -47,15 +47,16 @@ Do these in order. Do not flip the flags until a real test-mode purchase works. 
    - [ ] Craig: `supabase link` to the Wondral Words project, then `supabase db push` (or paste the SQL files in order). This has not been applied from here — there are no project credentials in this environment.
 
 7. **Receipts.** A paid Checkout session stores receipt number, amount, discount, tax, fee, card brand, and last 4. The parent dashboard (behind the grown-up gate) shows that receipt and downloads a one-page PDF. The student name is optional and is the only field a parent can edit. Seller line is Thompson Education Apps LLC. Support is support@wondral.app. No mailing address and no EIN.
-   - [x] Code: webhook insert, parent screen, PDF download, tests.
-   - [ ] Craig: this shows a real receipt only after step 6 is applied and a test purchase in step 9 writes a row. Purchases made before the migration have no receipt row.
+   - [x] Code: webhook insert, parent screen, PDF download, tests. The PDF uses WinAnsi so the item’s dash draws. On a phone the lines stack instead of running off the screen, and the receipt buttons stay at least 44px.
+   - [x] Code: after Checkout, the parent screen keeps looking for that row and shows it when the webhook writes it. Until then it says the receipt will show here, with no price and no card. The grown-up gate still covers it. Checked on a real screen with a test-mode receipt row (Visa, last 4 4242, $49.00). That check did not call Stripe.
+   - [ ] Craig: a receipt from a real test purchase shows only after step 6 is applied and step 9 writes a row. Purchases made before the migration have no receipt row.
 
 8. **Flags.** Leave them off.
    - [x] `CHECKOUT_ENABLED` and `VITE_CHECKOUT_ENABLED` are still unset in `.env.example` and `.dev.vars.example`.
    - [ ] Craig: set both to the string `true` only after step 9 passes, then redeploy so the browser bundle picks up the Vite flag.
 
 9. **Test mode, end to end.** Sign in as a parent, pass the grown-up check, choose Single Scholar, pay with Stripe’s test card `4242 4242 4242 4242` (any future expiry, any CVC, any postal code), and confirm the entitlement row is `tier=single`, `seats=1`, `status=active`, with `expires_at` one year out. Open the parent dashboard and confirm the receipt shows $49.00, Visa, and last 4 `4242`. Confirm a kid still cannot see a price or a buy button — the receipt sits behind the same grown-up gate as the paywall.
-   - [x] Code path, with mocks (no test key is available here): create session → `checkout.session.completed` → entitlement + receipt PDF. A second delivery does not write a second row. A full refund sets `status=refunded`. After a mocked success the app opens the gated parent dashboard.
+   - [x] Code path, with mocks (no test key is available here): create session → `checkout.session.completed` → entitlement + receipt on the parent screen and in the PDF. A second delivery does not write a second row. A full refund sets `status=refunded`. After a mocked success the app opens the gated parent dashboard, and the receipt appears once the row exists.
    - [ ] Craig: run that same path on `words.wondral.app` with the test-mode secrets. The agent did not call Stripe.
 
 10. **Privacy and Terms.** Re-read both pages on `words.wondral.app` against what the app actually stores and charges. The public refund page stays unmerged until Craig accepts its wording.
@@ -72,7 +73,7 @@ Do these in order. Do not flip the flags until a real test-mode purchase works. 
 
 ## Still only Craig
 
-The code steps above are done. Checkout stays off. This environment has no Stripe account, no test price id, and no Supabase project credentials, so none of these were done from here:
+The code steps above are done, including the parent receipt showing on screen after the webhook writes the row. Checkout stays off. This environment has no Stripe account, no test price id, and no Supabase project credentials, so none of these were done from here:
 
 - Create the Stripe account (step 1) and the test-mode $49 one-time Price (step 2). Put that `price_…` id in `STRIPE_PRICE_SINGLE`.
 - Set the shortened statement descriptor to `WW` (step 3).

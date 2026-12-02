@@ -50,12 +50,10 @@ function CheckoutBanner({
                 : 'Checkout cancelled — you haven’t been charged.'}
         </span>
         {notice === 'pending' ? (
-          <Button size="sm" onClick={onRetry}>
-            Check again
-          </Button>
+          <Button onClick={onRetry}>Check again</Button>
         ) : null}
         {dismissible ? (
-          <Button variant="ghost" size="sm" onClick={onDismiss} aria-label="Dismiss">
+          <Button variant="ghost" className="ww-banner-dismiss" onClick={onDismiss} aria-label="Dismiss">
             ✕
           </Button>
         ) : null}
