@@ -22,24 +22,23 @@ export function Grownups() {
         <p className="ww-eyebrow">For grown-ups</p>
         <h1 className="text-gradient-hero">Parent account</h1>
         <p className="ww-muted">
-          Sign in with the account you bought on the web, or unlock the full set from here.
-          Kids keep the free starter roots either way.
+          {showUpgrade
+            ? 'The plan is next. Kids keep the free starter roots either way.'
+            : 'Your learners and receipt are on the dashboard. Kids keep the free starter roots either way.'}
         </p>
       </div>
       <div className="ww-row" style={{ flexWrap: 'wrap' }}>
+        {showUpgrade ? <Button onClick={requestUpgrade}>Go Premium</Button> : null}
         {signedIn ? (
-          <>
-            <Button onClick={() => setView('dashboard')}>Dashboard</Button>
-            <Button variant="ghost" onClick={() => void signOut()}>
-              Sign out
-            </Button>
-          </>
+          <Button variant={showUpgrade ? 'ghost' : 'spark'} onClick={() => setView('dashboard')}>
+            Dashboard
+          </Button>
         ) : (
-          <Button onClick={() => setView('auth')}>Sign in</Button>
+          <Button variant="ghost" onClick={() => setView('auth')}>Sign in</Button>
         )}
-        {showUpgrade ? (
-          <Button variant={signedIn ? 'spark' : 'ghost'} onClick={requestUpgrade}>
-            Go Premium
+        {signedIn ? (
+          <Button variant="ghost" onClick={() => void signOut()}>
+            Sign out
           </Button>
         ) : null}
       </div>

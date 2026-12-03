@@ -1,0 +1,212 @@
+/** @vitest-environment happy-dom */
+import { act } from 'react';
+import { createRoot, type Root as ReactRoot } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { isEntitlementActive } from '../core/entitlement';
+import type { Entitlement } from '../core/supabase';
+
+vi.mock('../app/hooks', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../app/hooks')>();
+  const { useWondralStore } = await import('../app/store');
+  const { isEntitlementActive: active } = await import('../core/entitlement');
+  return {
+    ...actual,
+    hasSupabaseConfig: true,
+    useShowUpgrade: () => {
+      const s = useWondralStore.getState();
+      return s.authStatus !== 'loading' && !active(s.entitlement);
+    },
+  };
+});
+
+import { App } from '../app/App';
+import { useWondralStore } from '../app/store';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+function entitlement(): Entitlement {
+  return {
+    id: 'ent',
+    parent_id: 'parent',
+    tier: 'single',
+    seats: 1,
+    status: 'active',
+    source: 'stripe',
+    stripe_customer_id: 'cus_test',
+    stripe_payment_intent_id: 'pi_test',
+    granted_at: '2026-01-01T00:00:00.000Z',
+    expires_at: '2027-01-01T00:00:00.000Z',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z',
+  };
+}
+
+function sumAnswer(root: ParentNode): string {
+  const match = (root.textContent ?? '').match(/What is (\d+) \+ (\d+)\?/);
+  if (!match) throw new Error('gate did not ask a sum');
+  return String(Number(match[1]) + Number(match[2]));
+}
+
+describe('first launch reaches the plan', () => {
+  let reactRoot: ReactRoot | null = null;
+  let host: HTMLDivElement | null = null;
+  const snapshot = useWondralStore.getState();
+
+  beforeEach(() => {
+    HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
+    useWondralStore.setState({
+      ...snapshot,
+      authStatus: 'signed-out',
+      authUser: null,
+      profile: null,
+      entitlement: null,
+      entitlementLoaded: true,
+      view: 'home',
+      parentGateAt: null,
+      pendingUpgrade: false,
+      askOpen: false,
+      checkoutNotice: null,
+      students: [],
+    });
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    reactRoot = createRoot(host);
+  });
+
+  afterEach(() => {
+    act(() => {
+      reactRoot?.unmount();
+    });
+    host?.remove();
+    useWondralStore.setState(snapshot, true);
+  });
+
+  async function show() {
+    await act(async () => {
+      reactRoot?.render(<App />);
+    });
+  }
+
+  async function click(el: Element | null) {
+    if (!el) throw new Error('missing click target');
+    await act(async () => {
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+  }
+
+  async function clickText(label: string) {
+    const button = [...document.querySelectorAll('button')].find((el) => el.textContent === label);
+    await click(button ?? null);
+  }
+
+  async function fillGate(value: string) {
+    const input = document.querySelector('#ww-gate-answer');
+    if (!(input instanceof HTMLInputElement)) throw new Error('missing gate input');
+    await act(async () => {
+      const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+      proto?.set?.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
+  async function passGate() {
+    const gate = document.querySelector('[data-screen="parent-gate"]');
+    if (!gate) throw new Error('missing gate');
+    await fillGate(sumAnswer(gate));
+    await clickText('Continue');
+  }
+
+  it('walks home → grown-up check → plan, with checkout closed', async () => {
+    await show();
+    expect(document.body.textContent).toContain('For grown-ups');
+    expect(document.body.textContent).not.toMatch(/\$|Sign in|Choose/);
+
+    await clickText('For grown-ups');
+    expect(useWondralStore.getState().view).toBe('paywall');
+    const gate = document.querySelector('[data-screen="parent-gate"]');
+    expect(gate?.textContent).toContain('continue to the plan');
+    expect(gate?.textContent).not.toMatch(/\$|Sign in|Choose|Go Premium/);
+
+    await passGate();
+    const plan = document.querySelector('[data-screen="paywall"]');
+    const path = document.querySelector('[data-screen="parent-path"]');
+    expect(plan?.textContent).toContain('Single Scholar');
+    expect(plan?.textContent).toContain('$49 / year');
+    expect(plan?.textContent).toContain('Purchases aren’t open yet');
+    expect(plan?.textContent).toContain('Paid plans are nonrefundable');
+    expect(plan?.textContent).not.toContain('Choose');
+    expect(plan?.textContent).not.toContain('Family');
+    expect(path?.querySelector('[data-step="gate"]')?.getAttribute('data-state')).toBe('done');
+    expect(path?.querySelector('[data-step="plan"]')?.getAttribute('data-state')).toBe('now');
+    expect(path?.querySelector('[data-step="checkout"]')?.getAttribute('data-state')).toBe('closed');
+    expect(path?.textContent).toContain('1.');
+    expect(path?.textContent).toContain('4.');
+    expect(path?.querySelector('[data-step="unlocked"]')?.textContent).toContain('Then add one student');
+    const buttons = [...(plan?.querySelectorAll('button') ?? [])];
+    expect(buttons.map((button) => button.textContent)).toEqual([
+      'Sign in',
+      'Parent account',
+      'Back to learning',
+    ]);
+    for (const button of buttons) expect(button.className).not.toContain('btn-sm');
+
+    await clickText('Sign in');
+    expect(useWondralStore.getState().view).toBe('auth');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+    expect(document.querySelector('[data-screen="upgrade-return"]')).toBeNull();
+    expect(document.body.textContent).toContain('Welcome back');
+    expect(document.body.textContent).not.toContain('$49');
+  });
+
+  it('keeps the account one step from the plan, and Go Premium still returns', async () => {
+    await show();
+    await clickText('For grown-ups');
+    await passGate();
+    await clickText('Parent account');
+    const hub = document.querySelector('[data-screen="grownups"]');
+    expect(hub?.textContent).toContain('The plan is next');
+    expect(hub?.textContent).toContain('Go Premium');
+    expect(hub?.textContent).toContain('Sign in');
+    expect(hub?.textContent).not.toContain('$49');
+    const buttons = [...(hub?.querySelectorAll('button') ?? [])];
+    for (const button of buttons) expect(button.className).not.toContain('btn-sm');
+
+    await clickText('Go Premium');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
+    expect(document.body.textContent).toContain('Create a parent account');
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
+      'bring you back to the plan',
+    );
+    expect(document.body.textContent).not.toContain('$49');
+  });
+
+  it('opens learners for a paid parent, and says the account is unlocked', async () => {
+    const row = entitlement();
+    expect(isEntitlementActive(row)).toBe(true);
+    useWondralStore.setState({
+      authStatus: 'authenticated',
+      authUser: { id: 'parent', email: 'parent@example.com', isAnonymous: false },
+      entitlement: row,
+      entitlementLoaded: true,
+    });
+    await show();
+    await clickText('For grown-ups');
+    expect(useWondralStore.getState().view).toBe('dashboard');
+    expect(document.body.textContent).toContain('your learners');
+    expect(document.body.textContent).not.toMatch(/\$|Choose|Go Premium/);
+
+    await passGate();
+    const unlocked = document.querySelector('[data-screen="unlocked"]');
+    expect(unlocked?.textContent).toContain('You’re unlocked');
+    expect(unlocked?.textContent).toContain('one student');
+    expect(document.body.textContent).toContain('Add student');
+    expect(document.body.textContent).not.toContain('See the plan');
+    expect(document.body.textContent).not.toContain('$49');
+    expect(document.body.textContent).toContain('Privacy');
+    expect(document.body.textContent).toContain('Terms');
+    const buttons = [...document.querySelectorAll('button')].filter(
+      (button) => button.textContent === 'Add student' || button.textContent === 'Back to learning',
+    );
+    for (const button of buttons) expect(button.className).not.toContain('btn-sm');
+  });
+});

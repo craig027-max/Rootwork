@@ -68,12 +68,16 @@ Do these in order. Do not flip the flags until a real test-mode purchase works. 
    - [ ] Craig: revisit only if a store listing is ever proposed. Not part of turning checkout on.
 
 12. **Upgrade return.** A grown-up who taps Go Premium, then still has to sign in or give consent, comes back to the Single Scholar paywall. The paywall stays behind the grown-up gate. With the checkout flags off it still says purchases aren’t open and shows no buy button. Back to learning, the logo, and sign-out drop the request. A plain Sign in does not open the paywall. The test-mode price id stays in `STRIPE_PRICE_SINGLE` (no live price id is hard-coded). The webhook, Pages Functions, and the on-screen receipt from a mocked test purchase were already in the repo.
-    - [x] Code and a screen test. Checkout flags stay unset.
-    - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
+   - [x] Code and a screen test. Checkout flags stay unset.
+   - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
+
+13. **Paywall and onboarding.** From the first launch, For grown-ups goes through the grown-up check and then to the Single Scholar plan. The plan lists four steps: the check (done), this plan (now), checkout, and unlocked. With the checkout flags off, checkout says it is not open yet and there is still no buy button. Sign in on that screen is a plain sign-in. It does not come back to the plan. Parent account is one step away, and Go Premium from there still returns after the account and consent. When purchases are open, the plan button starts checkout only after the account and consent exist. A new parent creates the account first. After a purchase, the parent dashboard says the account is unlocked and to add the one student. A paid parent’s For grown-ups door opens the learners, not the plan. Grown-up gates and 44px controls stay. The $49 amount, both checkout flags, and the Privacy and Terms pages stay as they are.
+   - [x] Code and a screen test. Checkout flags stay unset. The open-checkout button was checked with a mock. That check did not call Stripe.
+   - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
 
 ## Still only Craig
 
-The code steps above are done, including the parent receipt showing on screen after the webhook writes the row. Checkout stays off. This environment has no Stripe account, no test price id, and no Supabase project credentials, so none of these were done from here:
+The code steps above are done, including the parent path from the first launch through the plan to an unlocked learner. Checkout stays off. This environment has no Stripe account, no test price id, and no Supabase project credentials, so none of these were done from here:
 
 - Create the Stripe account (step 1) and the test-mode $49 one-time Price (step 2). Put that `price_…` id in `STRIPE_PRICE_SINGLE`.
 - Set the shortened statement descriptor to `WW` (step 3).
