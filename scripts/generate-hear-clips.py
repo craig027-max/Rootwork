@@ -51,6 +51,34 @@ BEAT_TRIM_AF = (
 )
 ROW = re.compile(r"\{\s*t:(\d+)\s*,\s*root:'([^']+)'\s*,\s*say:'([^']+)'")
 
+# --- Stress in the spoken sound beat -------------------------------------
+# The card guide marks stress with capitals (BY-oh, muh-TUR, suh-LOOT).
+# Jenny never sees capitals: the guide is lowercased and space-joined, and
+# uppercasing a syllable makes her spell it out (TUR -> T-U-R). edge-tts
+# also rejects custom SSML, so stress can only be steered with plain text,
+# punctuation, and the per-call rate / pitch / volume parameters.
+#
+# Catalog fact (parsed from the guides, not hand-listed): ~144 multi-syllable
+# roots stress the FIRST syllable and Jenny already does that by default, so
+# those clips are left exactly as they were. Only a guide whose capitals sit
+# on a later syllable gets special handling:
+#
+#   * Comma form (default for non-initial stress): a comma before the stressed
+#     syllable ("muh, tur"). Measured fix for Matur (muh-TUR).
+#   * Rate-split baking (STRESS_SPLIT_ROOTS): the comma did not move Salut
+#     (suh-LOOT), so each syllable is its own edge-tts call. Unstressed
+#     syllables end in "." at STRESS_SPLIT_UNSTRESSED (faster, lower, softer);
+#     the stressed syllable ends in "!" at STRESS_SPLIT_STRESSED (slower).
+#     They are joined with STRESS_SPLIT_GAP_S of silence.
+#
+# Keep the comma form in lockstep with stressedPronunciation() in
+# src/core/speak.ts. Check results with scripts/qa/measure-stress.py.
+STRESS_COMMA = ","
+STRESS_SPLIT_ROOTS = frozenset({"salut"})
+STRESS_SPLIT_GAP_S = 0.08
+STRESS_SPLIT_UNSTRESSED = {"rate": "+25%", "pitch": "-20Hz", "volume": "-20%", "end": "."}
+STRESS_SPLIT_STRESSED = {"rate": "-25%", "pitch": "+0Hz", "volume": "+0%", "end": "!"}
+
 
 # Keep in lockstep with NAME_SPOKEN in src/core/speak.ts.
 # Jenny expands bare abbreviations (Sat→Saturday, Oct→October, …) and
@@ -210,6 +238,54 @@ def speakable_pronunciation(say: str) -> str:
     return " ".join(parts)
 
 
+def guide_syllables(say: str) -> list[str]:
+    # Keep in lockstep with guideSyllables() in src/core/speak.ts.
+    spoken = re.sub(r"[·•]", "-", say)
+    return [part for part in re.split(r"[-\s]+", spoken.strip()) if part]
+
+
+def stressed_index(say: str) -> int:
+    # Keep in lockstep with stressedSyllableIndex() in src/core/speak.ts.
+    # Index of the one all-capital syllable, or -1 (no / ambiguous marking,
+    # or a one-syllable guide).
+    parts = guide_syllables(say)
+    if len(parts) < 2:
+        return -1
+    caps = [
+        i
+        for i, part in enumerate(parts)
+        if part == part.upper() and any(ch.isalpha() for ch in part)
+    ]
+    return caps[0] if len(caps) == 1 else -1
+
+
+def spoken_syllables(say: str) -> list[str]:
+    return [
+        SPEAKABLE_SYLLABLES.get(part.lower(), part.lower())
+        for part in guide_syllables(say)
+    ]
+
+
+def has_noninitial_stress(say: str) -> bool:
+    return stressed_index(say) > 0
+
+
+def stressed_pronunciation(say: str) -> str:
+    # Keep in lockstep with stressedPronunciation() in src/core/speak.ts.
+    # Non-initial stress: comma before the stressed syllable ("muh, tur").
+    # Everything else: the plain lowercase guide, byte-for-byte as before.
+    idx = stressed_index(say)
+    if idx <= 0:
+        return speakable_pronunciation(say)
+    out = ""
+    for i, syl in enumerate(spoken_syllables(say)):
+        if i == idx:
+            out = f"{out}{STRESS_COMMA} {syl}"
+        else:
+            out = f"{out} {syl}" if out else syl
+    return out
+
+
 def spoken_name(root: str) -> str:
     # Keep in lockstep with spokenName() in src/core/speak.ts.
     return NAME_SPOKEN.get(root.strip().lower(), root)
@@ -219,7 +295,7 @@ def utterance_text(root: str, say: str) -> str:
     # Keep in lockstep with utteranceText() in src/core/speak.ts.
     # `{spoken name}. … {spoken sound}. … The letters {A. B. C.}` — not raw card say.
     name = spoken_name(root)
-    spoken = speakable_pronunciation(say)
+    spoken = stressed_pronunciation(say)
     letters = letter_names(root)
     if not spoken:
         return f"{name}. {HEAR_BEAT_PAUSE} The letters {letters}"
@@ -352,16 +428,82 @@ async def _save_beat(text: str, dest: Path, sem: asyncio.Semaphore) -> None:
     raise last_error if last_error else RuntimeError("beat bake failed")
 
 
+async def _save_syllable(
+    text: str, dest: Path, sem: asyncio.Semaphore, cfg: dict[str, str]
+) -> None:
+    edge_tts = _edge_tts()
+    last_error: Exception | None = None
+    for attempt in range(3):
+        try:
+            async with sem:
+                await edge_tts.Communicate(
+                    f"{text}{cfg['end']}",
+                    VOICE,
+                    rate=cfg["rate"],
+                    pitch=cfg["pitch"],
+                    volume=cfg["volume"],
+                ).save(str(dest))
+            return
+        except Exception as error:  # noqa: BLE001 — retry transient Edge TTS drops
+            last_error = error
+            await asyncio.sleep(1.5 * (attempt + 1))
+    raise last_error if last_error else RuntimeError("syllable bake failed")
+
+
+def join_syllables(paths: list[Path], dest: Path) -> None:
+    # Trim each syllable, then join with STRESS_SPLIT_GAP_S of silence.
+    inputs: list[str] = []
+    for path in paths:
+        inputs.extend(["-i", str(path)])
+    parts = [f"[{i}:a]{BEAT_TRIM_AF}[a{i}]" for i in range(len(paths))]
+    gaps = [
+        f"anullsrc=r=24000:cl=mono:d={STRESS_SPLIT_GAP_S}[g{i}]"
+        for i in range(len(paths) - 1)
+    ]
+    chain = ""
+    for i in range(len(paths)):
+        chain += f"[a{i}]"
+        if i < len(paths) - 1:
+            chain += f"[g{i}]"
+    filt = ";".join(gaps + parts) + f";{chain}concat=n={2 * len(paths) - 1}:v=0:a=1[out]"
+    subprocess.run(
+        [
+            "ffmpeg", "-y", *inputs, "-filter_complex", filt, "-map", "[out]",
+            "-ar", "24000", "-ac", "1", str(dest),
+        ],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+
+
+async def bake_split_sound(
+    say: str, dest: Path, sem: asyncio.Semaphore, tmp: Path
+) -> None:
+    # Rate-split baking: one edge-tts call per syllable (see STRESS_SPLIT_*).
+    idx = stressed_index(say)
+    paths = []
+    for i, syl in enumerate(spoken_syllables(say)):
+        raw = tmp / f"syl{i}.mp3"
+        cfg = STRESS_SPLIT_STRESSED if i == idx else STRESS_SPLIT_UNSTRESSED
+        await _save_syllable(syl, raw, sem, cfg)
+        paths.append(raw)
+    join_syllables(paths, dest)
+
+
 async def bake_one(
     root: str, say: str, dest: Path, sem: asyncio.Semaphore
 ) -> str:
     text = utterance_text(root, say)
     beats = utterance_beats(text)
+    split_sound = root.strip().lower() in STRESS_SPLIT_ROOTS and has_noninitial_stress(say)
     with tempfile.TemporaryDirectory() as tmp:
         paths = []
         for index, beat in enumerate(beats):
-            raw = Path(tmp) / f"beat{index}.mp3"
-            await _save_beat(beat, raw, sem)
+            ext = "wav" if (split_sound and index == 1) else "mp3"
+            raw = Path(tmp) / f"beat{index}.{ext}"
+            if split_sound and index == 1:
+                await bake_split_sound(say, raw, sem, Path(tmp))
+            else:
+                await _save_beat(beat, raw, sem)
             paths.append(raw)
         stitch_beats(paths, dest)
     return text
@@ -376,6 +518,17 @@ async def main() -> None:
         help="Only these tiers (repeatable). Default: all catalog roots.",
     )
     parser.add_argument("--force", action="store_true", help="Regenerate existing files")
+    parser.add_argument(
+        "--only",
+        action="append",
+        help="Bake only these clip ids (repeatable; implies overwrite). "
+        "The manifest still lists every catalog root.",
+    )
+    parser.add_argument(
+        "--noninitial-stress",
+        action="store_true",
+        help="Bake only roots whose guide stresses a non-first syllable.",
+    )
     parser.add_argument(
         "--list",
         action="store_true",
@@ -402,7 +555,12 @@ async def main() -> None:
     for _tier, root, say, clip_id in rows:
         ids.append(clip_id)
         dest = OUT_DIR / f"{clip_id}.mp3"
-        if dest.exists() and dest.stat().st_size > 500 and not args.force:
+        if args.noninitial_stress and not has_noninitial_stress(say):
+            continue
+        if args.only and clip_id not in args.only:
+            continue
+        keep = dest.exists() and dest.stat().st_size > 500
+        if keep and not (args.force or args.only or args.noninitial_stress):
             continue
         jobs.append(bake_one(root, say, dest, sem))
 

@@ -16,6 +16,9 @@ import {
   SPEAKABLE_SYLLABLES,
   speakablePronunciation,
   spokenName,
+  guideSyllables,
+  stressedPronunciation,
+  stressedSyllableIndex,
   speakRoot,
   speakYes,
   stopSpeaking,
@@ -105,6 +108,64 @@ describe('NAME_SPOKEN', () => {
     expect(spokenName('Arch')).toBe('ark');
     expect(spokenName('Luc')).toBe('loose');
     expect(spokenName('Bio')).toBe('Bio');
+  });
+});
+
+describe('stressed pronunciation (non-initial stress)', () => {
+  const NON_INITIAL = ROOTS.filter((r) => stressedSyllableIndex(r.say) > 0).map(
+    (r) => r.root,
+  );
+
+  it('finds the stressed syllable from the capitals in the guide', () => {
+    expect(guideSyllables('muh-TUR')).toEqual(['muh', 'TUR']);
+    expect(stressedSyllableIndex('muh-TUR')).toBe(1);
+    expect(stressedSyllableIndex('suh-LOOT')).toBe(1);
+    expect(stressedSyllableIndex('BY-oh')).toBe(0);
+    expect(stressedSyllableIndex('THAN-uh-toh')).toBe(0);
+    expect(stressedSyllableIndex('uh-LUR-ee')).toBe(1);
+    expect(stressedSyllableIndex('PORT')).toBe(-1);
+    expect(stressedSyllableIndex('muh-tur')).toBe(-1);
+    expect(stressedSyllableIndex('MUH-TUR')).toBe(-1);
+  });
+
+  it('puts a comma before a non-first stressed syllable, lowercase, never capitals', () => {
+    expect(stressedPronunciation('muh-TUR')).toBe('muh, tur');
+    expect(stressedPronunciation('suh-LOOT')).toBe('suh, loot');
+    expect(stressedPronunciation('uh-LUR-ee')).toBe('uh, lur ee');
+    expect(stressedPronunciation('muh-TUR')).not.toMatch(/[A-Z]/);
+  });
+
+  it('leaves first-syllable, one-syllable and unmarked guides exactly as before', () => {
+    for (const say of ['BY-oh', 'JEE-oh', 'THAN-uh-toh', 'PORT', 'AH-kwuh', 'muh-tur']) {
+      expect(stressedPronunciation(say), say).toBe(speakablePronunciation(say));
+    }
+  });
+
+  it('changes only Matur and Salut across the whole catalog', () => {
+    expect([...NON_INITIAL].sort()).toEqual(['Matur', 'Salut']);
+    for (const r of ROOTS) {
+      if (NON_INITIAL.includes(r.root)) continue;
+      expect(stressedPronunciation(r.say), r.root).toBe(speakablePronunciation(r.say));
+    }
+  });
+
+  it('feeds the comma form into the Matur and Salut Hear lines', () => {
+    expect(utteranceText('Matur', 'muh-TUR')).toBe(
+      `Matur. ${HEAR_BEAT_PAUSE} muh, tur. ${HEAR_BEAT_PAUSE} The letters M. A. T. U. R.`,
+    );
+    expect(utteranceText('Salut', 'suh-LOOT')).toBe(
+      `Salut. ${HEAR_BEAT_PAUSE} suh, loot. ${HEAR_BEAT_PAUSE} The letters S. A. L. U. T.`,
+    );
+  });
+
+  it('keeps the baker script in lockstep (comma mark and rate-split roots)', () => {
+    const script = readFileSync(
+      join(__dirname, '..', '..', 'scripts', 'generate-hear-clips.py'),
+      'utf8',
+    );
+    expect(script).toContain('STRESS_COMMA = ","');
+    expect(script).toContain('STRESS_SPLIT_ROOTS = frozenset({"salut"})');
+    expect(script).toContain('def stressed_pronunciation(');
   });
 });
 
@@ -241,7 +302,7 @@ describe('utteranceText', () => {
   it('builds name + spoken sound + letters for every catalog root without changing on-card say', () => {
     const cardSay = Object.fromEntries(ROOTS.map((r) => [r.root, r.say]));
     for (const r of ROOTS) {
-      const spoken = speakablePronunciation(r.say);
+      const spoken = stressedPronunciation(r.say);
       const name = spokenName(r.root);
       const line = utteranceText(r.root, r.say);
       expect(line, r.root).toBe(
