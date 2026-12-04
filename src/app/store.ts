@@ -25,6 +25,7 @@ import {
   type DailyRun,
 } from '../core/daily';
 import { parseRushRecap, type RushRecap, type RushRecapLine } from '../core/rushRecap';
+import { loadRepeatMissBook, type RepeatMissBook } from '../core/repeatMiss';
 import {
   EMPTY_STATS,
   bumpStreak,
@@ -60,6 +61,7 @@ export type AppView =
   | 'auth'
   | 'consent'
   | 'dashboard'
+  | 'report'
   | 'paywall'
   | 'grownups'
   | 'privacy'
@@ -273,6 +275,31 @@ function loadRushRecap(studentId: string | null): RushRecap | null {
   } catch {
     return null;
   }
+}
+
+/** localStorage key for one learner's saved stats. */
+export function storedLearnerStatsKey(studentId: string | null): string {
+  return statsKey(studentId);
+}
+
+/**
+ * Learning already saved for one student (or free-play when studentId is null).
+ * Reads this device only — the progress report must not start a new request.
+ */
+export function readStoredLearner(studentId: string | null): {
+  progress: RootProgress;
+  stats: GameStats;
+  dailyRun: DailyRun | null;
+  rushRecap: RushRecap | null;
+  repeatMiss: RepeatMissBook;
+} {
+  return {
+    progress: loadProgress(studentId),
+    stats: loadStats(studentId),
+    dailyRun: loadDailyRun(studentId),
+    rushRecap: loadRushRecap(studentId),
+    repeatMiss: loadRepeatMissBook(studentId),
+  };
 }
 
 function persistRushRecap(recap: RushRecap | null, studentId: string | null): void {

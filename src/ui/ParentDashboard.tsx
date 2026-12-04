@@ -267,6 +267,9 @@ export function ParentDashboard() {
         <LegalLink page="terms">Terms</LegalLink>
       </p>
       <div className="ww-row">
+        <Button variant="ghost" onClick={() => setView('report')}>
+          Progress report
+        </Button>
         <Button variant="ghost" onClick={() => void signOut()}>
           Sign out
         </Button>

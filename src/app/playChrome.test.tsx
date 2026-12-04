@@ -71,6 +71,7 @@ describe('a kid cannot open an account or a purchase while playing', () => {
     expect(showAccountChrome('daily')).toBe(false);
     expect(showAccountChrome('paywall')).toBe(true);
     expect(showAccountChrome('grownups')).toBe(true);
+    expect(showAccountChrome('report')).toBe(true);
 
     await show(<App />);
     expect(buttons()).toContain('For grown-ups');
