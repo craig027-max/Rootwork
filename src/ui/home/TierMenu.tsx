@@ -191,13 +191,6 @@ export function TierMenu({
         type="button"
         role="option"
         aria-selected={sel}
-        aria-label={
-          locked
-            ? `${name} · Locked`
-            : playNow
-              ? `${name} · Play`
-              : `${name} · ${it.done} of ${it.total} roots`
-        }
         tabIndex={sel ? 0 : -1}
         className={`ww-garden-bed${sel ? ' sel' : ''}${playNow ? ' play' : ''}${
           locked ? ' is-locked' : ''
@@ -234,9 +227,12 @@ export function TierMenu({
           <span className="ww-garden-sub">{sub}</span>
         </span>
         {!it.locked && !playNow && !it.missName && it.pct === 100 ? (
-          <span className="ww-garden-stars" aria-label={`${it.stars} of 5 stars`}>
-            {'★'.repeat(it.stars)}
-            {'☆'.repeat(5 - it.stars)}
+          <span className="ww-garden-stars">
+            <span className="ww-sr">{`${it.stars} of 5 stars`}</span>
+            <span aria-hidden="true">
+              {'★'.repeat(it.stars)}
+              {'☆'.repeat(5 - it.stars)}
+            </span>
           </span>
         ) : null}
         {locked ? (

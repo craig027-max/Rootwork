@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useWondralStore } from '../app/store';
 import { useEntitledForDisplay } from '../app/hooks';
+import { answerLiveText } from './a11y/answerLive';
+import { LiveStatus } from './a11y/LiveStatus';
+import { quizShortcutOwnsKey } from './a11y/quizKeys';
 import { AskGrownup } from './AskGrownup';
 import {
   ROOTS,
@@ -176,6 +179,7 @@ export function Deck() {
   const [introDismissed, setIntroDismissed] = useState(false);
   const hearGen = useRef(0);
   const missRememberVisit = useRef<string | null>(null);
+  const quizKeyRef = useRef<(e: KeyboardEvent) => void>(() => undefined);
   const [recall, setRecall] = useState<{
     beat: RecallBeat;
     picked: number | null;
@@ -341,8 +345,16 @@ export function Deck() {
     setRecall(null);
   }, [currentRootId, deckEntry]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => quizKeyRef.current(e);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const root = currentRootId ? ROOTS_BY_ID[currentRootId] : undefined;
   if (!root) {
+    // eslint-disable-next-line react-hooks/refs -- listener is registered above this return
+    quizKeyRef.current = () => undefined;
     return (
       <div className="ww-center ww-stack">
         <p className="ww-muted">No root selected.</p>
@@ -357,6 +369,8 @@ export function Deck() {
 
   // A locked root never opens the lesson and never opens checkout.
   if (!openable) {
+    // eslint-disable-next-line react-hooks/refs -- listener is registered above this return
+    quizKeyRef.current = () => undefined;
     return <AskGrownup onBack={closeRoot} />;
   }
 
@@ -482,6 +496,14 @@ export function Deck() {
       ? repeatMissHint(recallTeach)
       : null;
   const recallLesson = repeatMissLesson(recallTeach, false);
+  const answerLive = answerLiveText({
+    hint: recallHint,
+    lessonTitle: showReteach ? recallLesson.title : null,
+    lessonBody: showReteach ? recallLesson.body : null,
+    correct: winLine || null,
+    wrong:
+      quizRecall && quizRecall.picked !== null && !quizRecall.win && !showReteach ? recallTeach : null,
+  });
   const findSplit = findWord ? splitForOpenWord(root.words, findWord) : null;
   const alsoRoots = findWord ? otherRootsForWord(findWord, id) : [];
   const introSurface = cardIntroSurface({
@@ -720,6 +742,26 @@ export function Deck() {
     setRecall({ ...recall, picked: idx });
   }
 
+  // The listener is registered above the locked-root return. This keeps it current.
+  // eslint-disable-next-line react-hooks/refs -- same latest-handler ref as the index Escape key
+  quizKeyRef.current = (e: KeyboardEvent) => {
+    if (quizShortcutOwnsKey(e.target, e.key)) return;
+    if (introducing || !quizRecall) return;
+    if (quizRecall.picked === null && /^[1-4]$/.test(e.key)) {
+      const idx = Number(e.key) - 1;
+      if (idx < quizRecall.beat.opts.length) {
+        e.preventDefault();
+        pickRecall(idx);
+      }
+      return;
+    }
+    if (quizRecall.picked !== null && !quizRecall.win && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      if (showReteach) askAgainAfterCard();
+      else retryRecall();
+    }
+  };
+
   return (
     <>
       <div className="ww-deck-wrap">
@@ -727,6 +769,7 @@ export function Deck() {
           className={`ww-card2${remembering ? ' is-remember' : ''}${introducing ? ' is-intro' : ''}${finding ? ' is-find' : ''}`}
           style={paletteVars(p.c1rgb, p.grad)}
         >
+          <LiveStatus text={answerLive} />
           <div className={`ww-strip${missRemember ? ' is-miss' : ''}${finding ? ' is-find' : ''}`}>
             <button
               type="button"
@@ -1033,7 +1076,7 @@ export function Deck() {
               </div>
               {recallHint ? <p className="ww-recall-hint">{recallHint}</p> : null}
               {showReteach ? (
-                <div className="ww-recall-reteach" role="status">
+                <div className="ww-recall-reteach">
                   <p className="ww-recall-reteach-title">{recallLesson.title}</p>
                   <p>{recallLesson.body}</p>
                   <Button onClick={askAgainAfterCard} block size="lg">
@@ -1087,11 +1130,7 @@ export function Deck() {
           ) : null}
 
           {won ? (
-            <div
-              className={`ww-recall ww-recall-win${listen.yesNow ? ' is-now' : ''}`}
-              role="status"
-              aria-live="polite"
-            >
+            <div className={`ww-recall ww-recall-win${listen.yesNow ? ' is-now' : ''}`}>
               <p
                 className={
                   [

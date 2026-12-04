@@ -27,6 +27,10 @@ import {
 import { dailyNextPeekFace } from '../core/dailyNextPeek';
 import { buildRecall, dailyResumeBeat, type RecallBeat } from '../core/recall';
 import { glossQuietLine, meaningPrompt, whichWordPrompt } from '../core/promptFace';
+import { answerLiveText } from './a11y/answerLive';
+import { LiveStatus } from './a11y/LiveStatus';
+import { quizShortcutOwnsKey } from './a11y/quizKeys';
+import { useFocusTrap } from './a11y/useFocusTrap';
 import { Scene } from './Scene';
 import { sceneForRoot } from './sceneForRoot';
 import { askedChipOpen, findSuccessLine, resultChipAria } from '../core/deckFlow';
@@ -229,6 +233,18 @@ export function DailyChallenge() {
           completed,
         })
       : null;
+  const correctLine =
+    answeredCorrect && root && beat
+      ? beat.kind === 'part' && beat.part && beat.partMean
+        ? partYesLine(beat.part, beat.partMean)
+        : beat.kind === 'gloss' && beat.word && beat.gloss
+          ? findSuccessLine(beat.word, beat.gloss)
+          : beat.kind === 'build' && beat.word && beat.split
+            ? buildYesLine(beat.word, beat.split)
+            : beat.kind === 'word' && beat.word
+              ? wordYesLine(beat.word, beat.split)
+              : dailyHoldLine(root.root, root.mean)
+      : '';
   const moreInDeal = !onExtra && qi + 1 < deal.length;
   const isLast = !moreInDeal && (onExtra || extra == null);
   const nextHold = !isLast ? deal[qi + 1] : undefined;
@@ -414,12 +430,15 @@ export function DailyChallenge() {
   }
 
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => undefined);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef);
 
   function handleKey(e: KeyboardEvent) {
     if (e.key === 'Escape') {
       close();
       return;
     }
+    if (quizShortcutOwnsKey(e.target, e.key)) return;
     if (phase !== 'play' || !beat) return;
     if (picked === null && /^[1-4]$/.test(e.key)) {
       const idx = Number(e.key) - 1;
@@ -448,7 +467,14 @@ export function DailyChallenge() {
   if (deal.length === 0) {
     const empty = buildModeEmpty('daily', completed, entitled);
     return (
-      <div className="q-rush q-daily" role="dialog" aria-modal="true" aria-label="Daily Challenge">
+      <div
+        ref={dialogRef}
+        className="q-rush q-daily"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Daily Challenge"
+        tabIndex={-1}
+      >
         <button className="q-x" onClick={close} aria-label={overlayCloseLabel('daily')}>
           ✕
         </button>
@@ -486,12 +512,23 @@ export function DailyChallenge() {
 
   return (
     <div
+      ref={dialogRef}
       className="q-rush q-daily"
       style={{ '--qc': p.c1rgb, '--qgrad': p.grad } as CSSProperties}
       role="dialog"
       aria-modal="true"
       aria-label={done.missWaiting && showDoneLanding ? 'Remember' : 'Daily Challenge'}
+      tabIndex={-1}
     >
+      <LiveStatus
+        text={answerLiveText({
+          hint: repeatHint,
+          lessonTitle: showReteach && repeatLesson ? repeatLesson.title : null,
+          lessonBody: showReteach && repeatLesson ? repeatLesson.body : null,
+          correct: correctLine || null,
+          wrong: answered && !answeredCorrect && beat ? beat.teach : null,
+        })}
+      />
       <button
         className={`q-x${done.missWaiting && showDoneLanding ? ' is-miss' : ''}`}
         onClick={close}
@@ -549,7 +586,14 @@ export function DailyChallenge() {
                 {wordFace?.namedByMeaning ? wordFace.big : (playHud?.name ?? root.root)}
               </span>
             </div>
-            <div className="q-prog">
+            <div
+              className="q-prog"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={deal.length}
+              aria-valuenow={qi}
+              aria-label="Questions finished"
+            >
               <span style={{ width: `${(qi / deal.length) * 100}%` }} />
             </div>
             <div className="q-scene">
@@ -596,7 +640,7 @@ export function DailyChallenge() {
             </div>
             {repeatHint ? <p className="q-hint">{repeatHint}</p> : null}
             {showReteach && repeatLesson ? (
-              <div className="q-reteach" role="status">
+              <div className="q-reteach">
                 <p className="q-reteach-title">{repeatLesson.title}</p>
                 <p className="q-reteach-body">{repeatLesson.body}</p>
                 <button className="q-next" onClick={repeatHasLater ? parkMiss : retry}>
@@ -631,15 +675,7 @@ export function DailyChallenge() {
                         beat.kind === 'build' ? ' is-build' : ''
                       }${beat.kind === 'word' ? ' is-word' : ''}`}
                     >
-                      {beat.kind === 'part' && beat.part && beat.partMean
-                        ? partYesLine(beat.part, beat.partMean)
-                        : beat.kind === 'gloss' && beat.word && beat.gloss
-                          ? findSuccessLine(beat.word, beat.gloss)
-                          : beat.kind === 'build' && beat.word && beat.split
-                            ? buildYesLine(beat.word, beat.split)
-                            : beat.kind === 'word' && beat.word
-                              ? wordYesLine(beat.word, beat.split)
-                              : dailyHoldLine(root.root, root.mean)}
+                      {correctLine}
                     </span>
                     {wordBuilder ? (
                       <WordBuilderMoment key={wordBuilder.word} moment={wordBuilder} />

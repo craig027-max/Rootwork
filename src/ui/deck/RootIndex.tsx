@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useFocusTrap } from '../a11y/useFocusTrap';
 import { useWondralStore } from '../../app/store';
 import {
   ROOTS,
@@ -101,6 +102,9 @@ export function RootIndex({
     : indexSub(missNames, { rootCount: ROOTS.length, tierCount: TIERS.length });
   const missHero = !searching && missNames.length > 0;
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -116,10 +120,12 @@ export function RootIndex({
 
   return (
     <div
+      ref={dialogRef}
       className={`ww-index${missHero ? ' is-miss' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={heading}
+      tabIndex={-1}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

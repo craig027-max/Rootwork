@@ -110,14 +110,14 @@ describe('tablet and short-window layout', () => {
     expect(short).not.toMatch(/\.q-big\s*\{[^}]*display:\s*none/);
   });
 
-  it('keeps phone safe-area padding and the existing zoom policy', () => {
+  it('keeps phone safe-area padding and allows pinch zoom', () => {
     expect(appCss).toMatch(/\.ww-app\s*\{[^}]*env\(safe-area-inset-top/);
     expect(appCss).toMatch(/\.ww-decknav\s*\{[^}]*env\(safe-area-inset-bottom/);
     expect(quizCss).toMatch(/env\(safe-area-inset-top/);
     expect(quizCss).toMatch(/env\(safe-area-inset-left/);
     expect(html).toMatch(/viewport-fit=cover/);
-    expect(html).toMatch(/user-scalable=no/);
-    expect(html).toMatch(/maximum-scale=1/);
+    expect(html).not.toMatch(/user-scalable\s*=\s*no/);
+    expect(html).not.toMatch(/maximum-scale\s*=\s*1/);
   });
 
   it('does not drop lesson or quiz wording from the screens', () => {

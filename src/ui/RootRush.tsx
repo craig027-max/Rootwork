@@ -34,6 +34,10 @@ import {
   todayRushRecap,
 } from '../core/rushRecap';
 import type { RunResult } from '../core/stats';
+import { answerLiveText } from './a11y/answerLive';
+import { LiveStatus } from './a11y/LiveStatus';
+import { quizShortcutOwnsKey } from './a11y/quizKeys';
+import { useFocusTrap } from './a11y/useFocusTrap';
 import { Scene } from './Scene';
 import { sceneForRoot } from './sceneForRoot';
 import { learnedRootToday, listRushMissAsked, listRushMissRemember, rootLabel } from './home/todayProgress';
@@ -417,6 +421,7 @@ export function RootRush() {
       closeQuiz();
       return;
     }
+    if (quizShortcutOwnsKey(e.target, e.key)) return;
     if (phase !== 'play') return;
     if (picked === null && /^[1-4]$/.test(e.key)) {
       const idx = Number(e.key) - 1;
@@ -436,6 +441,8 @@ export function RootRush() {
   // and timers below always see fresh state.
   const advanceRef = useRef(advance);
   const keyRef = useRef(handleKey);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef);
   useEffect(() => {
     advanceRef.current = advance;
     keyRef.current = handleKey;
@@ -478,7 +485,15 @@ export function RootRush() {
   if (pool.length < 4) {
     const empty = buildModeEmpty('rush', completed, entitled);
     return (
-      <div className="q-rush" style={accentStyle(HERO_ACCENT)} role="dialog" aria-modal="true" aria-label="Root Rush">
+      <div
+        ref={dialogRef}
+        className="q-rush"
+        style={accentStyle(HERO_ACCENT)}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Root Rush"
+        tabIndex={-1}
+      >
         <button className="q-x" onClick={closeQuiz} aria-label={overlayCloseLabel('rush')}>✕</button>
         <div className="q-stage">
           <div className="q-card q-empty">
@@ -523,12 +538,23 @@ export function RootRush() {
 
   return (
     <div
+      ref={dialogRef}
       className="q-rush"
       style={accentStyle(accent)}
       role="dialog"
       aria-modal="true"
       aria-label={missDialog ? 'Remember' : 'Root Rush'}
+      tabIndex={-1}
     >
+      <LiveStatus
+        text={answerLiveText({
+          hint: repeatHint,
+          lessonTitle: showReteach && repeatLesson ? repeatLesson.title : null,
+          lessonBody: showReteach && repeatLesson ? repeatLesson.body : null,
+          correct: yesLine || null,
+          wrong: answered && !answeredCorrect && q ? rushTeach(q) : null,
+        })}
+      />
       <button
         className={`q-x${missDialog ? ' is-miss' : ''}`}
         onClick={closeQuiz}
@@ -585,6 +611,7 @@ export function RootRush() {
                         key={c.label}
                         className={`q-chip${tier === c.t ? ' on' : ''}`}
                         onClick={() => setTier(c.t)}
+                        aria-pressed={tier === c.t}
                       >
                         {c.label}
                       </button>
@@ -743,7 +770,14 @@ export function RootRush() {
               </span>
               <span className="q-score">{score.toLocaleString()}</span>
             </div>
-            <div className="q-prog">
+            <div
+              className="q-prog"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={questions.length}
+              aria-valuenow={qi}
+              aria-label="Questions finished"
+            >
               <span style={{ width: `${(qi / questions.length) * 100}%` }} />
             </div>
             <div
@@ -778,7 +812,7 @@ export function RootRush() {
             </div>
             {repeatHint ? <p className="q-hint">{repeatHint}</p> : null}
             {showReteach && repeatLesson ? (
-              <div className="q-reteach" role="status">
+              <div className="q-reteach">
                 <p className="q-reteach-title">{repeatLesson.title}</p>
                 <p className="q-reteach-body">{repeatLesson.body}</p>
                 <button className="q-next" onClick={repeatHasLater ? parkMiss : retry}>

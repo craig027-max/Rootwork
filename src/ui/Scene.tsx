@@ -104,5 +104,5 @@ export function Scene({
     return () => cancelAnimationFrame(raf);
   }, [active]);
 
-  return <canvas ref={canvasRef} className={className} />;
+  return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }
