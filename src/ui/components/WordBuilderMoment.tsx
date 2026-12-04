@@ -45,10 +45,7 @@ export function WordBuilderMoment({ moment, reducedMotion }: WordBuilderMomentPr
       aria-label={`${moment.apartLabel} → ${moment.word}`}
       data-word-builder="true"
     >
-      <div
-        className="ww-wb-tiles"
-        aria-hidden={joined && !staticJoin ? true : undefined}
-      >
+      <div className="ww-wb-tiles">
         {moment.tiles.map((tile, idx) => (
           <span key={`${tile.letters}-${idx}`} className="ww-wb-unit">
             {idx > 0 ? <span className="ww-wb-dot">·</span> : null}
