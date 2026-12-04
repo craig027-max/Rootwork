@@ -28,6 +28,7 @@ import { dailyNextPeekFace } from '../core/dailyNextPeek';
 import { buildRecall, dailyResumeBeat, type RecallBeat } from '../core/recall';
 import { glossQuietLine, meaningPrompt, whichWordPrompt } from '../core/promptFace';
 import { Scene } from './Scene';
+import { sceneForRoot } from './sceneForRoot';
 import { askedChipOpen, findSuccessLine, resultChipAria } from '../core/deckFlow';
 import { buildBig, buildYesLine, partYesLine, wordYesLine } from '../core/wordParts';
 import { questionHudName } from './deck/deckQuizHero';
@@ -492,7 +493,7 @@ export function DailyChallenge() {
               <span style={{ width: `${(qi / deal.length) * 100}%` }} />
             </div>
             <div className="q-scene">
-              <Scene scene={root.scene} pal={p.pal} />
+              <Scene scene={sceneForRoot(root)} pal={p.pal} />
             </div>
             <div
               className={`q-ask${beat.kind === 'gloss' ? ' is-gloss' : ''}${

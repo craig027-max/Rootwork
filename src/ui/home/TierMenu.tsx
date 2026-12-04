@@ -84,8 +84,10 @@ export function TierMenu({
         aria-selected={sel}
         tabIndex={sel ? 0 : -1}
         className={`ww-menu-row${sel ? ' sel' : ''}${playNow ? ' play' : ''}${
-          it.kind === 'mode' && it.preview && it.preview.length > 0 ? ' has-preview' : ''
-        }${it.missName ? ' is-miss' : ''}`}
+          it.kind === 'mode' ? ' is-mode' : ''
+        }${it.kind === 'mode' && it.preview && it.preview.length > 0 ? ' has-preview' : ''}${
+          it.missName ? ' is-miss' : ''
+        }`}
         style={jewelVarsOf(it.jewel)}
         onClick={() => {
           if (sel) onActivate(it);

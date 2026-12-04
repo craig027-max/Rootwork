@@ -100,9 +100,8 @@ describe('Browse roots / See all / index is Remember — not a Bio → Geo dump'
     expect(css).toMatch(/\.ww-ichip\.is-miss\s*\{/);
   });
 
-  it('does not dump Browse onto the first-run one-Play board', () => {
+  it('does not dump Browse onto the first-run Play Bio row', () => {
     const firstRun = buildMenu(new Set(), false, { currentTier: 1, nextPlay: true });
-    expect(firstRun.items.some((it) => it.kind === 'mode')).toBe(false);
     expect(firstRun.items[0]?.kind).toBe('tier');
     if (firstRun.items[0]?.kind !== 'tier') throw new Error('fixture: first-run tier missing');
     expect(homeSecondaryAction(firstRun.items[0])).toEqual({ kind: 'tier', t: 1 });

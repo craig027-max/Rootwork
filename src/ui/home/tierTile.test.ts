@@ -165,11 +165,11 @@ describe('Home tier tile: complete Starter recap', () => {
 });
 
 describe('Home tier tile: first-run one-Play board stays one Play', () => {
-  it('hides Rush / Daily / extra tiers and one-taps Play Bio', () => {
+  it('leads with Play Bio; Daily / Rush sit beside it (phone CSS hides modes)', () => {
     const firstRun = buildMenu(new Set(), false, { currentTier: 1, nextPlay: true });
-    expect(firstRun.items.map((it) => it.key)).toEqual(['tier-1']);
+    expect(firstRun.items.map((it) => it.key)).toEqual(['tier-1', 'rush', 'daily']);
     expect(firstRun.tucked).toEqual([]);
-    expect(firstRun.items.some((it) => it.kind === 'mode')).toBe(false);
+    expect(firstRun.items[0]?.kind).toBe('tier');
 
     const vm = buildDetailVM(firstRun.items[0]!, {
       ...extraBase,
@@ -188,9 +188,8 @@ describe('Home tier tile: first-run one-Play board stays one Play', () => {
 
   it('still one-taps Play Geo after Bio — no four-root dump that fights that', () => {
     const mid = buildMenu(bioOwned, false, { currentTier: 1, nextPlay: true });
-    expect(mid.items.map((it) => it.key)).toEqual(['tier-1']);
-    expect(mid.items.some((it) => it.kind === 'mode' && it.key === 'rush')).toBe(false);
-    expect(mid.items.some((it) => it.kind === 'mode' && it.key === 'daily')).toBe(false);
+    expect(mid.items.map((it) => it.key)).toEqual(['tier-1', 'rush', 'daily']);
+    expect(mid.items[0]?.kind).toBe('tier');
 
     const vm = buildDetailVM(mid.items[0]!, {
       ...extraBase,

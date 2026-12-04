@@ -73,6 +73,7 @@ import { hasChosenMode, isNextPlayHome } from './home/menu';
 import { paletteVars } from './components/styleVars';
 import { Scene } from './Scene';
 import { SCENE_EMOJI } from './scenes';
+import { sceneForRoot } from './sceneForRoot';
 import { Badge } from './components/Badge';
 import { Button } from './components/Button';
 import {
@@ -351,7 +352,8 @@ export function Deck() {
   const position = ROOTS.findIndex((r) => rootId(r) === id) + 1;
   const tierName = TIERS[root.t - 1]?.n ?? 'Starter';
   const lang = root.org.split(' ')[0] ?? '';
-  const emoji = SCENE_EMOJI[root.scene] ?? '🔤';
+  const sceneKey = sceneForRoot(root);
+  const emoji = SCENE_EMOJI[sceneKey] ?? '🔤';
   const lesson = { recall, currentRootId: id, entry: deckEntry, correctAdvance };
   const winLine = winLineOnCard(lesson);
   const won = Boolean(winLine);
@@ -694,7 +696,7 @@ export function Deck() {
 
           <div className="ww-hero">
             <div className="ww-scene2">
-              <Scene scene={root.scene} pal={p.pal} />
+              <Scene scene={sceneKey} pal={p.pal} />
               <span
                 className={`ww-caption${remembering ? ' is-remember' : ''}${
                   missRemember ? ' is-remember-miss' : ''

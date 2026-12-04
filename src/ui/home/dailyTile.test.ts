@@ -148,9 +148,10 @@ describe('Home Daily tile: three names + one-line meanings before Start', () => 
     expect(vm.samples.map((s) => s.root)).not.toEqual(['Bio', 'Geo', 'Photo']);
   });
 
-  it('keeps Daily off the first-run one-Play board', () => {
+  it('keeps Play Bio first on the first-run board; Daily sits beside it', () => {
     const firstRun = buildMenu(new Set(), false, { currentTier: 1, nextPlay: true });
-    expect(firstRun.items.some((it) => it.kind === 'mode' && it.key === 'daily')).toBe(false);
+    expect(firstRun.items[0]?.key).toBe('tier-1');
+    expect(firstRun.items.some((it) => it.kind === 'mode' && it.key === 'daily')).toBe(true);
   });
 
   it('renders name + meaning lines on the Daily tile before the Start CTA', () => {

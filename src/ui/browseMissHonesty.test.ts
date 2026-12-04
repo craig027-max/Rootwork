@@ -109,6 +109,7 @@ describe('Browse after a miss is Remember — not All Roots / Bio ✓ over Geo',
     expect(indexChipKind({ missed: true, owned: true })).toBe('miss');
     expect(indexChipMark('miss')).toBe('!');
     expect(indexChipMark('done')).toBe('✓');
+    expect(indexChipMark('lock')).toBe('🔒');
     expect(indexChipMark('open')).toBeNull();
     expect(indexChipLabel(geo.root, 'miss')).toBe(`Missed ${geo.root}`);
     expect(recapOpenForRoot(geo.root, startedBuilder)).toEqual({

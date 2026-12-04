@@ -83,16 +83,18 @@ describe('isNextPlayHome', () => {
 describe('buildMenu — 0 learned (Play Bio)', () => {
   const { items, tucked } = buildMenu(NONE, false, { currentTier: 1 });
 
-  it('shows only Tier 1 Starter — Root Rush, Daily, and locked tiers stay hidden', () => {
-    expect(keysOf(items)).toEqual(['tier-1']);
+  it('leads with Tier 1 Starter Play, then Daily + Rush tiles (phone CSS hides modes)', () => {
+    expect(keysOf(items)).toEqual(['tier-1', 'rush', 'daily']);
     expect(items[0]).toMatchObject({ kind: 'tier', t: 1, locked: false, current: true });
     expect(keysOf(tucked)).toEqual([]);
   });
 
-  it('does not expose Root Rush or locked-tier CTAs on a 0-learned home', () => {
+  it('keeps locked-tier CTAs off a 0-learned home', () => {
     const titles = titlesOf({ items, tucked });
-    expect(titles).toEqual(['Tier 1 · Starter']);
-    expect(titles.join(' ')).not.toMatch(/Root Rush|Daily|Locked/);
+    expect(titles[0]).toBe('Tier 1 · Starter');
+    expect(titles).toContain('Root Rush');
+    expect(titles).toContain('Daily Challenge');
+    expect(titles.join(' ')).not.toMatch(/Locked/);
     expect(tuckedSummary(tucked)).toBe('');
     expect(items.every((it) => it.kind !== 'tier' || !it.locked)).toBe(true);
   });
@@ -103,10 +105,11 @@ describe('buildMenu — 0 learned (Play Bio)', () => {
     expect(items[defaultSelectedIndex(items, 1)]).toMatchObject({ key: 'tier-1' });
   });
 
-  it('still hides Rush and higher tiers when entitled — 0 learned means one tap', () => {
+  it('still one-taps Play when entitled — modes sit beside Starter, not ahead of it', () => {
     const entitled = buildMenu(NONE, true, { currentTier: 1 });
-    expect(keysOf(entitled.items)).toEqual(['tier-1']);
+    expect(keysOf(entitled.items)).toEqual(['tier-1', 'rush', 'daily']);
     expect(keysOf(entitled.tucked)).toEqual([]);
+    expect(entitled.items[0]).toMatchObject({ key: 'tier-1' });
   });
 
   it('names the primary control Play Bio', () => {
@@ -121,13 +124,13 @@ describe('buildMenu — 1 learned Bio (Play Geo)', () => {
   const owned = new Set<RootId>([firstId]);
   const { items, tucked } = buildMenu(owned, false, { currentTier: 1 });
 
-  it('keeps one fat next Play — still Starter only, no Rush / Daily / locked CTAs', () => {
-    expect(keysOf(items)).toEqual(['tier-1']);
+  it('keeps one fat next Play on Starter — modes sit beside it, locked CTAs stay off', () => {
+    expect(keysOf(items)).toEqual(['tier-1', 'rush', 'daily']);
     expect(keysOf(tucked)).toEqual([]);
     expect(tuckedSummary(tucked)).toBe('');
     const titles = titlesOf({ items, tucked });
-    expect(titles).toEqual(['Tier 1 · Starter']);
-    expect(titles.join(' ')).not.toMatch(/Root Rush|Daily|Locked/);
+    expect(titles[0]).toBe('Tier 1 · Starter');
+    expect(titles.join(' ')).not.toMatch(/Locked/);
   });
 
   it('names the primary control Play Geo and opens that next Starter root', () => {
@@ -143,31 +146,33 @@ describe('buildMenu — 1 learned Bio (Play Geo)', () => {
     expect(items[0]).toMatchObject({ key: 'tier-1', current: true, locked: false });
   });
 
-  it('still hides Rush when entitled — next Starter root is what matters', () => {
+  it('still one-taps next Starter root when entitled — modes sit beside it', () => {
     const entitled = buildMenu(owned, true, { currentTier: 1 });
-    expect(keysOf(entitled.items)).toEqual(['tier-1']);
+    expect(keysOf(entitled.items)).toEqual(['tier-1', 'rush', 'daily']);
     expect(keysOf(entitled.tucked)).toEqual([]);
+    expect(entitled.items[0]?.key).toBe('tier-1');
   });
 
   it('keeps #29 even if they somehow have mode stats mid-Starter', () => {
     expect(isNextPlayHome(owned, false, { choseMode: true })).toBe(true);
     const menu = buildMenu(owned, false, { currentTier: 1, choseMode: true });
-    expect(keysOf(menu.items)).toEqual(['tier-1']);
+    expect(keysOf(menu.items)).toEqual(['tier-1', 'rush', 'daily']);
     expect(keysOf(menu.tucked)).toEqual([]);
+    expect(menu.items[0]?.key).toBe('tier-1');
   });
 });
 
 describe('buildMenu — Starter just finished and entitled (Play Auto)', () => {
   const { items, tucked } = buildMenu(starterDone, true, { currentTier: 2 });
 
-  it('keeps one fat next Play for the first next-tier root — no Rush / Daily / locked dump', () => {
-    expect(keysOf(items)).toEqual(['tier-2']);
+  it('keeps one fat next Play for Builder — modes sit beside it, locked dump stays off', () => {
+    expect(keysOf(items)).toEqual(['tier-2', 'rush', 'daily']);
     expect(items[0]).toMatchObject({ kind: 'tier', t: 2, locked: false, current: true });
     expect(keysOf(tucked)).toEqual([]);
     expect(tuckedSummary(tucked)).toBe('');
     const titles = titlesOf({ items, tucked });
-    expect(titles).toEqual(['Tier 2 · Builder']);
-    expect(titles.join(' ')).not.toMatch(/Root Rush|Daily|Locked/);
+    expect(titles[0]).toBe('Tier 2 · Builder');
+    expect(titles.join(' ')).not.toMatch(/Locked/);
   });
 
   it('names the primary control Play Auto and opens that first Builder root', () => {
@@ -178,16 +183,16 @@ describe('buildMenu — Starter just finished and entitled (Play Auto)', () => {
     );
   });
 
-  it('defaults selection to Builder (index 0) — no modes in front', () => {
+  it('defaults selection to Builder (index 0) — modes sit after the Play row', () => {
     expect(defaultSelectedIndex(items, 2)).toBe(0);
     expect(items[0]).toMatchObject({ key: 'tier-2', current: true, locked: false });
   });
 
-  it('still hides Rush when entitled — Starter-done is not the dashboard yet', () => {
+  it('still one-taps Builder when entitled — Rush / Daily sit beside Play Auto', () => {
     const entitled = buildMenu(starterDone, true, { currentTier: 2 });
-    expect(keysOf(entitled.items)).toEqual(['tier-2']);
+    expect(keysOf(entitled.items)).toEqual(['tier-2', 'rush', 'daily']);
     expect(keysOf(entitled.tucked)).toEqual([]);
-    expect(titlesOf(entitled).join(' ')).not.toMatch(/Root Rush|Daily|Locked/);
+    expect(entitled.items[0]?.key).toBe('tier-2');
   });
 });
 

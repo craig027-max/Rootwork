@@ -2,6 +2,7 @@ import { PALETTES, ROOTS } from '../data/roots';
 import { paletteVars } from './components/styleVars';
 import { Scene } from './Scene';
 import { SCENE_EMOJI, SCENES } from './scenes';
+import { sceneForRoot } from './sceneForRoot';
 
 /** Hero roots kids will show a parent — plus one card per scene type. */
 const HEROES = ['Bio', 'Aqua', 'Photo', 'Astro', 'Therm', 'Pyr'] as const;
@@ -14,11 +15,11 @@ export function SceneGallery() {
   const heroRoots = HEROES.map((name) => ROOTS.find((r) => r.root === name)).filter(
     (r): r is NonNullable<typeof r> => !!r,
   );
-  const seen = new Set(heroRoots.map((r) => r.scene));
+  const seen = new Set(heroRoots.map((r) => sceneForRoot(r)));
   const rest = Object.keys(SCENES)
     .filter((k) => !seen.has(k))
     .map((key) => {
-      const sample = ROOTS.find((r) => r.scene === key);
+      const sample = ROOTS.find((r) => sceneForRoot(r) === key);
       return { key, sample };
     });
 
@@ -37,12 +38,12 @@ export function SceneGallery() {
           return (
             <article key={r.root} className="ww-gallery-card" style={paletteVars(p.c1rgb, p.grad)}>
               <div className="ww-gallery-stage">
-                <Scene scene={r.scene} pal={p.pal} />
+                <Scene scene={sceneForRoot(r)} pal={p.pal} />
               </div>
               <div className="ww-gallery-meta">
                 <strong>{r.root}</strong>
                 <span>
-                  {SCENE_EMOJI[r.scene] ?? ''} {r.mean}
+                  {SCENE_EMOJI[sceneForRoot(r)] ?? ''} {r.mean}
                 </span>
               </div>
             </article>

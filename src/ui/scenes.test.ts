@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROOTS } from '../data/roots.data';
 import { SCENES, SCENE_EMOJI } from './scenes';
+import { sceneForRoot } from './sceneForRoot';
 
 describe('scene registry', () => {
   it('exports a function for every registered scene key', () => {
@@ -13,6 +14,13 @@ describe('scene registry', () => {
 
   it('gives every root a scene that exists in the registry', () => {
     const missing = ROOTS.filter((r) => !SCENES[r.scene]).map((r) => `${r.root} → ${r.scene}`);
+    expect(missing).toEqual([]);
+  });
+
+  it('resolves every root through sceneForRoot to a registered scene', () => {
+    const missing = ROOTS.filter((r) => !SCENES[sceneForRoot(r)]).map(
+      (r) => `${r.root} → ${sceneForRoot(r)}`,
+    );
     expect(missing).toEqual([]);
   });
 

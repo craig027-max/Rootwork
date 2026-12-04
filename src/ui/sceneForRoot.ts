@@ -1,0 +1,79 @@
+/**
+ * Meaning-true scene overrides without editing the catalog file.
+ * A parallel agent owns roots.data.ts — keep remaps here so merges stay clean.
+ */
+export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
+  // Free set: Port / Trans shared generic motion; Anim shared dna with Bio.
+  Port: 'carry',
+  Trans: 'across',
+  Anim: 'alive',
+
+  // motion leftovers
+  Mot: 'motion',
+  Ject: 'throw',
+  Miss: 'send',
+  Migr: 'migrate',
+  Ven: 'arrive',
+  Cede: 'depart',
+  Fer: 'burden',
+
+  // mind leftovers (Phobia / Mania / Soph called out first)
+  Phobia: 'fear',
+  Mania: 'craze',
+  Soph: 'wisdom',
+  Cogn: 'know',
+  Sci: 'know',
+  Psych: 'psyche',
+  Neuro: 'nerve',
+  Mnem: 'memory',
+  Cerebr: 'mind',
+  Phren: 'mind',
+  Cephal: 'head',
+
+  // heart leftovers
+  Sent: 'feel',
+  Path: 'feel',
+  Hemo: 'blood',
+  Sangu: 'blood',
+  Card: 'heart',
+  Phil: 'love',
+  Cred: 'trust',
+  Fid: 'trust',
+  Gam: 'bond',
+  Sanct: 'holy',
+
+  // people leftovers
+  Co: 'together',
+  Greg: 'together',
+  Patr: 'father',
+  Mater: 'mother',
+  Anthro: 'human',
+  Dem: 'crowd',
+  Civ: 'citizen',
+
+  // dna leftovers
+  Vit: 'alive',
+  Gen: 'birth',
+  Zoo: 'beast',
+  Nat: 'born',
+
+  // scale leftovers
+  Min: 'tiny',
+  Micro: 'tiny',
+  Magn: 'huge',
+  Macro: 'huge',
+  Mega: 'huge',
+  Metr: 'measure',
+
+  // wrong leftovers
+  Mis: 'wrong',
+  Mal: 'bad',
+  Dys: 'bad',
+  Pseudo: 'false',
+  Caco: 'harsh',
+};
+
+/** Resolve the canvas scene key for a catalog root. */
+export function sceneForRoot(root: { root: string; scene: string }): string {
+  return SCENE_OVERRIDE[root.root] ?? root.scene;
+}

@@ -91,6 +91,12 @@ describe('tablet and short-window layout', () => {
     expect(short).not.toMatch(/\.ww-card-actions\s*\{[^}]*display:\s*none/);
   });
 
+  it('keeps deck card actions clear of the floating nav pill', () => {
+    expect(appCss).toMatch(
+      /\.ww-deck-wrap\s*\{[^}]*padding-bottom:\s*calc\(112px \+ env\(safe-area-inset-bottom/,
+    );
+  });
+
   it('keeps quiz answers on a short window without hiding the question', () => {
     const short = mediaBlock(quizCss, 'max-height: 520px');
     expect(short).toMatch(/\.q-scene\s*\{[^}]*height:\s*64px/);

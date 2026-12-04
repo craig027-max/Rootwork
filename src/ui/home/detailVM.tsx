@@ -24,6 +24,7 @@ import {
   type MenuItem,
 } from './menu';
 import { dailyDonePrimary, dailyWaitingLine, rushLearnReady, rushMissRememberReady } from '../modes/modeHandoff';
+import { sceneForRoot } from '../sceneForRoot';
 import {
   homeRushRecapPreview,
   peekChipDone,
@@ -65,7 +66,7 @@ function sceneFrom(
   const shown = opts.name?.replace(/\s+/g, ' ').trim() || root?.root;
   const caption = opts.caption?.replace(/\s+/g, ' ').trim();
   return {
-    key: root?.scene ?? fallback.key,
+    key: root ? sceneForRoot(root) : fallback.key,
     pal: p.pal,
     caption:
       !opts.missed && caption
