@@ -372,6 +372,32 @@ describe('SAT / ACT core roots batch', () => {
     expect(by.Mon!.lead.toLowerCase()).toContain('mono');
   });
 
+  it('keeps root/suffix boundaries accurate on the new school words', () => {
+    const gynecology = by.Gyn!.words.find((w) => w.w === 'Gynecology')!;
+    expect(gynecology.hl).toBe('Gyneco');
+    expect(gynecology.b).toBe('gyneco (woman) + -logy (study)');
+
+    const parallel = by.Para!.words.find((w) => w.w === 'Parallel')!;
+    expect(parallel.b).toBe('para (beside) + allel (one another)');
+
+    const iconography = by.Icon!.words.find((w) => w.w === 'Iconography')!;
+    expect(iconography.b).toBe('icon (image) + -graphy (writing)');
+
+    const quintessential = by.Quint!.words.find((w) => w.w === 'Quintessential')!;
+    expect(quintessential.b).toBe('quint (five) + essential');
+
+    const permeate = by.Per!.words.find((w) => w.w === 'Permeate')!;
+    expect(permeate.b).toBe('per (through) + mea (pass)');
+
+    for (const name of SAT_CORE) {
+      for (const word of by[name]!.words) {
+        expect(word.b, word.w).not.toMatch(/-cology\b/);
+        expect(word.b, word.w).not.toMatch(/-ography\b/);
+        expect(word.b, word.w).not.toMatch(/\+ llel\b/);
+      }
+    }
+  });
+
   it('keeps the everyday clause in the quiz and the root meaning after the dash', () => {
     for (const name of SAT_CORE) {
       const root = by[name]!;
