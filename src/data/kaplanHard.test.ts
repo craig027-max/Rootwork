@@ -49,18 +49,18 @@ const KAPLAN_HARD = [
   'Vil',
   'Ard',
   'Burs',
-  'Hol',
-  'Icon',
   'Pec',
-  'Prox',
-  'Retro',
-  'Pot',
+  'Acer',
+  'Ferv',
+  'Lumin',
+  'Null',
+  'Put',
+  'Rog',
   'Noc',
   'Fatu',
   'Nihil',
   'Torp',
   'Viru',
-  'Tox',
 ] as const;
 
 const MEANINGS: Record<(typeof KAPLAN_HARD)[number], string> = {
@@ -92,18 +92,18 @@ const MEANINGS: Record<(typeof KAPLAN_HARD)[number], string> = {
   Vil: 'base',
   Ard: 'burn',
   Burs: 'purse',
-  Hol: 'whole',
-  Icon: 'image',
   Pec: 'money',
-  Prox: 'near',
-  Retro: 'backward',
-  Pot: 'drink',
+  Acer: 'sharp',
+  Ferv: 'boil',
+  Lumin: 'light',
+  Null: 'none',
+  Put: 'think',
+  Rog: 'ask',
   Noc: 'harm',
   Fatu: 'foolish',
   Nihil: 'nothing',
   Torp: 'numb',
   Viru: 'poison',
-  Tox: 'poison',
 };
 
 const SCENES_FOR: Record<(typeof KAPLAN_HARD)[number], string> = {
@@ -135,18 +135,18 @@ const SCENES_FOR: Record<(typeof KAPLAN_HARD)[number], string> = {
   Vil: 'harsh',
   Ard: 'flame',
   Burs: 'worth',
-  Hol: 'full',
-  Icon: 'likeness',
   Pec: 'worth',
-  Prox: 'toward',
-  Retro: 'undo',
-  Pot: 'drink',
+  Acer: 'point',
+  Ferv: 'heat',
+  Lumin: 'light',
+  Null: 'void',
+  Put: 'mind',
+  Rog: 'speak',
   Noc: 'bad',
   Fatu: 'foolish',
   Nihil: 'void',
   Torp: 'numb',
   Viru: 'poison',
-  Tox: 'poison',
 };
 
 const TIERS: Record<(typeof KAPLAN_HARD)[number], 4 | 5> = {
@@ -178,18 +178,18 @@ const TIERS: Record<(typeof KAPLAN_HARD)[number], 4 | 5> = {
   Vil: 4,
   Ard: 4,
   Burs: 4,
-  Hol: 4,
-  Icon: 4,
   Pec: 4,
-  Prox: 4,
-  Retro: 4,
-  Pot: 4,
+  Acer: 4,
+  Ferv: 4,
+  Lumin: 4,
+  Null: 4,
+  Put: 4,
+  Rog: 4,
   Noc: 4,
   Fatu: 5,
   Nihil: 5,
   Torp: 5,
   Viru: 5,
-  Tox: 5,
 };
 
 /** First clause the feedback says after the kid answers. */
@@ -278,24 +278,9 @@ const WORD_INTRO: Record<string, string> = {
   Disburse: 'Disburse means to pay funds out.',
   Reimburse: 'Reimburse means to pay someone back.',
   Bursar: 'Bursar means the person who keeps a school’s money.',
-  Holistic: 'Holistic means looking at every part of a system at once.',
-  Hologram: 'Hologram means a full 3-D picture made with light.',
-  Holograph: 'Holograph means a document written entirely by one person.',
-  Iconic: 'Iconic means so well-known it becomes a symbol.',
-  Iconoclast: 'Iconoclast means someone who challenges cherished symbols or ideas.',
-  Iconography: 'Iconography means the study of symbols in art.',
   Pecuniary: 'Pecuniary means having to do with funds and pay.',
   Impecunious: 'Impecunious means having little or no cash.',
   Peculate: 'Peculate means to steal funds put in your care.',
-  Approximate: 'Approximate means close to the real amount.',
-  Proximity: 'Proximity means closeness in space.',
-  Proximal: 'Proximal means closer to the center of the body.',
-  Retroactive: 'Retroactive means reaching into past events.',
-  Retrospect: 'Retrospect means a review of what already happened.',
-  Retrofit: 'Retrofit means to add newer parts to an older thing.',
-  Potable: 'Potable means safe for a person to swallow.',
-  Potion: 'Potion means a liquid mixture meant to be swallowed.',
-  Potation: 'Potation means a draft of liquid taken in one sitting.',
   Noxious: 'Noxious means hurtful to health or morals.',
   Innocent: 'Innocent means free from guilt or blame.',
   Innocuous: 'Innocuous means safe and unlikely to upset.',
@@ -311,9 +296,24 @@ const WORD_INTRO: Record<string, string> = {
   Virus: 'Virus means a tiny germ that can make you sick.',
   Virulent: 'Virulent means extremely harsh or toxic.',
   Virulence: 'Virulence means the power to cause harm.',
-  Toxic: 'Toxic means harmful to living things.',
-  Toxin: 'Toxin means a substance that harms the body.',
-  Antitoxin: 'Antitoxin means a medicine that fights a harmful substance.',
+  Acerbic: 'Acerbic means harsh in tone or taste.',
+  Acrid: 'Acrid means biting to the nose or tongue.',
+  Exacerbate: 'Exacerbate means to make a problem more severe.',
+  Fervent: 'Fervent means full of intense feeling.',
+  Fervor: 'Fervor means warm, eager passion.',
+  Effervescent: 'Effervescent means bubbly and lively.',
+  Luminous: 'Luminous means giving off a soft glow.',
+  Illuminate: 'Illuminate means to brighten a space or an idea.',
+  Luminary: 'Luminary means a person who shines as a guide.',
+  Nullify: 'Nullify means to cancel so it counts as nothing.',
+  Nullity: 'Nullity means the state of having no force or value.',
+  Annul: 'Annul means to wipe out a rule or decision.',
+  Compute: 'Compute means to work out a number by careful reckoning.',
+  Dispute: 'Dispute means to argue because views do not match.',
+  Reputation: 'Reputation means what people keep believing about you.',
+  Interrogate: 'Interrogate means to pose many careful questions.',
+  Prerogative: 'Prerogative means a special right someone may claim.',
+  Abrogate: 'Abrogate means to cancel a rule by authority.',
 };
 
 describe('Kaplan SAT/GRE hard set', () => {
@@ -346,7 +346,7 @@ describe('Kaplan SAT/GRE hard set', () => {
       }
       prev = i;
     }
-    expect(ROOTS.length).toBe(397);
+    expect(ROOTS.length).toBe(441);
     expect(ROOTS.filter((r) => isRootFree(rootId(r)))).toHaveLength(26);
     expect(by.Eu!.t).toBe(5);
     expect(ROOTS.findIndex((r) => r.root === 'Fatu')).toBeGreaterThan(ptero);
@@ -381,18 +381,18 @@ describe('Kaplan SAT/GRE hard set', () => {
     expect(by.Vil!.org).toBe('Latin vīlis');
     expect(by.Ard!.org).toBe('Latin ārdēre');
     expect(by.Burs!.org).toBe('Latin bursa');
-    expect(by.Hol!.org).toBe('Greek hólos');
-    expect(by.Icon!.org).toBe('Greek eikṓn');
     expect(by.Pec!.org).toBe('Latin pecūnia');
-    expect(by.Prox!.org).toBe('Latin proximus');
-    expect(by.Retro!.org).toBe('Latin retrō');
-    expect(by.Pot!.org).toBe('Latin pōtāre');
+    expect(by.Acer!.org).toBe('Latin ācer');
+    expect(by.Ferv!.org).toBe('Latin fervēre');
+    expect(by.Lumin!.org).toBe('Latin lūmen');
+    expect(by.Null!.org).toBe('Latin nūllus');
+    expect(by.Put!.org).toBe('Latin putāre');
+    expect(by.Rog!.org).toBe('Latin rogāre');
     expect(by.Noc!.org).toBe('Latin nocēre');
     expect(by.Fatu!.org).toBe('Latin fatuus');
     expect(by.Nihil!.org).toBe('Latin nihil');
     expect(by.Torp!.org).toBe('Latin torpēre');
     expect(by.Viru!.org).toBe('Latin vīrus');
-    expect(by.Tox!.org).toBe('Greek toxikon');
   });
 
   it('keeps the everyday clause in the quiz and the root meaning after the dash', () => {
@@ -420,7 +420,12 @@ describe('Kaplan SAT/GRE hard set', () => {
       ['Nihil', 'Annihilate', 'To wipe out completely'],
       ['Torp', 'Torpid', 'Slow and barely moving'],
       ['Viru', 'Virus', 'A tiny germ that can make you sick'],
-      ['Tox', 'Toxic', 'Harmful to living things'],
+      ['Acer', 'Acerbic', 'Harsh in tone or taste'],
+      ['Ferv', 'Fervent', 'Full of intense feeling'],
+      ['Lumin', 'Luminous', 'Giving off a soft glow'],
+      ['Null', 'Nullify', 'To cancel so it counts as nothing'],
+      ['Put', 'Compute', 'To work out a number by careful reckoning'],
+      ['Rog', 'Interrogate', 'To pose many careful questions'],
     ];
     for (const [name, word, gloss] of samples) {
       const entry = by[name]!.words.find((w) => w.w === word)!;
@@ -512,10 +517,11 @@ describe('Kaplan SAT/GRE hard set', () => {
     expect(speakablePronunciation('SWAH')).toBe('swah');
     expect(speakablePronunciation('VURD')).toBe('verd');
     expect(speakablePronunciation('VEER-oo')).toBe('veer oo');
-    expect(speakablePronunciation('HOHL')).toBe('hole');
-    expect(speakablePronunciation('PROKS')).toBe('prox');
-    expect(speakablePronunciation('RET-roh')).toBe('ret row');
-    expect(speakablePronunciation('TOKS')).toBe('tox');
+    expect(speakablePronunciation('AY-ser')).toBe('ay ser');
+    expect(speakablePronunciation('FURV')).toBe('furv');
+    expect(speakablePronunciation('LOO-min')).toBe('loo min');
+    expect(speakablePronunciation('NUL')).toBe('nul');
+    expect(speakablePronunciation('ROG')).toBe('rog');
     expect(speakablePronunciation('KWEE')).toBe('kwee');
     expect(speakablePronunciation('ROOB')).toBe('rube');
     expect(speakablePronunciation('suh-LOO')).toBe('suh loo');
@@ -556,18 +562,18 @@ describe('Kaplan SAT/GRE hard set', () => {
       ['vilify', 'Vil'],
       ['ardent', 'Ard'],
       ['bursar', 'Burs'],
-      ['holistic', 'Hol'],
-      ['iconoclast', 'Icon'],
       ['pecuniary', 'Pec'],
-      ['proximity', 'Prox'],
-      ['retrospect', 'Retro'],
-      ['potable', 'Pot'],
+      ['acerbic', 'Acer'],
+      ['effervescent', 'Ferv'],
+      ['luminary', 'Lumin'],
+      ['nullify', 'Null'],
+      ['compute', 'Put'],
+      ['interrogate', 'Rog'],
       ['noxious', 'Noc'],
       ['fatuous', 'Fatu'],
       ['annihilate', 'Nihil'],
       ['torpid', 'Torp'],
       ['virulent', 'Viru'],
-      ['antitoxin', 'Tox'],
     ];
     for (const [query, name] of uniqueHits) {
       const sections = buildIndexBrowseSections({ query });
@@ -590,7 +596,11 @@ describe('Kaplan SAT/GRE hard set', () => {
       ['save', 'Salv'],
       ['silent', 'Tac'],
       ['purse', 'Burs'],
-      ['backward', 'Retro'],
+      ['sharp', 'Acer'],
+      ['boil', 'Ferv'],
+      ['none', 'Null'],
+      ['think', 'Put'],
+      ['ask', 'Rog'],
       ['foolish', 'Fatu'],
       ['numb', 'Torp'],
       ['poison', 'Viru'],

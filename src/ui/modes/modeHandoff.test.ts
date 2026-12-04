@@ -340,7 +340,7 @@ describe('Daily / Rush overlay wiring + phone layout', () => {
   });
 
   it('does not expand the catalog', () => {
-    expect(ROOTS.length).toBe(401);
+    expect(ROOTS.length).toBe(441);
   });
 
   it('keeps done recap + next-action taps readable at phone width', () => {

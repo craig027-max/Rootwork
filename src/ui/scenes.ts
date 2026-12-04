@@ -296,7 +296,6 @@ import {
   save,
   silent,
   use,
-  poison,
   foolish,
   few,
   red,

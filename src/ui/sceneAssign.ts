@@ -3911,23 +3911,6 @@ export const use: SceneFn = (x, W, H, t, pal) => {
   glow(x, W * 0.5, H * 0.5, 16, p1(pal), 0.12);
 };
 
-/** A drop with a warning mark — poison. */
-export const poison: SceneFn = (x, W, H, t, pal) => {
-  const drip = 0.5 + 0.5 * Math.sin(t * 1.7);
-  x.fillStyle = `rgba(${p0(pal)},0.85)`;
-  x.beginPath();
-  x.moveTo(W * 0.5, H * 0.22);
-  x.quadraticCurveTo(W * 0.72, H * 0.48, W * 0.5, H * 0.72);
-  x.quadraticCurveTo(W * 0.28, H * 0.48, W * 0.5, H * 0.22);
-  x.fill();
-  x.fillStyle = `rgba(10,10,26,0.85)`;
-  x.font = `bold ${Math.floor(18 + drip * 4)}px sans-serif`;
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  x.fillText('!', W * 0.5, H * 0.5);
-  glow(x, W * 0.5, H * 0.5, 18, p1(pal), 0.14);
-};
-
 /** A jester face with crossed eyes — foolish. */
 export const foolish: SceneFn = (x, W, H, t, pal) => {
   const wobble = Math.sin(t * 2.2) * 4;
