@@ -77,6 +77,15 @@ import { sceneForRoot } from './sceneForRoot';
 import { wordBuilderForCorrectAnswer } from '../core/wordBuilder';
 import { Badge } from './components/Badge';
 import { Button } from './components/Button';
+import {
+  REPEAT_HINT_AT,
+  missesFor,
+  repeatMissHelp,
+  repeatMissHint,
+  repeatMissLesson,
+  repeatQuestionKey,
+} from '../core/repeatMiss';
+import { useRepeatMiss } from './useRepeatMiss';
 import { WordBuilderMoment } from './components/WordBuilderMoment';
 import {
   deckBackLabel,
@@ -142,6 +151,7 @@ export function Deck() {
   const progress = useWondralStore((s) => s.progress);
   const rushRecap = useWondralStore((s) => s.rushRecap);
   const activeStudentId = useWondralStore((s) => s.activeStudentId);
+  const repeatMiss = useRepeatMiss(activeStudentId);
   const stats = useWondralStore((s) => s.stats);
   const completeRoot = useWondralStore((s) => s.completeRoot);
   const openRoot = useWondralStore((s) => s.openRoot);
@@ -450,6 +460,28 @@ export function Deck() {
       });
   const findWord = finding ? openWordForFind(root.words, deckFocusWord) : null;
   const findDef = finding ? wordDefForOpen(root.words, findWord) : null;
+  const recallTeach =
+    quizRecall == null
+      ? ''
+      : remembering
+        ? rememberAskedTeach(root.root, root.mean, quizRecall.beat)
+        : finding && findWord && findDef
+          ? findMissLine(findWord, findDef)
+          : quizRecall.beat.teach;
+  const recallKey = quizRecall
+    ? repeatQuestionKey({ rootId: id, kind: quizRecall.beat.kind, ask: quizRecall.beat.ask })
+    : '';
+  const recallMisses = missesFor(repeatMiss.book, recallKey);
+  const showReteach =
+    !remembering &&
+    quizRecall != null &&
+    quizRecall.picked !== null &&
+    repeatMissHelp(recallMisses) === 'reteach';
+  const recallHint =
+    !remembering && quizRecall != null && quizRecall.picked === null && recallMisses >= REPEAT_HINT_AT
+      ? repeatMissHint(recallTeach)
+      : null;
+  const recallLesson = repeatMissLesson(recallTeach, false);
   const findSplit = findWord ? splitForOpenWord(root.words, findWord) : null;
   const alsoRoots = findWord ? otherRootsForWord(findWord, id) : [];
   const introSurface = cardIntroSurface({
@@ -598,6 +630,10 @@ export function Deck() {
     });
   }
 
+  function askAgainAfterCard() {
+    retryRecall();
+  }
+
   function continueFromIntro() {
     if (listen.disableKnowThis) return;
     // Recall already dealt this question (the Yes peek named it). Revealing
@@ -634,7 +670,13 @@ export function Deck() {
   function pickRecall(idx: number) {
     if (!recall || recall.rootId !== id || recall.picked !== null || recall.win) return;
     const opt = recall.beat.opts[idx];
+    const key = repeatQuestionKey({
+      rootId: id,
+      kind: recall.beat.kind,
+      ask: recall.beat.ask,
+    });
     if (opt?.ok) {
+      if (!remembering) repeatMiss.clear(key);
       // Don't setRecall(null) — that parked kids on a ✓ Learned card
       // hunting for Next. Quiet Yes line stays on this card until Next;
       // that tap opens neighborOpenable(+1) as recall so Geo never
@@ -674,6 +716,7 @@ export function Deck() {
       }
       return;
     }
+    if (!remembering) repeatMiss.bump(key);
     setRecall({ ...recall, picked: idx });
   }
 
@@ -988,6 +1031,16 @@ export function Deck() {
               >
                 {quizRecall.beat.ask}
               </div>
+              {recallHint ? <p className="ww-recall-hint">{recallHint}</p> : null}
+              {showReteach ? (
+                <div className="ww-recall-reteach" role="status">
+                  <p className="ww-recall-reteach-title">{recallLesson.title}</p>
+                  <p>{recallLesson.body}</p>
+                  <Button onClick={askAgainAfterCard} block size="lg">
+                    {recallLesson.action}
+                  </Button>
+                </div>
+              ) : (
               <div className="ww-recall-opts">
                 {quizRecall.beat.opts.map((o, idx) => {
                   let cls = 'ww-recall-opt';
@@ -1005,7 +1058,8 @@ export function Deck() {
                   );
                 })}
               </div>
-              {quizRecall.picked !== null ? (
+              )}
+              {quizRecall.picked !== null && !showReteach ? (
                 <div className={`ww-recall-teach${remembering ? ' is-remember' : ''}${missRemember ? ' is-miss' : ''}`}>
                   <p>
                     {remembering

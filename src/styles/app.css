@@ -1749,6 +1749,35 @@ button.ww-schip:focus-visible {
 .ww-recall-teach.is-remember {
   display: flex;
 }
+.ww-recall-hint {
+  display: block;
+  margin: 8px 0 0;
+  color: var(--text-primary);
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ww-recall-reteach {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 14px;
+}
+.ww-recall-reteach p {
+  display: block;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ww-recall-reteach-title {
+  display: block;
+  color: var(--text-primary);
+  font-family: var(--font-game);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
 
 .ww-card2 {
   width: 100%;
@@ -2962,6 +2991,10 @@ button.ww-schip:focus-visible {
 }
 
 @media (max-height: 720px) {
+  .ww-recall-hint { display: block; }
+  .ww-recall-reteach { display: flex; }
+  .ww-recall-reteach p { display: block; white-space: normal; }
+  .ww-recall-reteach-title { display: block; }
   .ww-index-find {
     display: flex;
   }
@@ -3183,6 +3216,10 @@ button.ww-schip:focus-visible {
   .ww-card2.is-remember .ww-recall-teach {
     display: flex;
   }
+  .ww-recall-hint { display: block; }
+  .ww-recall-reteach { display: flex; }
+  .ww-recall-reteach p { display: block; }
+  .ww-recall-reteach-title { display: block; }
   .ww-recall-teach.is-miss {
     display: flex;
   }
@@ -3775,6 +3812,10 @@ button.ww-schip:focus-visible {
 }
 
 @media (max-width: 400px) {
+  .ww-recall-hint { display: block; }
+  .ww-recall-reteach { display: flex; }
+  .ww-recall-reteach p { display: block; white-space: normal; }
+  .ww-recall-reteach-title { display: block; }
   /* Keep "CARD 01 / 183" one phrase. If the tier pill takes the row,
      the whole count wraps instead of breaking after "01". */
   .ww-strip {
