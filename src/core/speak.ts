@@ -179,6 +179,50 @@ export function speakablePronunciation(say: string): string {
     .join(' ');
 }
 
+/** Syllables of a card `say` guide, split on hyphens, dots and spaces. */
+export function guideSyllables(say: string): string[] {
+  return say
+    .replace(/[·•]/g, '-')
+    .split(/[-\s]+/)
+    .filter((part) => part.length > 0);
+}
+
+/**
+ * Index of the one all-capital (stressed) syllable in a guide, or -1 when the
+ * guide has one syllable, no capitals, or more than one capital syllable.
+ */
+export function stressedSyllableIndex(say: string): number {
+  const parts = guideSyllables(say);
+  if (parts.length < 2) return -1;
+  const caps: number[] = [];
+  parts.forEach((part, i) => {
+    if (part === part.toUpperCase() && /[A-Za-z]/.test(part)) caps.push(i);
+  });
+  return caps.length === 1 ? caps[0]! : -1;
+}
+
+/**
+ * Spoken sound for the Hear voice, with stress. Jenny never sees capitals
+ * (uppercase makes her spell the syllable out), so the stressed syllable is
+ * marked with a comma before it when it is not the first: muh-TUR → "muh, tur".
+ * First-syllable stress is what Jenny does by default, so every other guide is
+ * exactly speakablePronunciation(say) — the lowercase fallback.
+ * Keep in lockstep with stressed_pronunciation() in
+ * scripts/generate-hear-clips.py. Salut (suh-LOOT) is additionally rate-split
+ * baked in that script because the comma alone did not move its stress.
+ */
+export function stressedPronunciation(say: string): string {
+  const idx = stressedSyllableIndex(say);
+  if (idx <= 0) return speakablePronunciation(say);
+  return guideSyllables(say)
+    .map((part) => part.toLowerCase())
+    .map((key) => SPEAKABLE_SYLLABLES[key] ?? key)
+    .reduce((out, syl, i) => {
+      if (i === idx) return `${out}, ${syl}`;
+      return out ? `${out} ${syl}` : syl;
+    }, '');
+}
+
 /**
  * Pause mark between the three Hear beats (name / spoken sound / letters).
  * Jenny does not treat extra periods, ellipses, or newlines as more silence —
@@ -200,12 +244,12 @@ export function spokenName(root: string): string {
 /**
  * Phrase baked into each Hear clip:
  * `{spoken name}. … {spoken sound}. … The letters {A. B. C.}`
- * Spoken sound is speakablePronunciation(say), not raw card `say`.
+ * Spoken sound is stressedPronunciation(say), not raw card `say`.
  * Letters come from the written root (geo → G. E. O.), not from the say-spelling.
  */
 export function utteranceText(root: string, say: string): string {
   const name = spokenName(root);
-  const spoken = speakablePronunciation(say);
+  const spoken = stressedPronunciation(say);
   const letters = letterNames(root);
   if (!spoken) return `${name}. ${HEAR_BEAT_PAUSE} The letters ${letters}`;
   return `${name}. ${HEAR_BEAT_PAUSE} ${spoken}. ${HEAR_BEAT_PAUSE} The letters ${letters}`;
