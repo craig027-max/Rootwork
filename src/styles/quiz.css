@@ -279,6 +279,44 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.q-hint {
+  display: block;
+  margin: 0 0 10px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.q-reteach {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 8px;
+}
+.q-reteach-title {
+  display: block;
+  margin: 0;
+  font-family: var(--font-game);
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+.q-reteach-body {
+  display: block;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.q-reteach .q-next {
+  display: block;
+  margin-left: 0;
+  width: 100%;
+  min-height: 44px;
+}
 .q-daily-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .q-rush-recap {
   justify-content: center;
@@ -421,6 +459,11 @@ button.q-daily-chip:hover { background: rgba(var(--qc), 0.16); transform: transl
   .q-foot { flex-wrap: wrap; min-height: 44px; }
   .q-fb.good { display: block; }
   .q-fb.bad { display: block; }
+  .q-hint { display: block; }
+  .q-reteach { display: flex; }
+  .q-reteach-title { display: block; }
+  .q-reteach-body { display: block; }
+  .q-reteach .q-next { display: block; width: 100%; min-height: 44px; }
   .q-daily .q-foot { flex-direction: column; align-items: stretch; }
   .q-daily .q-hold { display: flex; }
   .q-daily .q-fb.q-next-peek { display: block; }
@@ -588,6 +631,11 @@ button.q-daily-chip:hover { background: rgba(var(--qc), 0.16); transform: transl
   .q-daily-asked .q-daily-chip.is-long { display: inline-flex; }
   .q-daily-chip.is-miss { display: inline-flex; }
   .q-fb.bad { display: block; }
+  .q-hint { display: block; }
+  .q-reteach { display: flex; }
+  .q-reteach-title { display: block; }
+  .q-reteach-body { display: block; }
+  .q-reteach .q-next { display: block; min-height: 44px; }
   .q-rush .q-play .q-next { display: block; }
   .q-result .q-fb.good { display: block; }
   .q-score.is-quiz { display: block; }

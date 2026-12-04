@@ -48,6 +48,14 @@ import {
 import { samplePeekLabel } from './home/samplePeek';
 import { wordBuilderForCorrectAnswer } from '../core/wordBuilder';
 import { WordBuilderMoment } from './components/WordBuilderMoment';
+import {
+  missesFor,
+  repeatMissHelp,
+  repeatMissHint,
+  repeatMissLesson,
+  repeatQuestionKey,
+} from '../core/repeatMiss';
+import { useRepeatMiss } from './useRepeatMiss';
 
 /**
  * Root Rush — the full-screen jewel-themed quiz overlay, ported from the design
@@ -117,6 +125,14 @@ function accentStyle(a: Accent): CSSProperties {
   return { '--qc': a.qc, '--qgrad': a.qgrad } as CSSProperties;
 }
 
+function rushTeach(q: RushQuestion): string {
+  if (q.type === 'part' && q.part && q.partMean) return rushPartMissLine(q.part, q.partMean, q.partWord);
+  if (q.type === 'gloss' && q.glossWord && q.gloss) return rushGlossMissLine(q.glossWord, q.gloss);
+  if (q.type === 'build' && q.buildWord && q.buildSplit) return rushBuildMissLine(q.buildWord, q.buildSplit);
+  if (q.type === 'word' && q.word) return rushWordMissLine(q.word, q.wordSplit);
+  return rushMissLine(q.root.root, q.root.mean);
+}
+
 type Phase = 'start' | 'play' | 'result';
 
 export function RootRush() {
@@ -150,6 +166,10 @@ export function RootRush() {
   const [comboBroke, setComboBroke] = useState(false);
   /** Try again already cleared this miss. A later miss on it is not a new streak break. */
   const [retriedMiss, setRetriedMiss] = useState(false);
+  /** A question parked after a third miss, asked once the others are done. */
+  const [extra, setExtra] = useState<RushQuestion | null>(null);
+  const [onExtra, setOnExtra] = useState(false);
+  const repeatMiss = useRepeatMiss(studentId);
   const recordedRunRef = useRef(-1); // runSeed of the last banked run
 
   // Every root the learner may open (free starter set, plus owned; all once entitled) — the
@@ -220,10 +240,17 @@ export function RootRush() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runSeed reshuffles on purpose
   }, [avail, pool, runSeed]);
 
-  const q = questions[qi];
+  const q = onExtra && extra ? extra : questions[qi];
   const answered = picked !== null;
   const answeredCorrect = answered && q ? (q.opts[picked!]?.ok ?? false) : false;
   const isLast = qi + 1 >= questions.length;
+  const repeatKey = q ? repeatQuestionKey({ rootId: rootId(q.root), kind: q.type, ask: q.ask }) : '';
+  const repeatMisses = missesFor(repeatMiss.book, repeatKey);
+  const repeatHelp = repeatMissHelp(repeatMisses);
+  const showReteach = answered && !answeredCorrect && repeatHelp === 'reteach';
+  const repeatHasLater = !onExtra && qi + 1 < questions.length;
+  const repeatLesson = q ? repeatMissLesson(rushTeach(q), repeatHasLater) : null;
+  const repeatHint = q && picked === null && repeatMisses >= 2 ? repeatMissHint(rushTeach(q)) : null;
   const mult = Math.min(MAX_MULT, Math.max(1, streak));
   const yesLine =
     phase === 'play' && q && answeredCorrect
@@ -290,12 +317,21 @@ export function RootRush() {
     hitsRef.current = [];
     setComboBroke(false);
     setRetriedMiss(false);
+    setExtra(null);
+    setOnExtra(false);
     setPhase('play');
   }
 
   function answer(idx: number) {
     if (picked !== null || phase !== 'play' || !q) return;
     const ok = q.opts[idx]?.ok ?? false;
+    const key = repeatQuestionKey({ rootId: rootId(q.root), kind: q.type, ask: q.ask });
+    if (ok) repeatMiss.clear(key);
+    else repeatMiss.bump(key);
+    if (onExtra) {
+      setPicked(idx);
+      return;
+    }
     const kind = rushAnswerKind(hitsRef.current[qi] === false, ok);
     setPicked(idx);
     // A later tap on a miss stays practice: no points, no combo, miss stays.
@@ -326,13 +362,31 @@ export function RootRush() {
     setPicked(null);
   }
 
+  function parkMiss() {
+    if (phase !== 'play' || !q || answeredCorrect) return;
+    if (!repeatHasLater) {
+      retry();
+      return;
+    }
+    setExtra(q);
+    setComboBroke(false);
+    setRetriedMiss(false);
+    setPicked(null);
+    setQi((x) => x + 1);
+  }
+
   function advance() {
     if (phase !== 'play' || picked === null) return;
     setComboBroke(false);
     setRetriedMiss(false);
-    if (!isLast) {
+    if (!isLast && !onExtra) {
       setPicked(null);
       setQi((x) => x + 1);
+      return;
+    }
+    if (extra && !onExtra) {
+      setOnExtra(true);
+      setPicked(null);
       return;
     }
     // End of the round — bank the run exactly once (state already reflects the
@@ -373,6 +427,7 @@ export function RootRush() {
     } else if (picked !== null && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       if (answeredCorrect) advance();
+      else if (showReteach && repeatHasLater) parkMiss();
       else retry();
     }
   }
@@ -721,6 +776,16 @@ export function RootRush() {
               {q.say ? <div className="q-say">{q.say}</div> : null}
               {q.sub ? <div className="q-psub">{q.sub}</div> : null}
             </div>
+            {repeatHint ? <p className="q-hint">{repeatHint}</p> : null}
+            {showReteach && repeatLesson ? (
+              <div className="q-reteach" role="status">
+                <p className="q-reteach-title">{repeatLesson.title}</p>
+                <p className="q-reteach-body">{repeatLesson.body}</p>
+                <button className="q-next" onClick={repeatHasLater ? parkMiss : retry}>
+                  {repeatLesson.action}
+                </button>
+              </div>
+            ) : (
             <div className="q-options">
               {q.opts.map((o, idx) => {
                 let cls = 'q-opt';
@@ -738,6 +803,7 @@ export function RootRush() {
                 );
               })}
             </div>
+            )}
             <div className="q-foot">
               {answered && answeredCorrect ? (
                 <>
@@ -753,22 +819,14 @@ export function RootRush() {
                   ) : null}
                 </>
               ) : null}
-              {answered && !answeredCorrect ? (
+              {answered && !answeredCorrect && !showReteach ? (
                 <>
                   <span
                     className={`q-fb bad${q.type === 'gloss' ? ' is-gloss' : ''}${
                       q.type === 'build' ? ' is-build' : ''
                     }${q.type === 'word' ? ' is-word' : ''}`}
                   >
-                    {q.type === 'part' && q.part && q.partMean
-                      ? rushPartMissLine(q.part, q.partMean, q.partWord)
-                      : q.type === 'gloss' && q.glossWord && q.gloss
-                        ? rushGlossMissLine(q.glossWord, q.gloss)
-                        : q.type === 'build' && q.buildWord && q.buildSplit
-                          ? rushBuildMissLine(q.buildWord, q.buildSplit)
-                          : q.type === 'word' && q.word
-                            ? rushWordMissLine(q.word, q.wordSplit)
-                            : rushMissLine(q.root.root, q.root.mean)}
+                    {rushTeach(q)}
                   </span>
                   <button className="q-next" onClick={retry}>
                     {RUSH_RETRY_LABEL}

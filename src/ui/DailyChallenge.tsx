@@ -46,6 +46,14 @@ import { samplePeekLabel } from './home/samplePeek';
 import { lessonPlayed, shownLineMean } from '../core/playedMean';
 import { wordBuilderForCorrectAnswer } from '../core/wordBuilder';
 import { WordBuilderMoment } from './components/WordBuilderMoment';
+import {
+  missesFor,
+  repeatMissHelp,
+  repeatMissHint,
+  repeatMissLesson,
+  repeatQuestionKey,
+} from '../core/repeatMiss';
+import { useRepeatMiss } from './useRepeatMiss';
 
 type Phase = 'start' | 'play' | 'result';
 
@@ -167,9 +175,13 @@ export function DailyChallenge() {
   const [queuedNext, setQueuedNext] = useState<RecallBeat | null>(boot.upcoming);
   const [played, setPlayed] = useState<(DailyAskedChip | null)[]>(boot.asked);
   const [picked, setPicked] = useState<number | null>(null);
+  /** A question parked after a third miss, asked once the others are done. */
+  const [extra, setExtra] = useState<{ root: Root; beat: RecallBeat } | null>(null);
+  const [onExtra, setOnExtra] = useState(false);
+  const repeatMiss = useRepeatMiss(studentId);
   const bankedRef = useRef(false);
 
-  const root = deal[qi];
+  const root = onExtra && extra ? extra.root : deal[qi];
   const wordFace =
     root && beat?.kind === 'word'
       ? whichWordPrompt(root, beat.opts.find((o) => o.ok)?.label ?? beat.word ?? '')
@@ -199,6 +211,15 @@ export function DailyChallenge() {
   const resumeRoot = resumeQi != null ? deal[resumeQi] : undefined;
   const answered = picked !== null;
   const answeredCorrect = answered && beat ? (beat.opts[picked!]?.ok ?? false) : false;
+  const repeatKey =
+    root && beat ? repeatQuestionKey({ rootId: rootId(root), kind: beat.kind, ask: beat.ask }) : '';
+  const repeatMisses = missesFor(repeatMiss.book, repeatKey);
+  const repeatHelp = repeatMissHelp(repeatMisses);
+  const showReteach = answered && !answeredCorrect && repeatHelp === 'reteach';
+  const repeatHasLater = !onExtra && qi + 1 < deal.length;
+  const repeatLesson = beat ? repeatMissLesson(beat.teach, repeatHasLater) : null;
+  const repeatHint =
+    beat && picked === null && repeatMisses >= 2 ? repeatMissHint(beat.teach) : null;
   const wordBuilder =
     answeredCorrect && root && beat
       ? wordBuilderForCorrectAnswer({
@@ -208,7 +229,8 @@ export function DailyChallenge() {
           completed,
         })
       : null;
-  const isLast = qi + 1 >= deal.length;
+  const moreInDeal = !onExtra && qi + 1 < deal.length;
+  const isLast = !moreInDeal && (onExtra || extra == null);
   const nextHold = !isLast ? deal[qi + 1] : undefined;
   const nextPeek = nextHold ? dailyNextPeekFace(nextHold, queuedNext) : null;
   const nextPeekLine = nextPeek ? dailyHoldNextLine(nextPeek.name, nextPeek.mean) : '';
@@ -301,6 +323,8 @@ export function DailyChallenge() {
     const first = deal[startAt];
     if (!first) return;
     bankedRef.current = false;
+    setExtra(null);
+    setOnExtra(false);
     setQi(startAt);
     dealBeat(first, startAt, { reset: true });
     setPhase('play');
@@ -322,6 +346,11 @@ export function DailyChallenge() {
     if (picked !== null || phase !== 'play' || !beat) return;
     setPicked(idx);
     const ok = beat.opts[idx]?.ok ?? false;
+    if (root) {
+      const key = repeatQuestionKey({ rootId: rootId(root), kind: beat.kind, ask: beat.ask });
+      if (ok) repeatMiss.clear(key);
+      else repeatMiss.bump(key);
+    }
     if (!ok || doneToday || !root) return;
     const hitId = rootId(root);
     const nextAsked = stampDailyAsked(played, qi, askedChipFor(root, beat), deal.length);
@@ -353,13 +382,32 @@ export function DailyChallenge() {
     setPicked(null);
   }
 
+  function parkMiss() {
+    if (phase !== 'play' || !root || !beat) return;
+    if (!repeatHasLater) {
+      retry();
+      return;
+    }
+    setExtra({ root, beat });
+    const next = qi + 1;
+    setQi(next);
+    const n = deal[next];
+    if (n) dealBeat(n, next, { beat: queuedNext });
+  }
+
   function advance() {
     if (phase !== 'play' || picked === null || !answeredCorrect) return;
-    if (!isLast) {
+    if (moreInDeal) {
       const next = qi + 1;
       setQi(next);
       const n = deal[next];
       if (n) dealBeat(n, next, { beat: queuedNext });
+      return;
+    }
+    if (extra && !onExtra) {
+      setOnExtra(true);
+      setBeat(extra.beat);
+      setPicked(null);
       return;
     }
     finish();
@@ -382,6 +430,7 @@ export function DailyChallenge() {
     } else if (picked !== null && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       if (answeredCorrect) advance();
+      else if (showReteach && repeatHasLater) parkMiss();
       else retry();
     }
   }
@@ -545,6 +594,16 @@ export function DailyChallenge() {
                 </>
               )}
             </div>
+            {repeatHint ? <p className="q-hint">{repeatHint}</p> : null}
+            {showReteach && repeatLesson ? (
+              <div className="q-reteach" role="status">
+                <p className="q-reteach-title">{repeatLesson.title}</p>
+                <p className="q-reteach-body">{repeatLesson.body}</p>
+                <button className="q-next" onClick={repeatHasLater ? parkMiss : retry}>
+                  {repeatLesson.action}
+                </button>
+              </div>
+            ) : (
             <div className="q-options">
               {beat.opts.map((o, idx) => {
                 let cls = 'q-opt';
@@ -562,6 +621,7 @@ export function DailyChallenge() {
                 );
               })}
             </div>
+            )}
             <div className="q-foot">
               {answered && answeredCorrect ? (
                 <>
@@ -599,7 +659,7 @@ export function DailyChallenge() {
                   </button>
                 </>
               ) : null}
-              {answered && !answeredCorrect ? (
+              {answered && !answeredCorrect && !showReteach ? (
                 <>
                   <span className="q-fb q-teach">{beat.teach}</span>
                   <button className="q-next" onClick={retry}>
