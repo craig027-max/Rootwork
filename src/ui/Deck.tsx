@@ -74,8 +74,10 @@ import { paletteVars } from './components/styleVars';
 import { Scene } from './Scene';
 import { SCENE_EMOJI } from './scenes';
 import { sceneForRoot } from './sceneForRoot';
+import { wordBuilderForCorrectAnswer } from '../core/wordBuilder';
 import { Badge } from './components/Badge';
 import { Button } from './components/Button';
+import { WordBuilderMoment } from './components/WordBuilderMoment';
 import {
   deckBackLabel,
   deckCaption,
@@ -357,6 +359,14 @@ export function Deck() {
   const lesson = { recall, currentRootId: id, entry: deckEntry, correctAdvance };
   const winLine = winLineOnCard(lesson);
   const won = Boolean(winLine);
+  const wordBuilder = won
+    ? wordBuilderForCorrectAnswer({
+        root,
+        word: recall?.beat.word,
+        split: recall?.beat.split,
+        completed,
+      })
+    : null;
   const studying = isLessonStudying(lesson);
   // New teach / find / recall: origin and a hook first, never the answer.
   // Remember, asked, a learned root, and a Yes remount stay on the beat
@@ -1042,6 +1052,9 @@ export function Deck() {
               >
                 {winLine}
               </p>
+              {wordBuilder ? (
+                <WordBuilderMoment key={wordBuilder.word} moment={wordBuilder} />
+              ) : null}
               {answerLesson ? <p className="ww-answer-lesson">{answerLesson}</p> : null}
               {nextPeekLine ? (
                 <p className={`ww-next-peek${studyNextPeekLong(nextPeekLine) ? ' is-long' : ''}`}>

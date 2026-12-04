@@ -42,6 +42,24 @@ describe('parseWordSplit', () => {
     expect(parseWordSplit('fort (strong)')).toEqual([{ letters: 'fort', mean: 'strong' }]);
   });
 
+  it('keeps slash pairs and trailing prefix hyphens on the letters tile', () => {
+    expect(parseWordSplit('syn/sym (together) + phon (sound)')).toEqual([
+      { letters: 'syn/sym', mean: 'together' },
+      { letters: 'phon', mean: 'sound' },
+    ]);
+    expect(parseWordSplit('syn-/sym- (together) + chron (time)')).toEqual([
+      { letters: 'syn-/sym-', mean: 'together' },
+      { letters: 'chron', mean: 'time' },
+    ]);
+    expect(parseWordSplit('per- (through) + sist (stand)')).toEqual([
+      { letters: 'per-', mean: 'through' },
+      { letters: 'sist', mean: 'stand' },
+    ]);
+    expect(pieceMatchesRoot('syn/sym', 'Syn', 'Sym')).toBe(true);
+    expect(pieceMatchesRoot('sym', 'Syn', 'Sym')).toBe(true);
+    expect(pieceMatchesRoot('tens', 'Tend', 'Tens')).toBe(true);
+  });
+
   it('parses every catalog split', () => {
     for (const root of ROOTS) {
       for (const word of root.words) {

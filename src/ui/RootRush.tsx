@@ -46,6 +46,8 @@ import {
   type ModeCta,
 } from './modes/modeHandoff';
 import { samplePeekLabel } from './home/samplePeek';
+import { wordBuilderForCorrectAnswer } from '../core/wordBuilder';
+import { WordBuilderMoment } from './components/WordBuilderMoment';
 
 /**
  * Root Rush — the full-screen jewel-themed quiz overlay, ported from the design
@@ -232,6 +234,15 @@ export function RootRush() {
         })
       : '';
   const yesHoldMs = rushYesHoldMs(yesLine);
+  const wordBuilder =
+    answeredCorrect && q
+      ? wordBuilderForCorrectAnswer({
+          root: q.root,
+          word: q.buildWord ?? q.word ?? q.glossWord ?? q.partWord,
+          split: q.buildSplit ?? q.wordSplit,
+          completed,
+        })
+      : null;
 
   function closeQuiz() {
     setView('home');
@@ -729,13 +740,18 @@ export function RootRush() {
             </div>
             <div className="q-foot">
               {answered && answeredCorrect ? (
-                <span
-                  className={`q-fb good${q.type === 'gloss' ? ' is-gloss' : ''}${
-                    q.type === 'build' ? ' is-build' : ''
-                  }${q.type === 'word' ? ' is-word' : ''}`}
-                >
-                  {yesLine}
-                </span>
+                <>
+                  <span
+                    className={`q-fb good${q.type === 'gloss' ? ' is-gloss' : ''}${
+                      q.type === 'build' ? ' is-build' : ''
+                    }${q.type === 'word' ? ' is-word' : ''}`}
+                  >
+                    {yesLine}
+                  </span>
+                  {wordBuilder ? (
+                    <WordBuilderMoment key={wordBuilder.word} moment={wordBuilder} />
+                  ) : null}
+                </>
               ) : null}
               {answered && !answeredCorrect ? (
                 <>
