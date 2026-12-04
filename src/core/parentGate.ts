@@ -6,13 +6,14 @@ import type { AppView } from '../app/store';
  */
 export const PARENT_GATE_MS = 3 * 60 * 1000;
 
-/** Account, plan, purchase, and the legal pages a parent opens from there. */
+/** Account, plan, purchase, the progress report, and the legal pages a parent opens from there. */
 const GROWNUP_VIEWS: ReadonlySet<AppView> = new Set([
   'grownups',
   'auth',
   'consent',
   'paywall',
   'dashboard',
+  'report',
   'privacy',
   'terms',
 ]);
@@ -28,6 +29,7 @@ const GATED_VIEWS: ReadonlySet<AppView> = new Set([
   'consent',
   'paywall',
   'dashboard',
+  'report',
 ]);
 
 export function isGrownupArea(view: AppView): boolean {

@@ -172,7 +172,8 @@ function routeParentLanding(students: StudentProfile[]): void {
     store.view === 'deck' ||
     store.view === 'quiz' ||
     store.view === 'privacy' ||
-    store.view === 'terms'
+    store.view === 'terms' ||
+    store.view === 'report' // a later profile load must not close the report
   )
     return;
 

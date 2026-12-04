@@ -1,0 +1,142 @@
+/* Progress report. Screen uses the app type; print is a black-on-white record. */
+
+.ww-report {
+  max-width: 760px;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+
+.ww-report-banner p,
+.ww-report-student p,
+.ww-report-continued {
+  margin: 0.2rem 0;
+}
+
+.ww-report h1,
+.ww-report h2,
+.ww-report h3 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+  margin: 0.6rem 0 0.3rem;
+}
+
+.ww-report h1 {
+  font-size: 1.8rem;
+}
+
+.ww-report h2 {
+  font-size: 1.35rem;
+}
+
+.ww-report h3 {
+  font-size: 1.05rem;
+}
+
+.ww-report-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin: 16px 0 8px;
+}
+
+.ww-report-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  min-width: 11rem;
+}
+
+.ww-report-controls input[type='date'] {
+  color-scheme: dark;
+  min-height: 44px;
+}
+
+.ww-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 12px;
+}
+
+.ww-report-table th,
+.ww-report-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ww-report-examples {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.ww-report-sets {
+  margin: 0 0 12px;
+  padding-left: 1.1rem;
+}
+
+.ww-report-sets li {
+  margin: 0.35rem 0;
+}
+
+@media print {
+  @page {
+    margin: 0.6in;
+  }
+
+  .ww-topbar,
+  .ww-footer,
+  .ww-report-controls,
+  .ww-celebrate,
+  .ww-confetti,
+  .ww-main > .ww-notice {
+    display: none !important;
+  }
+
+  body,
+  #root,
+  .ww-app,
+  .ww-main,
+  .ww-report {
+    background: #fff !important;
+    color: #111 !important;
+    box-shadow: none !important;
+  }
+
+  .ww-app {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .ww-main {
+    padding: 0 !important;
+  }
+
+  .ww-report h1,
+  .ww-report h2,
+  .ww-report h3,
+  .ww-report p,
+  .ww-report li,
+  .ww-report-table th,
+  .ww-report-table td {
+    color: #111 !important;
+  }
+
+  .ww-report-table th,
+  .ww-report-table td {
+    border-bottom: 1px solid #ccc;
+  }
+
+  .ww-report-table tr,
+  .ww-report-sets li {
+    break-inside: avoid;
+  }
+
+  .ww-report-student + .ww-report-student {
+    break-before: page;
+  }
+}

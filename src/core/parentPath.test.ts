@@ -62,6 +62,7 @@ describe('gateContinueLine', () => {
     'paywall',
     'grownups',
     'dashboard',
+    'report',
     'privacy',
     'terms',
   ];
@@ -69,6 +70,7 @@ describe('gateContinueLine', () => {
   it('names the next grown-up screen without a price or a buy button', () => {
     expect(gateContinueLine('paywall')).toBe('Answer this to continue to the plan.');
     expect(gateContinueLine('dashboard')).toBe('Answer this to continue to your learners.');
+    expect(gateContinueLine('report')).toBe('Answer this to continue to the progress report.');
     expect(gateContinueLine('auth')).toBe('Answer this to continue to the account.');
     expect(gateContinueLine('consent')).toBe('Answer this to continue.');
     expect(gateContinueLine('grownups')).toContain('grown-up');
