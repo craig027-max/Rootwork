@@ -241,7 +241,7 @@
 .q-opt.correct .q-key { border-color: rgba(34,197,94,0.6); color: var(--accent-green); }
 .q-opt.wrong, .q-opt.wrong:hover { border-color: rgba(239,68,68,0.6); background: rgba(239,68,68,0.12); }
 .q-opt.wrong .q-key { border-color: rgba(239,68,68,0.6); color: var(--accent-red); }
-.q-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 10px; }
+.q-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 10px; }
 .q-hold { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
 .q-fb { font-family: var(--font-game); font-weight: 700; font-size: 1rem; flex: 1; min-width: 0; }
 .q-fb.good { color: var(--accent-green); overflow-wrap: anywhere; }
@@ -642,4 +642,220 @@ button.q-daily-chip:hover { background: rgba(var(--qc), 0.16); transform: transl
   .q-prog {
     margin: 6px 0 0;
   }
+}
+
+/* ── Word-builder moment (correct quiz tap) ─────────────────
+   Morpheme tiles snap into the school word with --ease-snap.
+   Decorative only — Next stays live the whole time. */
+.ww-wb {
+  --ww-wb-ms: 750ms;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  margin: 8px 0 4px;
+  width: 100%;
+}
+.ww-wb-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  transition:
+    gap var(--ww-wb-ms) var(--ease-snap),
+    opacity calc(var(--ww-wb-ms) * 0.55) var(--ease-snap),
+    transform var(--ww-wb-ms) var(--ease-snap);
+}
+.ww-wb.is-apart .ww-wb-tiles {
+  gap: 14px;
+  opacity: 1;
+  transform: none;
+}
+.ww-wb.is-joined .ww-wb-tiles {
+  gap: 0;
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+.ww-wb-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.ww-wb-dot {
+  font-family: var(--font-game);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  transition: opacity calc(var(--ww-wb-ms) * 0.4) var(--ease-snap);
+}
+.ww-wb.is-joined .ww-wb-dot {
+  opacity: 0;
+}
+.ww-wb-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  transition: transform var(--ww-wb-ms) var(--ease-snap), border-color var(--dur-fast);
+}
+.ww-wb.is-apart .ww-wb-unit:first-child .ww-wb-tile {
+  transform: translateX(-10px);
+}
+.ww-wb.is-apart .ww-wb-unit:last-child .ww-wb-tile {
+  transform: translateX(10px);
+}
+.ww-wb.is-joined .ww-wb-tile {
+  transform: none;
+}
+.ww-wb-tile.is-hl {
+  border-color: rgba(var(--qc, var(--spark-rgb)), 0.55);
+  background: rgba(var(--qc, var(--spark-rgb)), 0.12);
+  box-shadow: 0 0 18px rgba(var(--qc, var(--spark-rgb)), 0.18);
+}
+.ww-wb-tile.is-prefix,
+.ww-wb-tile.is-suffix {
+  border-style: dashed;
+}
+.ww-wb-letters {
+  font-family: var(--font-game);
+  font-weight: 800;
+  font-size: 1.02rem;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+.ww-wb-mean {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  color: var(--text-secondary);
+  max-width: 7.5rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ww-wb-word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 3.6vw, 1.45rem);
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity calc(var(--ww-wb-ms) * 0.45) var(--ease-snap),
+    transform var(--ww-wb-ms) var(--ease-snap);
+}
+.ww-wb.is-joined .ww-wb-word {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Reduced motion: static joined tiles + whole word, no slide. */
+.ww-wb.is-static {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+.ww-wb.is-static .ww-wb-tiles,
+.ww-wb.is-static .ww-wb-tile,
+.ww-wb.is-static .ww-wb-dot,
+.ww-wb.is-static .ww-wb-word {
+  transition: none !important;
+}
+.ww-wb.is-static.is-joined .ww-wb-tiles {
+  position: relative;
+  gap: 0;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.ww-wb.is-static.is-joined .ww-wb-dot {
+  display: none;
+}
+.ww-wb.is-static.is-joined .ww-wb-tile {
+  transform: none;
+  border-radius: 0;
+}
+.ww-wb.is-static.is-joined .ww-wb-unit:first-child .ww-wb-tile {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+.ww-wb.is-static.is-joined .ww-wb-unit:last-child .ww-wb-tile {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+.ww-wb.is-static.is-joined .ww-wb-unit:only-child .ww-wb-tile {
+  border-radius: var(--radius-md);
+}
+.ww-wb.is-static.is-joined .ww-wb-word {
+  position: static;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-wb:not(.is-static) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+  }
+  .ww-wb-tiles,
+  .ww-wb-tile,
+  .ww-wb-dot,
+  .ww-wb-word {
+    transition: none !important;
+  }
+  .ww-wb.is-joined .ww-wb-tiles {
+    position: relative;
+    gap: 0;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .ww-wb.is-joined .ww-wb-dot {
+    display: none;
+  }
+  .ww-wb.is-joined .ww-wb-tile {
+    transform: none;
+    border-radius: 0;
+  }
+  .ww-wb.is-joined .ww-wb-unit:first-child .ww-wb-tile {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+  }
+  .ww-wb.is-joined .ww-wb-unit:last-child .ww-wb-tile {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+  .ww-wb.is-joined .ww-wb-word {
+    position: static;
+    opacity: 1;
+    transform: none;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+  }
+}
+
+.q-hold .ww-wb {
+  margin-top: 6px;
+  margin-bottom: 2px;
+}
+.q-foot .ww-wb {
+  flex: 1 1 100%;
+  order: -1;
 }

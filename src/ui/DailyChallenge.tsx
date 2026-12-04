@@ -44,6 +44,8 @@ import {
 import { learnedRootToday, listRushMissAsked, listRushMissRemember, rootLabel } from './home/todayProgress';
 import { samplePeekLabel } from './home/samplePeek';
 import { lessonPlayed, shownLineMean } from '../core/playedMean';
+import { wordBuilderForCorrectAnswer } from '../core/wordBuilder';
+import { WordBuilderMoment } from './components/WordBuilderMoment';
 
 type Phase = 'start' | 'play' | 'result';
 
@@ -197,6 +199,15 @@ export function DailyChallenge() {
   const resumeRoot = resumeQi != null ? deal[resumeQi] : undefined;
   const answered = picked !== null;
   const answeredCorrect = answered && beat ? (beat.opts[picked!]?.ok ?? false) : false;
+  const wordBuilder =
+    answeredCorrect && root && beat
+      ? wordBuilderForCorrectAnswer({
+          root,
+          word: beat.word,
+          split: beat.split,
+          completed,
+        })
+      : null;
   const isLast = qi + 1 >= deal.length;
   const nextHold = !isLast ? deal[qi + 1] : undefined;
   const nextPeek = nextHold ? dailyNextPeekFace(nextHold, queuedNext) : null;
@@ -570,6 +581,9 @@ export function DailyChallenge() {
                               ? wordYesLine(beat.word, beat.split)
                               : dailyHoldLine(root.root, root.mean)}
                     </span>
+                    {wordBuilder ? (
+                      <WordBuilderMoment key={wordBuilder.word} moment={wordBuilder} />
+                    ) : null}
                     {nextHold && nextPeekLine ? (
                       <span
                         className={`q-fb q-next-peek${nextPeekLine.length >= 26 ? ' is-long' : ''}`}
