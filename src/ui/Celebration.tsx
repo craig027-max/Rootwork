@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { useWondralStore } from '../app/store';
+import { useWondralStore, type CelebrationState } from '../app/store';
 import { useEntitledForDisplay } from '../app/hooks';
 import { ROOTS_BY_ID, PALETTES, neighborOpenable } from '../data/roots';
 import { XP_PER_ROOT } from '../core/stats';
+import { GROWTH_STAGE_DEFS, type GrowthStageId } from '../core/growth';
 import { paletteVars } from './components/styleVars';
 import { Button } from './components/Button';
+
+const GROWTH_RGB = '52,224,166';
 
 /** One confetti burst on a full-screen canvas, in the root's jewel colors + gold. */
 function Confetti({ rgb }: { rgb: string }) {
@@ -73,11 +76,27 @@ function Confetti({ rgb }: { rgb: string }) {
   return <canvas ref={ref} className="ww-confetti" aria-hidden="true" />;
 }
 
+function growthDef(id: GrowthStageId) {
+  return GROWTH_STAGE_DEFS.find((s) => s.id === id) ?? GROWTH_STAGE_DEFS[0]!;
+}
+
+function isGrowth(
+  c: CelebrationState,
+): c is Extract<NonNullable<CelebrationState>, { kind: 'growth' }> {
+  return c != null && c.kind === 'growth';
+}
+
+function isRootLearn(
+  c: CelebrationState,
+): c is Extract<NonNullable<CelebrationState>, { kind: 'root' }> {
+  return c != null && c.kind === 'root';
+}
+
 /**
- * The payoff moment when a kid marks a root learned. Renders from App.tsx
- * whenever the store's `celebration` is set (completeRoot() sets it; nothing
- * consumed it before this component). Jewel-themed to the learned root, with a
- * confetti burst, the banked +XP, and a straight path to the next root.
+ * The payoff moment when a kid marks a root learned — or when their sprout
+ * climbs a growth stage. Renders from App.tsx whenever the store's
+ * `celebration` is set. Jewel-themed for roots; jade for growth. Confetti
+ * respects prefers-reduced-motion. No sounds.
  */
 export function Celebration() {
   const celebration = useWondralStore((s) => s.celebration);
@@ -86,7 +105,9 @@ export function Celebration() {
   const entitled = useEntitledForDisplay();
   const completed = useWondralStore((s) => s.completedRoots);
 
-  const root = celebration ? ROOTS_BY_ID[celebration.rootId] : undefined;
+  const growth = isGrowth(celebration) ? growthDef(celebration.stage) : null;
+  const root = isRootLearn(celebration) ? ROOTS_BY_ID[celebration.rootId] : undefined;
+  const rootId = isRootLearn(celebration) ? celebration.rootId : null;
 
   useEffect(() => {
     if (!celebration) return;
@@ -97,10 +118,36 @@ export function Celebration() {
     return () => window.removeEventListener('keydown', onKey);
   }, [celebration, dismiss]);
 
-  if (!celebration || !root) return null;
+  if (!celebration) return null;
+
+  if (growth) {
+    return (
+      <div
+        className="ww-celebrate ww-celebrate-growth"
+        style={paletteVars(GROWTH_RGB, 'var(--gradient-hero)')}
+        role="dialog"
+        aria-label={`${growth.label} unlocked`}
+      >
+        <Confetti rgb={GROWTH_RGB} />
+        <div className="ww-celebrate-card">
+          <div className="ww-celebrate-star" aria-hidden="true">
+            {growth.emoji}
+          </div>
+          <div className="ww-celebrate-eyebrow">You grew</div>
+          <div className="ww-celebrate-root">{growth.label}</div>
+          <div className="ww-celebrate-mean">Your plant is now a {growth.label.toLowerCase()}.</div>
+          <div className="ww-celebrate-actions">
+            <Button onClick={dismiss}>Keep exploring</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!root || !rootId) return null;
 
   const p = PALETTES[root.pal] ?? PALETTES.green!;
-  const next = neighborOpenable(celebration.rootId, 1, entitled, completed);
+  const next = neighborOpenable(rootId, 1, entitled, completed);
 
   return (
     <div
