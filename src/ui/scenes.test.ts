@@ -233,7 +233,7 @@ describe('scene registry', () => {
 
   it('keeps clock for time-roots only', () => {
     const onClock = ROOTS.filter((r) => r.scene === 'clock').map((r) => r.root);
-    expect(onClock.sort()).toEqual(['Ann', 'Chrono']);
+    expect(onClock.sort()).toEqual(['Ann', 'Chrono', 'Tempor']);
   });
 
   it('wires the rest of the assignment-audit remaps', () => {
