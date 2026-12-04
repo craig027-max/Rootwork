@@ -71,6 +71,18 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Dys: 'bad',
   Pseudo: 'false',
   Caco: 'harsh',
+
+  // Not & Toward affix set — shared catalog keys need distinct pictures.
+  // An- keeps `not`; Able/Less/Ab/Ad/De/Ex/Pro/En already have unique scenes.
+  'In-': 'negate',
+  Un: 'undo',
+  Non: 'deny',
+  Ante: 'prior',
+  Fore: 'ahead',
+  Over: 'excess',
+  Under: 'beneath',
+  Mid: 'halfway',
+  Ous: 'laden',
 };
 
 /** Resolve the canvas scene key for a catalog root. */
