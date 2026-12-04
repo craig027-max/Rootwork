@@ -7,15 +7,42 @@ import {
   wordBuilderForCorrectAnswer,
   wordBuilderFromWord,
 } from './wordBuilder';
-import { parseWordSplit } from './wordParts';
+import { parseWordSplit, pieceLetterAlts, pieceMatchesRoot } from './wordParts';
 
 const bio = ROOTS.find((r) => r.root === 'Bio')!;
 const able = ROOTS.find((r) => r.root === 'Able')!;
 const inNot = ROOTS.find((r) => r.root === 'In-')!;
 const cred = ROOTS.find((r) => r.root === 'Cred')!;
 const un = ROOTS.find((r) => r.root === 'Un')!;
+const per = ROOTS.find((r) => r.root === 'Per')!;
+const para = ROOTS.find((r) => r.root === 'Para')!;
+const quint = ROOTS.find((r) => r.root === 'Quint')!;
+const gyn = ROOTS.find((r) => r.root === 'Gyn')!;
+const icon = ROOTS.find((r) => r.root === 'Icon')!;
+const syn = ROOTS.find((r) => r.root === 'Syn')!;
 
 const fresh = new Set<string>();
+
+function foldLetters(value: string): string {
+  return value.replace(/[^a-z]/gi, '').toLowerCase();
+}
+
+/** Joined tile letters include the highlight (slash pairs count either spelling). */
+function joinedTilesMatchHighlight(
+  pieces: ReturnType<typeof parseWordSplit>,
+  hl: string,
+  root: string,
+): boolean {
+  const highlight = foldLetters(hl);
+  if (!highlight) return false;
+  const joined = pieces.map((piece) => foldLetters(piece.letters)).join('');
+  if (joined.includes(highlight)) return true;
+  return pieces.some(
+    (piece) =>
+      pieceLetterAlts(piece.letters).includes(highlight) ||
+      pieceMatchesRoot(piece.letters, root, hl),
+  );
+}
 
 describe('word-builder moment', () => {
   it('snaps Biology tiles from authored hl/b without inventing pieces', () => {
@@ -123,5 +150,58 @@ describe('word-builder moment', () => {
     const flexible = able.words.find((w) => w.w === 'Flexible')!;
     const moment = wordBuilderFromWord(flexible, able, fresh);
     expect(moment!.tiles.find((t) => t.letters === '-ible')?.mean).toBe('can be');
+  });
+});
+
+describe('word-builder catalog tiles (401 roots)', () => {
+  it('keeps the SAT/ACT batch cards the gate named', () => {
+    expect(ROOTS.length).toBe(401);
+    for (const root of [per, para, quint, gyn, icon, syn]) {
+      expect(root, root?.root).toBeTruthy();
+      expect(root!.words).toHaveLength(3);
+    }
+    const symphony = syn.words.find((w) => w.w === 'Symphony')!;
+    expect(symphony.hl).toBe('Sym');
+    expect(parseWordSplit(symphony.b).map((p) => p.letters)).toEqual(['sym', 'phon']);
+    expect(pieceMatchesRoot('sym', syn.root, symphony.hl)).toBe(true);
+
+    const gynecology = gyn.words.find((w) => w.w === 'Gynecology')!;
+    expect(gynecology.hl).toBe('Gyneco');
+    expect(parseWordSplit(gynecology.b)[0]?.letters).toBe('gyneco');
+  });
+
+  it('builds at least one non-empty tile per example word, and joined tiles match the highlight', () => {
+    expect(ROOTS.length).toBe(401);
+    for (const root of ROOTS) {
+      for (const word of root.words) {
+        const pieces = parseWordSplit(word.b);
+        expect(pieces.length, `${root.root} ${word.w}`).toBeGreaterThan(0);
+        for (const piece of pieces) {
+          expect(piece.letters.trim(), `${root.root} ${word.w} :: ${word.b}`).not.toBe('');
+          expect(
+            pieceLetterAlts(piece.letters).length,
+            `empty tile ${root.root} ${word.w} :: ${piece.letters}`,
+          ).toBeGreaterThan(0);
+        }
+        expect(
+          joinedTilesMatchHighlight(pieces, word.hl, root.root),
+          `${root.root} ${word.w} hl=${word.hl} b=${word.b}`,
+        ).toBe(true);
+
+        // Single-piece words still parse; multi-piece words feed the snap moment.
+        if (pieces.length >= 2) {
+          const moment = wordBuilderFromWord(word, root, fresh);
+          expect(moment, `${root.root} ${word.w}`).not.toBeNull();
+          expect(moment!.tiles.every((tile) => tile.letters.trim() !== '')).toBe(true);
+          expect(
+            joinedTilesMatchHighlight(
+              moment!.tiles.map((tile) => ({ letters: tile.letters, mean: tile.mean })),
+              word.hl,
+              root.root,
+            ),
+          ).toBe(true);
+        }
+      }
+    }
   });
 });

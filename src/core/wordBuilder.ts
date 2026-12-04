@@ -9,7 +9,7 @@
 import { ROOTS, rootId, type Root } from '../data/roots';
 import type { RootWord } from '../data/roots.data';
 import { lessonPlayed } from './playedMean';
-import { parseWordSplit, pieceMatchesRoot, type WordPiece } from './wordParts';
+import { parseWordSplit, pieceLetterAlts, pieceMatchesRoot, type WordPiece } from './wordParts';
 
 /** House snap length — short enough that Next is never waiting on it. */
 export const WORD_BUILDER_MS = 750;
@@ -44,8 +44,8 @@ function clean(value: string): string {
 
 /** Map a piece's letters onto a catalog root when one owns those letters. */
 export function catalogRootForPiece(letters: string): Root | undefined {
-  const piece = foldLetters(letters);
-  if (!piece) return undefined;
+  const pieceAlts = pieceLetterAlts(letters);
+  if (pieceAlts.length === 0) return undefined;
 
   for (const root of ROOTS) {
     if (pieceMatchesRoot(letters, root.root, root.root)) return root;
@@ -55,9 +55,18 @@ export function catalogRootForPiece(letters: string): Root | undefined {
   }
 
   // Soft match: "logy" → Log when hl is "logy" on Biology under Log.
+  // Slash pairs: "sym" on a Syn/Sym card, or authored `syn/sym`.
   for (const root of ROOTS) {
-    if (foldLetters(root.root) === piece) return root;
-    if (root.words.some((item) => foldLetters(item.hl) === piece)) return root;
+    const rootAlts = pieceLetterAlts(root.root);
+    if (rootAlts.some((alt) => pieceAlts.includes(alt))) return root;
+    if (
+      root.words.some((item) => {
+        const hl = foldLetters(item.hl);
+        return hl !== '' && pieceAlts.includes(hl);
+      })
+    ) {
+      return root;
+    }
   }
   return undefined;
 }

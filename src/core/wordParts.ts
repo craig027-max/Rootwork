@@ -25,7 +25,12 @@ export interface OtherPart {
   mean: string;
 }
 
-const PIECE_RE = /^(-?[A-Za-z]+)\s*(?:\(([^)]+)\))?$/;
+/**
+ * One piece's letters: optional leading `-` (suffix), optional trailing `-`
+ * (prefix), and slash pairs like `syn/sym` or `syn-/sym-` for cards that
+ * teach two spellings of the same root.
+ */
+const PIECE_RE = /^(-?[A-Za-z]+-?(?:\/-?[A-Za-z]+-?)*)\s*(?:\(([^)]+)\))?$/;
 
 /** Glue glosses are shorter than a meaning a kid can choose. */
 const MIN_PART_MEAN = 3;
@@ -46,14 +51,22 @@ function foldLetters(value: string): string {
   return value.replace(/[^a-z]/gi, '').toLowerCase();
 }
 
+/** Letter variants inside a slash pair — `syn/sym` → ["syn", "sym"]. */
+export function pieceLetterAlts(letters: string): string[] {
+  return letters
+    .split('/')
+    .map((part) => foldLetters(part))
+    .filter(Boolean);
+}
+
 /** True when this piece is the root under study (hl or the root name). */
 export function pieceMatchesRoot(letters: string, root: string, hl: string): boolean {
-  const piece = foldLetters(letters);
-  if (!piece) return false;
+  const pieceAlts = pieceLetterAlts(letters);
+  if (pieceAlts.length === 0) return false;
   const highlight = foldLetters(hl);
-  if (highlight && piece === highlight) return true;
-  const rootLetters = foldLetters(root);
-  return rootLetters !== '' && piece === rootLetters;
+  if (highlight && pieceAlts.includes(highlight)) return true;
+  const rootAlts = pieceLetterAlts(root);
+  return rootAlts.some((rootLetters) => pieceAlts.includes(rootLetters));
 }
 
 /** A parenthetical long enough to be a real choice. Null when it is not. */
