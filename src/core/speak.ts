@@ -18,6 +18,26 @@ export function letterNames(root: string): string {
 }
 
 /**
+ * Spoken name beat when Jenny would expand the written root (Sat→Saturday,
+ * Oct→October, An-→"An dash", Arch→"arch" not ARK, …). Keys are clip ids.
+ * Keep in lockstep with NAME_SPOKEN in scripts/generate-hear-clips.py.
+ */
+export const NAME_SPOKEN: Readonly<Record<string, string>> = {
+  sat: 'sat',
+  dec: 'deck',
+  co: 'koe',
+  sept: 'sept',
+  oct: 'ahkt',
+  mar: 'mar',
+  aug: 'ogg',
+  nov: 'nahv',
+  'an-': 'an',
+  'in-': 'in',
+  arch: 'ark',
+  luc: 'loose',
+};
+
+/**
  * Syllables Jenny would misread if the lowercase say-spelling were spoken
  * as-is (letter-names, the wrong English word, or a known TTS trap).
  * Keys are lowercase dictionary syllables.
@@ -25,7 +45,7 @@ export function letterNames(root: string): string {
  */
 export const SPEAKABLE_SYLLABLES: Readonly<Record<string, string>> = {
   ag: 'agg',
-  aug: 'awg',
+  aug: 'ogg',
   awd: 'awed',
   by: 'bye',
   dont: 'dahnt',
@@ -136,6 +156,8 @@ export const SPEAKABLE_SYLLABLES: Readonly<Record<string, string>> = {
   kwee: 'kwee',
   roob: 'rube',
   suh: 'suh',
+  oct: 'ahkt',
+  nov: 'nahv',
 };
 
 /**
@@ -166,27 +188,33 @@ export function speakablePronunciation(say: string): string {
  */
 export const HEAR_BEAT_PAUSE = '…';
 
+export function hearClipId(root: string): string {
+  return root.trim().toLowerCase();
+}
+
+/** Spoken Hear name beat; falls back to the written root. */
+export function spokenName(root: string): string {
+  return NAME_SPOKEN[hearClipId(root)] ?? root;
+}
+
 /**
  * Phrase baked into each Hear clip:
- * `{Root}. … {spoken sound}. … The letters {A. B. C.}`
+ * `{spoken name}. … {spoken sound}. … The letters {A. B. C.}`
  * Spoken sound is speakablePronunciation(say), not raw card `say`.
  * Letters come from the written root (geo → G. E. O.), not from the say-spelling.
  */
 export function utteranceText(root: string, say: string): string {
+  const name = spokenName(root);
   const spoken = speakablePronunciation(say);
   const letters = letterNames(root);
-  if (!spoken) return `${root}. ${HEAR_BEAT_PAUSE} The letters ${letters}`;
-  return `${root}. ${HEAR_BEAT_PAUSE} ${spoken}. ${HEAR_BEAT_PAUSE} The letters ${letters}`;
+  if (!spoken) return `${name}. ${HEAR_BEAT_PAUSE} The letters ${letters}`;
+  return `${name}. ${HEAR_BEAT_PAUSE} ${spoken}. ${HEAR_BEAT_PAUSE} The letters ${letters}`;
 }
 
 /** Phrase baked into each Yes clip — same sentence the card shows. */
 export function yesUtteranceText(root: string, mean: string): string {
   const spokenMean = mean.replace(/\s+/g, ' ').trim();
   return `Yes — ${root} means ${spokenMean}.`;
-}
-
-export function hearClipId(root: string): string {
-  return root.trim().toLowerCase();
 }
 
 function assetBase(base: string): string {

@@ -345,7 +345,7 @@ describe('Span & Speed starter set', () => {
   });
 
   it('speaks the new roots as sounds a kid can hear, not the raw card spelling', () => {
-    expect(speakablePronunciation('AUG')).toBe('awg');
+    expect(speakablePronunciation('AUG')).toBe('ogg');
     expect(speakablePronunciation('LONG')).toBe('long');
     expect(speakablePronunciation('BREV')).toBe('brev');
     expect(speakablePronunciation('SEL-er')).toBe('sel er');
@@ -361,7 +361,7 @@ describe('Span & Speed starter set', () => {
       `Journ. ${HEAR_BEAT_PAUSE} jern. ${HEAR_BEAT_PAUSE} The letters J. O. U. R. N.`,
     );
     expect(utteranceText('Aug', 'AUG')).toBe(
-      `Aug. ${HEAR_BEAT_PAUSE} awg. ${HEAR_BEAT_PAUSE} The letters A. U. G.`,
+      `ogg. ${HEAR_BEAT_PAUSE} ogg. ${HEAR_BEAT_PAUSE} The letters A. U. G.`,
     );
     expect(yesUtteranceText('Long', 'length')).toBe('Yes — Long means length.');
   });

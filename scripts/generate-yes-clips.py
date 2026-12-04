@@ -45,10 +45,19 @@ ROW = re.compile(
     r"\s*org:'[^']+'\s*,\s*mean:'([^']+)'"
 )
 
+# Spoken form for the Yes clip only — on-screen Yes line stays the written root.
+# Jenny expands Sept/Oct/Aug as month names without these overrides.
+YES_ROOT_SPOKEN = {
+    "sept": "sept",
+    "oct": "ahkt",
+    "aug": "ogg",
+}
+
 
 def utterance_text(root: str, mean: str) -> str:
     spoken_mean = re.sub(r"\s+", " ", mean).strip()
-    return f"Yes — {root} means {spoken_mean}."
+    spoken_root = YES_ROOT_SPOKEN.get(root.strip().lower(), root)
+    return f"Yes — {spoken_root} means {spoken_mean}."
 
 
 def parse_roots() -> list[tuple[int, str, str, str]]:

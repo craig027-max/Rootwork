@@ -52,10 +52,28 @@ BEAT_TRIM_AF = (
 ROW = re.compile(r"\{\s*t:(\d+)\s*,\s*root:'([^']+)'\s*,\s*say:'([^']+)'")
 
 
+# Keep in lockstep with NAME_SPOKEN in src/core/speak.ts.
+# Jenny expands bare abbreviations (Sat→Saturday, Oct→October, …) and
+# reads trailing dashes as "dash"; these replace only the name beat.
+NAME_SPOKEN = {
+    "sat": "sat",
+    "dec": "deck",
+    "co": "koe",
+    "sept": "sept",
+    "oct": "ahkt",
+    "mar": "mar",
+    "aug": "ogg",
+    "nov": "nahv",
+    "an-": "an",
+    "in-": "in",
+    "arch": "ark",
+    "luc": "loose",
+}
+
 # Keep in lockstep with SPEAKABLE_SYLLABLES in src/core/speak.ts.
 SPEAKABLE_SYLLABLES = {
     "ag": "agg",
-    "aug": "awg",
+    "aug": "ogg",
     "awd": "awed",
     "by": "bye",
     "dont": "dahnt",
@@ -166,6 +184,8 @@ SPEAKABLE_SYLLABLES = {
     "kwee": "kwee",
     "roob": "rube",
     "suh": "suh",
+    "oct": "ahkt",
+    "nov": "nahv",
 }
 
 
@@ -190,15 +210,21 @@ def speakable_pronunciation(say: str) -> str:
     return " ".join(parts)
 
 
+def spoken_name(root: str) -> str:
+    # Keep in lockstep with spokenName() in src/core/speak.ts.
+    return NAME_SPOKEN.get(root.strip().lower(), root)
+
+
 def utterance_text(root: str, say: str) -> str:
     # Keep in lockstep with utteranceText() in src/core/speak.ts.
-    # `{Root}. … {spoken sound}. … The letters {A. B. C.}` — not raw card say.
+    # `{spoken name}. … {spoken sound}. … The letters {A. B. C.}` — not raw card say.
+    name = spoken_name(root)
     spoken = speakable_pronunciation(say)
     letters = letter_names(root)
     if not spoken:
-        return f"{root}. {HEAR_BEAT_PAUSE} The letters {letters}"
+        return f"{name}. {HEAR_BEAT_PAUSE} The letters {letters}"
     return (
-        f"{root}. {HEAR_BEAT_PAUSE} {spoken}. {HEAR_BEAT_PAUSE} The letters {letters}"
+        f"{name}. {HEAR_BEAT_PAUSE} {spoken}. {HEAR_BEAT_PAUSE} The letters {letters}"
     )
 
 
