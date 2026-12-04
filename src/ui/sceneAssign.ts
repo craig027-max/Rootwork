@@ -3769,3 +3769,218 @@ export const without: SceneFn = (x, W, H, t, pal) => {
   x.fill();
   glow(x, W * 0.5, H * 0.52, 14, p1(pal), 0.1);
 };
+
+/** A question mark hovering over a fork in the road — doubt. */
+export const doubt: SceneFn = (x, W, H, t, pal) => {
+  const bob = Math.sin(t * 1.8) * 6;
+  x.strokeStyle = `rgba(${p0(pal)},0.55)`;
+  x.lineWidth = 3;
+  line(x, W * 0.18, H * 0.78, W * 0.5, H * 0.42);
+  line(x, W * 0.82, H * 0.78, W * 0.5, H * 0.42);
+  disc(x, W * 0.5, H * 0.28 + bob, 22, `rgba(${p1(pal)},0.92)`);
+  x.fillStyle = `rgba(10,10,26,0.85)`;
+  x.font = `bold ${Math.floor(W * 0.08)}px sans-serif`;
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText('?', W * 0.5, H * 0.28 + bob + 1);
+  glow(x, W * 0.5, H * 0.28 + bob, 18, p1(pal), 0.16);
+};
+
+/** A jester hat with bells — joke. */
+export const joke: SceneFn = (x, W, H, t, pal) => {
+  const wiggle = Math.sin(t * 2.4) * 0.12;
+  x.fillStyle = `rgba(${p0(pal)},0.9)`;
+  x.beginPath();
+  x.moveTo(W * 0.5, H * 0.28);
+  x.lineTo(W * 0.28, H * 0.55);
+  x.lineTo(W * 0.5, H * 0.48);
+  x.lineTo(W * 0.72, H * 0.55);
+  x.closePath();
+  x.fill();
+  disc(x, W * 0.28, H * 0.55 + wiggle * 10, 8, `rgba(${p1(pal)},0.95)`);
+  disc(x, W * 0.72, H * 0.55 - wiggle * 10, 8, `rgba(${p1(pal)},0.95)`);
+  disc(x, W * 0.5, H * 0.62, 10, `rgba(${p1(pal)},0.9)`);
+  glow(x, W * 0.5, H * 0.48, 20, p1(pal), 0.14);
+};
+
+/** Blocks stacking into a tower game — play. */
+export const play: SceneFn = (x, W, H, t, pal) => {
+  const bounce = Math.abs(Math.sin(t * 2.1));
+  const sizes = [0.28, 0.22, 0.16];
+  let y = H * 0.78;
+  for (let i = 0; i < 3; i++) {
+    const w = W * sizes[i]!;
+    const h = 18;
+    y -= h + 4;
+    const lift = i === 2 ? bounce * 10 : 0;
+    rr(x, W * 0.5 - w / 2, y - lift, w, h, 3);
+    x.fillStyle = i % 2 === 0 ? `rgba(${p0(pal)},0.9)` : `rgba(${p1(pal)},0.9)`;
+    x.fill();
+  }
+  glow(x, W * 0.5, H * 0.5, 16, p1(pal), 0.1);
+};
+
+/** A pillow pressing soft under a hand — soft. */
+export const soft: SceneFn = (x, W, H, t, pal) => {
+  const squish = 0.9 + 0.08 * Math.sin(t * 1.6);
+  x.fillStyle = `rgba(${p0(pal)},0.55)`;
+  x.beginPath();
+  x.ellipse(W * 0.5, H * 0.58, 54 * squish, 28 / squish, 0, 0, TAU);
+  x.fill();
+  x.strokeStyle = `rgba(${p1(pal)},0.9)`;
+  x.lineWidth = 5;
+  x.lineCap = 'round';
+  x.beginPath();
+  x.arc(W * 0.5, H * 0.42, 22, 0.2, Math.PI - 0.2);
+  x.stroke();
+  glow(x, W * 0.5, H * 0.58, 20, p1(pal), 0.12);
+};
+
+/** Water pouring and rinsing a bowl — wash. */
+export const wash: SceneFn = (x, W, H, t, pal) => {
+  const drip = (t * 0.9) % 1;
+  rr(x, W * 0.32, H * 0.55, W * 0.36, H * 0.22, 8);
+  x.fillStyle = `rgba(${p0(pal)},0.35)`;
+  x.fill();
+  x.strokeStyle = `rgba(${p0(pal)},0.85)`;
+  x.lineWidth = 3;
+  rr(x, W * 0.32, H * 0.55, W * 0.36, H * 0.22, 8);
+  x.stroke();
+  x.strokeStyle = `rgba(${p1(pal)},0.95)`;
+  x.lineWidth = 4;
+  line(x, W * 0.5, H * 0.18, W * 0.5, H * 0.4);
+  disc(x, W * 0.5, H * 0.42 + drip * 18, 5, `rgba(${p1(pal)},0.95)`);
+  glow(x, W * 0.5, H * 0.62, 14, p1(pal), 0.12);
+};
+
+/** Dice tumbling — chance. */
+export const chance: SceneFn = (x, W, H, t, pal) => {
+  const spin = t * 1.5;
+  const cx = W * 0.5;
+  const cy = H * 0.5;
+  x.save();
+  x.translate(cx, cy);
+  x.rotate(spin * 0.4);
+  rr(x, -28, -28, 56, 56, 8);
+  x.fillStyle = `rgba(${p0(pal)},0.92)`;
+  x.fill();
+  disc(x, 0, 0, 6, `rgba(${p1(pal)},0.95)`);
+  disc(x, -14, -14, 5, `rgba(${p1(pal)},0.95)`);
+  disc(x, 14, 14, 5, `rgba(${p1(pal)},0.95)`);
+  x.restore();
+  glow(x, cx, cy, 22, p1(pal), 0.14);
+};
+
+/** A lifeline pulling something up — save. */
+export const save: SceneFn = (x, W, H, t, pal) => {
+  const rise = ((t * 0.35) % 1) * H * 0.22;
+  x.strokeStyle = `rgba(${p0(pal)},0.7)`;
+  x.lineWidth = 3;
+  line(x, W * 0.2, H * 0.22, W * 0.8, H * 0.22);
+  line(x, W * 0.5, H * 0.22, W * 0.5, H * 0.55 - rise);
+  disc(x, W * 0.5, H * 0.62 - rise, 16, `rgba(${p1(pal)},0.95)`);
+  glow(x, W * 0.5, H * 0.62 - rise, 16, p1(pal), 0.16);
+};
+
+/** A finger pressed to lips — silent. */
+export const silent: SceneFn = (x, W, H, t, pal) => {
+  const hush = 0.5 + 0.5 * Math.sin(t * 1.3);
+  disc(x, W * 0.5, H * 0.42, 34, `rgba(${p0(pal)},0.55)`);
+  disc(x, W * 0.5, H * 0.42, 22, `rgba(${p1(pal)},0.35)`);
+  x.strokeStyle = `rgba(${p1(pal)},0.95)`;
+  x.lineWidth = 6;
+  x.lineCap = 'round';
+  line(x, W * 0.5, H * 0.34, W * 0.5, H * 0.62 + hush * 4);
+  glow(x, W * 0.5, H * 0.42, 18, p1(pal), 0.12);
+};
+
+/** A tool turning a nut — use. */
+export const use: SceneFn = (x, W, H, t, pal) => {
+  const turn = Math.sin(t * 2) * 0.35;
+  x.save();
+  x.translate(W * 0.5, H * 0.5);
+  x.rotate(turn);
+  x.strokeStyle = `rgba(${p0(pal)},0.9)`;
+  x.lineWidth = 8;
+  x.lineCap = 'round';
+  line(x, -40, 0, 40, 0);
+  rr(x, -12, -12, 24, 24, 4);
+  x.fillStyle = `rgba(${p1(pal)},0.95)`;
+  x.fill();
+  x.restore();
+  glow(x, W * 0.5, H * 0.5, 16, p1(pal), 0.12);
+};
+
+/** A drop with a warning mark — poison. */
+export const poison: SceneFn = (x, W, H, t, pal) => {
+  const drip = 0.5 + 0.5 * Math.sin(t * 1.7);
+  x.fillStyle = `rgba(${p0(pal)},0.85)`;
+  x.beginPath();
+  x.moveTo(W * 0.5, H * 0.22);
+  x.quadraticCurveTo(W * 0.72, H * 0.48, W * 0.5, H * 0.72);
+  x.quadraticCurveTo(W * 0.28, H * 0.48, W * 0.5, H * 0.22);
+  x.fill();
+  x.fillStyle = `rgba(10,10,26,0.85)`;
+  x.font = `bold ${Math.floor(18 + drip * 4)}px sans-serif`;
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText('!', W * 0.5, H * 0.5);
+  glow(x, W * 0.5, H * 0.5, 18, p1(pal), 0.14);
+};
+
+/** A jester face with crossed eyes — foolish. */
+export const foolish: SceneFn = (x, W, H, t, pal) => {
+  const wobble = Math.sin(t * 2.2) * 4;
+  disc(x, W * 0.5, H * 0.48, 36, `rgba(${p0(pal)},0.7)`);
+  disc(x, W * 0.4 + wobble, H * 0.44, 6, `rgba(${p1(pal)},0.95)`);
+  disc(x, W * 0.6 - wobble, H * 0.44, 6, `rgba(${p1(pal)},0.95)`);
+  x.strokeStyle = `rgba(${p1(pal)},0.95)`;
+  x.lineWidth = 3;
+  x.beginPath();
+  x.arc(W * 0.5, H * 0.58, 10, 0.2, Math.PI - 0.2);
+  x.stroke();
+  glow(x, W * 0.5, H * 0.48, 20, p1(pal), 0.12);
+};
+
+/** Three coins with two missing — few. */
+export const few: SceneFn = (x, W, H, t, pal) => {
+  const pulse = 0.5 + 0.5 * Math.sin(t * 1.5);
+  disc(x, W * 0.35, H * 0.5, 16, `rgba(${p0(pal)},0.95)`);
+  disc(x, W * 0.55, H * 0.5, 16, `rgba(${p1(pal)},0.95)`);
+  x.strokeStyle = `rgba(${p0(pal)},${0.35 + pulse * 0.25})`;
+  x.lineWidth = 3;
+  x.setLineDash([4, 6]);
+  x.beginPath();
+  x.arc(W * 0.75, H * 0.5, 16, 0, TAU);
+  x.stroke();
+  x.setLineDash([]);
+  glow(x, W * 0.45, H * 0.5, 16, p1(pal), 0.12);
+};
+
+/** A ripe berry blushing red — red. */
+export const red: SceneFn = (x, W, H, t, pal) => {
+  const plump = 0.95 + 0.05 * Math.sin(t * 1.8);
+  disc(x, W * 0.5, H * 0.52, 28 * plump, `rgba(${p0(pal)},0.95)`);
+  disc(x, W * 0.44, H * 0.44, 6, `rgba(255,255,255,0.55)`);
+  x.strokeStyle = `rgba(${p1(pal)},0.9)`;
+  x.lineWidth = 3;
+  line(x, W * 0.5, H * 0.28, W * 0.5, H * 0.4);
+  leaf(x, W * 0.56, H * 0.32, -0.6, 14, `rgba(${p1(pal)},0.9)`, `rgba(${p0(pal)},0.7)`);
+  glow(x, W * 0.5, H * 0.52, 18, p0(pal), 0.16);
+};
+
+/** Numb fingers losing feeling — numb. */
+export const numb: SceneFn = (x, W, H, t, pal) => {
+  const fade = 0.35 + 0.25 * Math.sin(t * 1.2);
+  for (let i = 0; i < 4; i++) {
+    const fx = W * 0.34 + i * W * 0.1;
+    x.fillStyle = `rgba(${p0(pal)},${0.35 + fade * (i < 2 ? 0.5 : 0.15)})`;
+    rr(x, fx, H * 0.32, 14, H * 0.34, 6);
+    x.fill();
+  }
+  x.fillStyle = `rgba(${p1(pal)},0.75)`;
+  x.beginPath();
+  x.ellipse(W * 0.5, H * 0.72, 48, 16, 0, 0, TAU);
+  x.fill();
+  glow(x, W * 0.5, H * 0.5, 16, p1(pal), 0.1);
+};

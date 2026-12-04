@@ -154,6 +154,22 @@ SPEAKABLE_SYLLABLES = {
     "myoot": "mute",
     "noo": "new",
     "merk": "murk",
+    "dig": "digg",
+    "dohl": "dole",
+    "duls": "dulse",
+    "fulg": "fulg",
+    "lood": "lude",
+    "nye": "nigh",
+    "swah": "swah",
+    "vurd": "verd",
+    "veer": "veer",
+    "hohl": "hole",
+    "proks": "prox",
+    "roh": "row",
+    "toks": "tox",
+    "kwee": "kwee",
+    "roob": "rube",
+    "suh": "suh",
 }
 
 
