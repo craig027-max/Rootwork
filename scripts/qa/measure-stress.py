@@ -123,7 +123,7 @@ def main() -> None:
     ap.add_argument("n", nargs="?", type=int)
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--out", default=str(ROOT / "scripts" / "qa" / "stress-qa.csv"))
-    ap.add_argument("--asr", help="jsonl of {clip, text} whisper transcripts to merge into the CSV")
+    ap.add_argument("--asr", help="jsonl of whisper-qa.py transcripts ({clip, text, sound_text}) to merge into the CSV")
     args = ap.parse_args()
     if not args.all:
         r = measure_clip(Path(args.clip), args.n)
@@ -134,7 +134,7 @@ def main() -> None:
         import json
         for line in open(args.asr, encoding="utf-8"):
             d = json.loads(line)
-            asr[d["clip"]] = d["text"]
+            asr[d["clip"]] = d
     rows = []
     for _tier, root, say in parse_guides():
         want, n = guide_stress(say)
@@ -150,7 +150,9 @@ def main() -> None:
             got, ok, ex = 0, False, False
             print(f"{cid}: {e}", file=sys.stderr)
         rows.append({"clip": clip, "root": root, "guide": say, "syllables": n,
-                     "guide_stressed_syllable": want, "transcript": asr.get(clip, ""),
+                     "guide_stressed_syllable": want,
+                     "transcript_full": asr.get(clip, {}).get("text", ""),
+                     "transcript_sound_beat": asr.get(clip, {}).get("sound_text", ""),
                      "measured_stressed_syllable": got, "nuclei_found": ex, "match": ok})
     with open(args.out, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
