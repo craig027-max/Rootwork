@@ -48,7 +48,12 @@ describe('visual polish phase 1', () => {
     expect(appCss).toMatch(
       /\.ww-deck-wrap > \.ww-card2\s*\{[^}]*margin-bottom:\s*calc\(72px \+ env\(safe-area-inset-bottom/,
     );
-    expect(appCss).toMatch(/\.ww-card-actions\s*\{[^}]*scroll-margin-bottom:\s*calc\(96px/);
+    expect(appCss).toMatch(
+      /\.ww-card-actions\s*\{[^}]*padding-bottom:\s*calc\(88px \+ env\(safe-area-inset-bottom/,
+    );
+    expect(appCss).toMatch(
+      /@media \(max-width: 820px\)[\s\S]*?\.ww-decknav\s*\{[^}]*position:\s*static/,
+    );
   });
 
   it('hides Daily / Rush on phone first-run while desktop keeps the tiles', () => {

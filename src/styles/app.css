@@ -1561,7 +1561,8 @@ button.ww-schip:focus-visible {
   gap: var(--space-3);
   flex-wrap: wrap;
   padding: 10px clamp(12px, 2vw, 24px);
-  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  /* Pad past the fixed pill so Next root / helper text stay clear on first paint. */
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
@@ -2721,6 +2722,25 @@ button.ww-schip:focus-visible {
   .ww-hero {
     grid-template-columns: 1fr;
     grid-template-areas: 'scene' 'text';
+  }
+  /* Phone deck nav sits in flow so tall quiz cards never hide Next root. */
+  .ww-decknav {
+    position: static;
+    left: auto;
+    transform: none;
+    bottom: auto;
+    margin: 8px auto calc(12px + env(safe-area-inset-bottom, 0px));
+    width: max-content;
+    max-width: calc(100% - 16px);
+  }
+  .ww-deck-wrap {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .ww-deck-wrap > .ww-card2 {
+    margin-bottom: 8px;
+  }
+  .ww-card-actions {
+    padding-bottom: 12px;
   }
   /* Stacked lesson: the scene row uses the card width. aspect-ratio was
      resolving against max-height and freezing the picture near 356px. */
