@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { User } from '@supabase/supabase-js';
 import { initialView } from './routes';
-import { isRootOpenable, moduleIdOfRoot } from '../data/roots';
+import { isRootOpenable, moduleIdOfRoot, ROOTS } from '../data/roots';
 import { signOut as libSignOut } from '../core/auth';
 import { resolveEntryView, resumeUpgrade, type EntryState } from '../core/consentGate';
 import { canAddStudent, gateEntitled, isEntitlementActive } from '../core/entitlement';
@@ -35,6 +35,7 @@ import {
   type GameStats,
   type RunResult,
 } from '../core/stats';
+import { growthStageChanged, type GrowthStageId } from '../core/growth';
 import { stampReviewedAt } from '../ui/home/progressStamp';
 import type { Entitlement, LessonProgressRow, Profile, StudentProfile } from '../core/supabase';
 import {
@@ -44,6 +45,12 @@ import {
   type DeckEntry,
 } from '../core/deckFlow';
 import type { QueuedStudyRecall } from '../core/studyNextPeek';
+
+/** Overlay shown after learning a root or climbing a sprout growth stage. */
+export type CelebrationState =
+  | { kind: 'root'; rootId: string }
+  | { kind: 'growth'; stage: GrowthStageId }
+  | null;
 
 export type AppView =
   | 'home'
@@ -409,7 +416,7 @@ interface WondralStore {
   progress: RootProgress;
   completedRoots: Set<string>;
   completeRoot: (id: string, opts?: { celebrate?: boolean }) => void;
-  celebration: { rootId: string } | null;
+  celebration: CelebrationState;
   dismissCelebration: () => void;
   resetProgress: () => void;
   hydrateFromServer: (rows: LessonProgressRow[], studentId: string | null) => void;
@@ -752,16 +759,26 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       return;
     }
     const completedAt = Date.now();
+    const beforeOwned = Object.keys(cur).length;
     const next: RootProgress = { ...cur, [id]: { completed: true, completedAt } };
+    const afterOwned = Object.keys(next).length;
     saveProgress(next, studentId);
     const nextStats = recordRootLearned(get().stats, { day: localDayKey() });
     saveStats(nextStats, studentId);
+    // Stage-up wins over the root-learned overlay — same Celebration shell,
+    // no new sounds. Recall auto-advance still skips a plain root celebrate.
+    const grown = growthStageChanged(beforeOwned, afterOwned, ROOTS.length);
+    let celebration = get().celebration;
+    if (grown) {
+      celebration = { kind: 'growth', stage: grown.id };
+    } else if (opts?.celebrate !== false) {
+      celebration = { kind: 'root', rootId: id };
+    }
     set({
       progress: next,
       completedRoots: completedIdSet(next),
       stats: nextStats,
-      // Recall auto-advances with a one-line beat; skip the noisy overlay.
-      celebration: opts?.celebrate === false ? get().celebration : { rootId: id },
+      celebration,
     });
 
     const moduleId = moduleIdOfRoot(id);

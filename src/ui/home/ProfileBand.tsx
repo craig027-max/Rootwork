@@ -1,4 +1,5 @@
 import { ROOTS } from '../../data/roots';
+import { growthForOwned } from '../../core/growth';
 import { levelForXp, XP_PER_LEVEL, type GameStats } from '../../core/stats';
 import { localDayKey } from '../../core/daily';
 import { Button } from '../components/Button';
@@ -6,8 +7,9 @@ import { buildProfileProgress, profileHeroForToday } from './profileProgress';
 import type { TodayProgress } from './todayProgress';
 
 /**
- * Profile band — avatar + level badge, identity, the stats a kid has
- * actually earned, and (on the returning dashboard) today's checklist.
+ * Profile band — sprout growth avatar + level badge, identity, the stats a
+ * kid has actually earned, and (on the returning dashboard) today's checklist.
+ * The plant climbs seed → tree from owned-root count (scaled to catalog size).
  * After they learn a root, that row checks off (Learned {root}) and
  * reviews that root as Remember — one beat, then Home, not Geo. When Daily is banked too the
  * heading is Today ✓ and the fat tap is Keep going · {root} (or Rush).
@@ -20,7 +22,7 @@ import type { TodayProgress } from './todayProgress';
  */
 export function ProfileBand({
   name,
-  avatar,
+  avatar: _avatar,
   rootsOwned,
   stats,
   today,
@@ -30,6 +32,7 @@ export function ProfileBand({
   onRush,
 }: {
   name: string;
+  /** Parent-picked mark (roster). Home shows the growing plant instead. */
   avatar: string;
   rootsOwned: number;
   stats: GameStats;
@@ -41,6 +44,7 @@ export function ProfileBand({
 }) {
   const day = localDayKey();
   const vm = buildProfileProgress(stats, rootsOwned, day, ROOTS.length);
+  const growth = growthForOwned(rootsOwned, ROOTS.length);
   const missHero = today.missWaiting && today.cta?.kind === 'remember';
   const hero = profileHeroForToday(vm, {
     pathDone: today.pathDone,
@@ -52,6 +56,7 @@ export function ProfileBand({
   const intoLevel = stats.xp % XP_PER_LEVEL;
   const xpToNext = XP_PER_LEVEL - intoLevel;
   const slim = hero.stats.length <= 2;
+  void _avatar;
 
   function runAction(
     action: 'daily' | 'learn' | 'rush' | 'review' | 'remember' | 'none',
@@ -74,13 +79,33 @@ export function ProfileBand({
       }`}
       aria-label="Your progress"
     >
-      <div className="ww-avatar" aria-hidden="true">
-        {avatar}
+      <div
+        className={`ww-avatar ww-growth is-${growth.stage.id}`}
+        aria-label={`${growth.stage.label}. ${growth.status}`}
+      >
+        <span className="ww-growth-emoji" aria-hidden="true">
+          {growth.stage.emoji}
+        </span>
         <span className="lvl">LV {level}</span>
+        {growth.next ? (
+          <div
+            className="ww-growth-bar"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(growth.ratio * 100)}
+            aria-label={`Progress to ${growth.next.label}`}
+          >
+            <i style={{ width: `${Math.round(growth.ratio * 100)}%` }} />
+          </div>
+        ) : null}
       </div>
       <div className="ww-pinfo">
         <div className={`ww-hello${missHero ? ' is-miss' : ''}`}>{hero.hello}</div>
         <h1>{name}</h1>
+        <div className="ww-growth-status" role="status">
+          {growth.status}
+        </div>
         {hero.hint ? (
           <div className={`ww-profile-hint is-${hero.hintKind}`} role="status">
             {hero.hint}

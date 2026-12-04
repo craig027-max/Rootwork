@@ -279,6 +279,60 @@
   color: var(--gold);
   box-shadow: var(--shadow-glow-gold);
 }
+/* Sprout growth reward — plant stage lives in the avatar slot. */
+.ww-avatar.ww-growth {
+  align-content: center;
+  padding-bottom: 6px;
+}
+.ww-growth-emoji {
+  line-height: 1;
+  display: block;
+  transform-origin: 50% 85%;
+}
+.ww-avatar.ww-growth.is-sprout .ww-growth-emoji,
+.ww-avatar.ww-growth.is-sapling .ww-growth-emoji,
+.ww-avatar.ww-growth.is-young-tree .ww-growth-emoji,
+.ww-avatar.ww-growth.is-tree .ww-growth-emoji {
+  animation: ww-growth-rise var(--dur-enter) var(--ease-snap) both;
+}
+.ww-growth-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 7, 15, 0.35);
+  overflow: hidden;
+}
+.ww-growth-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.92);
+  transition: width var(--dur-med) var(--ease-soft);
+}
+.ww-growth-status {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  margin-top: 8px;
+  color: var(--jewel-jade, #34e0a6);
+  overflow-wrap: anywhere;
+}
+@keyframes ww-growth-rise {
+  from { transform: translateY(6px) scale(0.86); opacity: 0.55; }
+  to   { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-avatar.ww-growth .ww-growth-emoji {
+    animation: none;
+  }
+  .ww-growth-bar > i {
+    transition: none;
+  }
+}
 .ww-pinfo {
   min-width: min-content;
   flex: 1 1 auto;
