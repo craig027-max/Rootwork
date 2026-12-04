@@ -43,7 +43,10 @@ describe('visual polish phase 1', () => {
 
   it('clears the floating nav so Next root stays above the pill', () => {
     expect(appCss).toMatch(
-      /\.ww-deck-wrap\s*\{[^}]*padding-bottom:\s*calc\(112px \+ env\(safe-area-inset-bottom/,
+      /\.ww-deck-wrap\s*\{[^}]*padding-bottom:\s*calc\(128px \+ env\(safe-area-inset-bottom/,
+    );
+    expect(appCss).toMatch(
+      /\.ww-deck-wrap > \.ww-card2\s*\{[^}]*margin-bottom:\s*calc\(72px \+ env\(safe-area-inset-bottom/,
     );
     expect(appCss).toMatch(/\.ww-card-actions\s*\{[^}]*scroll-margin-bottom:\s*calc\(96px/);
   });

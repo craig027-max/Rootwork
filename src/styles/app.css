@@ -1532,7 +1532,11 @@ button.ww-schip:focus-visible {
   flex-direction: column;
   gap: 0;
   /* Clear the fixed nav pill so "Next root →" and helper text stay tappable. */
-  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px));
+}
+.ww-deck-wrap > .ww-card2 {
+  /* Keep the card itself above the fixed pill even when the whole card fits. */
+  margin-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
 }
 .ww-deck-back {
   font-family: var(--font-mono);
