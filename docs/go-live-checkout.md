@@ -32,7 +32,8 @@ Do these in order. Do not flip the flags until a real test-mode purchase works. 
    - `STRIPE_WEBHOOK_SECRET` — the `whsec_…` from step 5
    - `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`
    - `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (these are baked into the browser build)
-   - [ ] Craig: set those secrets. Do **not** set `CHECKOUT_ENABLED` or `VITE_CHECKOUT_ENABLED`.
+   - [x] Code: `create-checkout-session` and the webhook refuse a secret key that does not start with `sk_test_`. They do not call Stripe with any other key. With the checkout flag off, the session endpoint still returns `checkout_disabled` even if a live key is present.
+   - [ ] Craig: set those secrets. Do **not** set `CHECKOUT_ENABLED` or `VITE_CHECKOUT_ENABLED`. Use an `sk_test_` key only.
 
 5. **Webhook.** In Stripe test mode, Developers → Webhooks → Add endpoint.
    - URL: `https://words.wondral.app/api/stripe/webhook`
@@ -40,6 +41,7 @@ Do these in order. Do not flip the flags until a real test-mode purchase works. 
    - Copy the `whsec_…` signing secret into `STRIPE_WEBHOOK_SECRET`.
    - The handler checks the signature with Web Crypto and refuses a secret that does not start with `whsec_`. It claims `stripe_events.event_id` first, so a retry is an ack and not a second grant. A paid session also writes one `receipts` row. A full refund or a dispute sets the entitlement to `refunded`.
    - [x] Code: signature check, idempotent claim, grant, receipt insert, refund and dispute revoke. Covered with mocks, including one test that uses Stripe’s real signing code.
+   - [x] Code: a signed event with `livemode: true` is acknowledged and does not grant access, read the card, or write a receipt.
    - [ ] Craig: add the test-mode endpoint and save the signing secret. The product is nonrefundable; those last two events only matter if a charge is refunded or disputed in the Stripe dashboard, so access ends with the money.
 
 6. **Supabase.** Apply `supabase/migrations/` to the Wondral Words project, including `entitlements`, `stripe_events`, and `receipts` (`20261122000001_receipts.sql`). Confirm a parent can read their own entitlement and their own receipt, can set only `student_name` on a receipt, and cannot insert either table.
@@ -56,8 +58,11 @@ Do these in order. Do not flip the flags until a real test-mode purchase works. 
    - [ ] Craig: set both to the string `true` only after step 9 passes, then redeploy so the browser bundle picks up the Vite flag.
 
 9. **Test mode, end to end.** Sign in as a parent, pass the grown-up check, choose Single Scholar, pay with Stripe’s test card `4242 4242 4242 4242` (any future expiry, any CVC, any postal code), and confirm the entitlement row is `tier=single`, `seats=1`, `status=active`, with `expires_at` one year out. Open the parent dashboard and confirm the receipt shows $49.00, Visa, and last 4 `4242`. Confirm a kid still cannot see a price or a buy button — the receipt sits behind the same grown-up gate as the paywall.
-   - [x] Code path, with mocks (no test key is available here): create session → `checkout.session.completed` → entitlement + receipt on the parent screen and in the PDF. A second delivery does not write a second row. A full refund sets `status=refunded`. After a mocked success the app opens the gated parent dashboard, and the receipt appears once the row exists.
-   - [ ] Craig: run that same path on `words.wondral.app` with the test-mode secrets. The agent did not call Stripe.
+   - [x] Code path, with mocks (no test key is available here): create session → `checkout.session.completed` → entitlement + receipt on the parent screen and in the PDF. A second delivery does not write a second row. A full refund sets `status=refunded`. After Checkout returns, the app opens the gated parent dashboard even when the webhook has not written the row yet. Until the row exists the screen says the receipt will show here, with no price and no card.
+   - [x] Real Stripe signing, still no call to Stripe: a signed test-mode `checkout.session.completed` plus a local stand-in for the Visa `4242` charge writes one entitlement (`tier=single`, `seats=1`, `status=active`, about one year out) and one receipt ($49.00, Visa, last 4 `4242`). A second delivery does not write a second row. That stand-in did not contact `api.stripe.com` and did not create a price.
+   - [x] Pages Functions on the live site, flags still off: `POST https://words.wondral.app/api/stripe/create-checkout-session` returned 403 `checkout_disabled`. `POST https://words.wondral.app/api/stripe/webhook` returned 400 `missing stripe-signature`. The same functions, run in the local Workers runtime with the flag off, returned the same `checkout_disabled`. With the flag on only in that local runtime, a live secret key returned `stripe_error` from checkout and `test mode key required` from the webhook, and did not call Stripe. This check did not create a price and did not charge a card.
+   - [x] Screen: opening `/?checkout=success` shows the grown-up gate and “Payment received,” with no price and no buy button. After a correct sum, the parent screen says the receipt will show here, still with no price and no card. The receipt component, filled with the row that signed test writes, shows Thompson Education Apps LLC, $49.00, Visa, and last 4 `4242`. Its buttons stay at least 44px. That screen did not call Stripe.
+   - [ ] Craig: run that same path on `words.wondral.app` with the test-mode secrets and the card `4242`. The agent did not call Stripe.
 
 10. **Privacy and Terms.** Re-read both pages on `words.wondral.app` against what the app actually stores and charges. The public refund page stays unmerged until Craig accepts its wording.
     - [ ] Craig: re-read Privacy and Terms on the live site.
@@ -82,3 +87,4 @@ The code steps above are done, including the parent receipt showing on screen af
 - Apply `supabase/migrations/` to the Wondral Words project (step 6).
 - After a real test-card purchase works on `words.wondral.app` (step 9), set both flags to the string `true` and redeploy (step 8).
 - Re-read Privacy and Terms on the live site (step 10).
+- A live secret key and a livemode webhook are refused by the code. Turning the two checkout flags on still waits on the steps above.

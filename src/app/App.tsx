@@ -119,20 +119,19 @@ export function App() {
       return;
     }
     setCheckoutNotice('unlocking');
+    // The webhook can finish after this redirect. Open the grown-up area now
+    // so the receipt has a place to appear. The gate still covers that screen.
+    // A kid still cannot see the price from here.
+    useWondralStore.getState().clearPendingUpgrade();
+    setView('dashboard');
     void ret.unlocked.then((ok) => {
       setCheckoutNotice(ok ? 'unlocked' : 'pending');
-      // The purchase is the parent conversion: land in the grown-up area
-      // (the gate, then the dashboard) so they can add their one student
-      // and open the receipt. A kid still cannot see the price from here.
-      if (ok) {
-        useWondralStore.getState().clearPendingUpgrade();
-        setView('dashboard');
-      }
     });
   }, [setCheckoutNotice, setView]);
 
   function retryUnlock() {
     setCheckoutNotice('unlocking');
+    setView('dashboard');
     void pollEntitlementUnlock().then((ok) => setCheckoutNotice(ok ? 'unlocked' : 'pending'));
   }
 

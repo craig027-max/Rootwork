@@ -10,7 +10,8 @@
 # ISOLATION: every value here belongs to the NEW Wondral Words Supabase + Stripe
 # setup. Never share keys, price ids, or projects with Orbital / Piano Surge.
 
-# Stripe (test mode while building; swap for live keys at launch)
+# Stripe test mode only. The function refuses a key that does not start with
+# sk_test_ and will not call Stripe with it. Do not put a live key here.
 STRIPE_SECRET_KEY=sk_test_xxx
 STRIPE_WEBHOOK_SECRET=whsec_xxx
 # Test-mode price id only. Checkout refuses this Price unless it is active,

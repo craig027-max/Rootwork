@@ -126,6 +126,29 @@ describe('webhook: request validation', () => {
     expect(constructEventAsync).not.toHaveBeenCalled();
   });
 
+  it('refuses a live secret key before signature verification and writes nothing', async () => {
+    const res = await invoke({ ...ENV, STRIPE_SECRET_KEY: 'sk_live_nope' });
+    expect(res.status).toBe(500);
+    expect(await res.text()).toBe('test mode key required');
+    expect(constructEventAsync).not.toHaveBeenCalled();
+    expect(paymentIntentsRetrieve).not.toHaveBeenCalled();
+    expect(db.calls).toHaveLength(0);
+  });
+
+  it('acks a livemode event and does not grant or store a receipt', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    constructEventAsync.mockResolvedValue({
+      ...stripeEvent('checkout.session.completed', paidSession()),
+      livemode: true,
+    });
+    const res = await invoke();
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('live event ignored');
+    expect(paymentIntentsRetrieve).not.toHaveBeenCalled();
+    expect(db.calls).toHaveLength(0);
+    consoleError.mockRestore();
+  });
+
   it('rejects a bad signature (400) and never touches the database', async () => {
     constructEventAsync.mockRejectedValue(new Error('No signatures found'));
     const res = await invoke();

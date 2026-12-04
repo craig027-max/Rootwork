@@ -165,6 +165,31 @@ describe('create-checkout-session: session creation', () => {
     expect(sessionsCreate).not.toHaveBeenCalled();
   });
 
+  it('stays disabled even when a live key is present', async () => {
+    const res = await invoke(makeRequest({ tier: 'single' }), {
+      ...ENV,
+      CHECKOUT_ENABLED: '',
+      STRIPE_SECRET_KEY: 'sk_live_nope',
+    });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'checkout_disabled' });
+    expect(sessionsCreate).not.toHaveBeenCalled();
+    expect(pricesRetrieve).not.toHaveBeenCalled();
+  });
+
+  it('refuses a live key when checkout is enabled and does not call Stripe', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const res = await invoke(makeRequest({ tier: 'single' }), {
+      ...ENV,
+      STRIPE_SECRET_KEY: 'sk_live_nope',
+    });
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: 'stripe_error' });
+    expect(sessionsCreate).not.toHaveBeenCalled();
+    expect(pricesRetrieve).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
   it('creates a single-student session and ignores a multi body', async () => {
     signedInUser();
     const res = await invoke(makeRequest({ tier: 'multi' }));
