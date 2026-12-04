@@ -519,10 +519,10 @@ export function tuckedSummary(tucked: TierItem[]): string {
  * Build the home menu. A tier is locked when it isn't free (Tier 1) and the
  * learner isn't entitled — the same free/paid line the gating module enforces.
  *
- * Next-Play board: the current play-now tier only (Starter, then Builder…).
- * Root Rush, Daily, and other tiers stay off the board while `isNextPlayHome`.
- * Returning dashboard: Root Rush / Daily, then unlocked tiers; locked paid
- * tiers tucked under More.
+ * Next-Play board: the current play-now tier leads (Starter, then Builder…).
+ * Root Rush and Daily sit beside it on desktop; phone CSS hides those mode
+ * rows so the first visit still one-taps Play Bio. Returning dashboard:
+ * Root Rush / Daily, then unlocked tiers; locked paid tiers tucked under More.
  */
 export function buildMenu(
   completed: Set<string>,
@@ -691,7 +691,11 @@ export function buildMenu(
   if (nextPlay) {
     const next = nextPlayRoot(completed, entitled);
     const playTier = tiers.find((row) => row.t === (next?.t ?? 1)) ?? starter;
-    return { items: [{ ...playTier, locked: false, current: true }], tucked: [] };
+    // Desktop first-run gets Daily + Rush tiles; phone keeps one Play via CSS.
+    return {
+      items: [{ ...playTier, locked: false, current: true }, ...modes],
+      tucked: [],
+    };
   }
   return { items: [...modes, ...unlocked], tucked: locked };
 }

@@ -21,7 +21,8 @@
   /* ─── Text ─────────────────────────────────────────────── */
   --text-primary:   #eeedf6;
   --text-secondary: #9b98b6;   /* body / metadata on dark */
-  --text-muted:     #66628a;   /* eyebrows, captions, de-emphasis */
+  /* AA 4.5:1 on --bg-card (#120f24); was #66628a at ~3.3:1 */
+  --text-muted:     #807ca6;   /* eyebrows, captions, de-emphasis */
   --text-on-bright: #0a0814;   /* text sitting on a bright/gradient fill */
 
   /* ─── Borders ──────────────────────────────────────────── */

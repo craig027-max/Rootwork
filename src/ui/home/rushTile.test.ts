@@ -65,12 +65,13 @@ describe('Home Root Rush tile: no fake Starter trio', () => {
     expect(vm.secondary?.label).toBe('Browse roots');
   });
 
-  it('keeps Rush off the first-run one-Play board', () => {
+  it('keeps Play Bio first on the first-run board; Rush sits beside it', () => {
     const firstRun = buildMenu(new Set(), false, { currentTier: 1, nextPlay: true });
-    expect(firstRun.items.some((it) => it.kind === 'mode' && it.key === 'rush')).toBe(false);
-    expect(buildMenu(starterDone, false, { currentTier: 2, nextPlay: true }).items.some(
-      (it) => it.kind === 'mode' && it.key === 'rush',
-    )).toBe(false);
+    expect(firstRun.items[0]?.key).toBe('tier-1');
+    expect(firstRun.items.some((it) => it.kind === 'mode' && it.key === 'rush')).toBe(true);
+    const mid = buildMenu(starterDone, false, { currentTier: 2, nextPlay: true });
+    expect(mid.items[0]?.kind).toBe('tier');
+    expect(mid.items.some((it) => it.kind === 'mode' && it.key === 'rush')).toBe(true);
   });
 });
 

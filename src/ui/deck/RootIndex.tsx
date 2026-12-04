@@ -6,6 +6,7 @@ import {
   TIERS,
   PALETTES,
   rootId,
+  rootsInTier,
   isRootOpenable,
   type Root,
 } from '../../data/roots';
@@ -17,9 +18,12 @@ import {
   indexRootsMissFirst,
   indexSub,
   indexTierHeading,
+  indexTierProgress,
   indexTiersMissFirst,
   indexTierSub,
 } from './indexChip';
+import { SCENE_EMOJI } from '../scenes';
+import { sceneForRoot } from '../sceneForRoot';
 import {
   INDEX_SEARCH_PLACEHOLDER,
   buildIndexBrowseSections,
@@ -176,6 +180,29 @@ export function RootIndex({
                 </span>
                 <span className="line" />
               </div>
+              {(() => {
+                const allInTier = rootsInTier(t);
+                const tierDone = allInTier.filter((r) => playedIds.has(rootId(r))).length;
+                const tierTotal = allInTier.length;
+                const tierPct = tierTotal > 0 ? Math.round((tierDone / tierTotal) * 100) : 0;
+                return (
+                  <div
+                    className="ww-tier-prog"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={tierPct}
+                    aria-label={`${name} progress ${indexTierProgress({ done: tierDone, total: tierTotal })}`}
+                  >
+                    <span className="ww-tier-prog-label">
+                      {indexTierProgress({ done: tierDone, total: tierTotal })}
+                    </span>
+                    <span className="ww-tier-prog-track" aria-hidden="true">
+                      <i style={{ width: `${tierPct}%` }} />
+                    </span>
+                  </div>
+                );
+              })()}
               <div className="ww-igrid">
                 {shownRoots.map((root) => {
                   const id = rootId(root);
@@ -194,6 +221,7 @@ export function RootIndex({
                   // Remembered or Missed, and the tap is not that visit.
                   const mark = wordHit ? null : indexChipMark(kind);
                   const hint = wordHit ? null : indexChipHint(match);
+                  const emoji = SCENE_EMOJI[sceneForRoot(root)] ?? '✨';
                   return (
                     <button
                       key={id}
@@ -215,16 +243,22 @@ export function RootIndex({
                       })}
                     >
                       <div className="ir">
+                        <span className="ww-ichip-emoji" aria-hidden="true">
+                          {emoji}
+                        </span>
                         {mark ? (
                           <span
-                            className={`ww-daily-mark${kind === 'miss' ? ' is-miss' : ''}`}
+                            className={`ww-daily-mark${kind === 'miss' ? ' is-miss' : ''}${
+                              kind === 'lock' ? ' is-lock' : ''
+                            }`}
                             aria-hidden="true"
                           >
                             {mark}
                           </span>
                         ) : null}
-                        {face.title} {locked ? '🔒' : ''}
+                        {face.title}
                       </div>
+                      {locked ? <div className="ww-ichip-lock">Locked</div> : null}
                       {face.sub ? <div className="im">{face.sub}</div> : null}
                       {hint ? <div className="ih">{hint}</div> : null}
                     </button>

@@ -16,6 +16,7 @@ export function indexChipLabel(rootName: string, kind: IndexChipKind): string {
   const name = rootName.replace(/\s+/g, ' ').trim();
   if (kind === 'miss') return name ? `Missed ${name}` : 'Missed';
   if (kind === 'done') return name ? `Remember ${name}` : 'Remember';
+  if (kind === 'lock') return name ? `Locked ${name}` : 'Locked';
   return name;
 }
 
@@ -23,7 +24,17 @@ export function indexChipLabel(rootName: string, kind: IndexChipKind): string {
 export function indexChipMark(kind: IndexChipKind): string | null {
   if (kind === 'miss') return '!';
   if (kind === 'done') return '✓';
+  if (kind === 'lock') return '🔒';
   return null;
+}
+
+/** Tier progress label — "3 / 26 · 12%". */
+export function indexTierProgress(opts: { done: number; total: number }): string {
+  const done = Math.max(0, opts.done);
+  const total = Math.max(0, opts.total);
+  if (total <= 0) return '0 / 0';
+  const pct = Math.round((done / total) * 100);
+  return `${done} / ${total} · ${pct}%`;
 }
 
 function cleanNames(names?: readonly string[]): string[] {

@@ -35,6 +35,7 @@ import {
 } from '../core/rushRecap';
 import type { RunResult } from '../core/stats';
 import { Scene } from './Scene';
+import { sceneForRoot } from './sceneForRoot';
 import { learnedRootToday, listRushMissAsked, listRushMissRemember, rootLabel } from './home/todayProgress';
 import {
   buildModeEmpty,
@@ -688,7 +689,7 @@ export function RootRush() {
             </div>
             <div className="q-scene">
               <Scene
-                scene={q.root.scene}
+                scene={sceneForRoot(q.root)}
                 pal={(PALETTES[q.root.pal] ?? PALETTES.green!).pal}
               />
             </div>

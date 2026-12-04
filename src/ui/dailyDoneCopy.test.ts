@@ -141,7 +141,8 @@ describe('Daily done copy is a recap — not a fresh-start pitch', () => {
     expect(mid.items[0]?.label).toBe('Daily · 2 of 5 · Chron · time');
 
     const fresh = buildMenu(new Set(), false, { currentTier: 1, nextPlay: true });
-    expect(fresh.items.some((it) => it.kind === 'mode' && it.key === 'daily')).toBe(false);
+    expect(fresh.items[0]?.key).toBe('tier-1');
+    expect(fresh.items.some((it) => it.kind === 'mode' && it.key === 'daily')).toBe(true);
     expect(dailyDonePrimary(new Set(), false).label).toBe(`Play ${first.root} ›`);
     expect(overlay).toContain('Rush-miss Remember stays on Today / Rush');
   });
