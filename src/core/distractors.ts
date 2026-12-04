@@ -67,7 +67,7 @@ const SYNONYM_GROUPS: string[][] = [
   ['earth', 'land', 'ground', 'underworld'],
   ['flesh', 'meat', 'body'],
   ['write', 'written', 'draw', 'record', 'writing', 'letter'],
-  ['small', 'little', 'tiny'],
+  ['small', 'little', 'tiny', 'few'],
   ['speak', 'say', 'speech', 'talk', 'spoken'],
   ['sound', 'voice', 'call'],
   ['foot', 'feet'],

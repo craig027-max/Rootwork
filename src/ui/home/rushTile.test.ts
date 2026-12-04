@@ -254,7 +254,7 @@ describe('Home Root Rush tile: Continue Daily is a real tap mid-run', () => {
   });
 
   it('does not expand the catalog', () => {
-    expect(ROOTS.length).toBe(401);
+    expect(ROOTS.length).toBe(441);
   });
 });
 

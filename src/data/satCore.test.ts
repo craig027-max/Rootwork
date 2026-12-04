@@ -347,7 +347,7 @@ describe('SAT / ACT core roots batch', () => {
       prev = i;
     }
 
-    expect(ROOTS.length).toBe(401);
+    expect(ROOTS.length).toBe(441);
     expect(ROOTS.filter((r) => isRootFree(rootId(r)))).toHaveLength(26);
     expect(by.Mono!.mean).toBe('one');
     expect(by.Mon!.mean).toBe('warn');

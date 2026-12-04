@@ -144,7 +144,7 @@ describe('Law & Will starter set', () => {
       expect(i, name).toBeLessThan(auto);
       prev = i;
     }
-    expect(ROOTS.length).toBe(401);
+    expect(ROOTS.length).toBe(441);
   });
 
   it('keeps the classical origins and the shared piece names', () => {

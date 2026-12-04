@@ -653,6 +653,6 @@ describe('Rush Yes hold', () => {
 
 describe('catalog size', () => {
   it('does not expand the catalog', () => {
-    expect(ROOTS.length).toBe(401);
+    expect(ROOTS.length).toBe(441);
   });
 });

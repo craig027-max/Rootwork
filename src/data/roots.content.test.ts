@@ -65,6 +65,11 @@ describe('curriculum shape (content lift must not break the model)', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it('has unique root names across the whole catalog', () => {
+    const names = ROOTS.map((r) => r.root);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   it('names only letters a kid can find in the example word', () => {
     for (const r of ROOTS) {
       for (const w of r.words) {

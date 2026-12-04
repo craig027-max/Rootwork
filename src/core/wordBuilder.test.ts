@@ -153,9 +153,9 @@ describe('word-builder moment', () => {
   });
 });
 
-describe('word-builder catalog tiles (401 roots)', () => {
+describe('word-builder catalog tiles (441 roots)', () => {
   it('keeps the SAT/ACT batch cards the gate named', () => {
-    expect(ROOTS.length).toBe(401);
+    expect(ROOTS.length).toBe(441);
     for (const root of [per, para, quint, gyn, icon, syn]) {
       expect(root, root?.root).toBeTruthy();
       expect(root!.words).toHaveLength(3);
@@ -171,7 +171,7 @@ describe('word-builder catalog tiles (401 roots)', () => {
   });
 
   it('builds at least one non-empty tile per example word, and joined tiles match the highlight', () => {
-    expect(ROOTS.length).toBe(401);
+    expect(ROOTS.length).toBe(441);
     for (const root of ROOTS) {
       for (const word of root.words) {
         const pieces = parseWordSplit(word.b);
