@@ -28,12 +28,24 @@ export interface RepeatMissLesson {
 export const EMPTY_REPEAT_MISS: RepeatMissBook = { counts: {} };
 
 const STORAGE_PREFIX = 'wondral:repeatMiss:v1:';
+const KEY_SEP = '\u001f';
 
 export function repeatQuestionKey(opts: { rootId: string; kind: string; ask: string }): string {
   const rootId = opts.rootId.replace(/\s+/g, ' ').trim();
   const kind = opts.kind.replace(/\s+/g, ' ').trim();
   const ask = opts.ask.replace(/\s+/g, ' ').trim();
-  return `${rootId}\u001f${kind}\u001f${ask}`;
+  return `${rootId}${KEY_SEP}${kind}${KEY_SEP}${ask}`;
+}
+
+/** Split a stored question key. Null when the blob is not the three-part key. */
+export function parseRepeatQuestionKey(
+  key: string,
+): { rootId: string; kind: string; ask: string } | null {
+  const parts = key.split(KEY_SEP);
+  if (parts.length !== 3) return null;
+  const [rootId, kind, ask] = parts;
+  if (!rootId || !ask) return null;
+  return { rootId, kind: kind ?? '', ask };
 }
 
 export function repeatMissHelp(misses: number): RepeatMissHelp {

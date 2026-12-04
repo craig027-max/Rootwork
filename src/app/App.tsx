@@ -15,6 +15,7 @@ import { Grownups } from '../ui/Grownups';
 import { ParentGate } from '../ui/ParentGate';
 import { AskGrownup } from '../ui/AskGrownup';
 import { ParentDashboard } from '../ui/ParentDashboard';
+import { ProgressReport } from '../ui/ProgressReport';
 import { PrivacyPolicy } from '../ui/PrivacyPolicy';
 import { TermsOfService } from '../ui/TermsOfService';
 import { Celebration } from '../ui/Celebration';
@@ -86,6 +87,8 @@ function Screen({ view }: { view: AppView }) {
       return <Grownups />;
     case 'dashboard':
       return <ParentDashboard />;
+    case 'report':
+      return <ProgressReport />;
     case 'privacy':
       return <PrivacyPolicy />;
     case 'terms':

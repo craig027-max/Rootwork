@@ -41,6 +41,9 @@ export function Grownups() {
             Sign out
           </Button>
         ) : null}
+        <Button variant="ghost" onClick={() => setView('report')}>
+          Progress report
+        </Button>
       </div>
       <p className="ww-muted ww-legal-links">
         <LegalLink page="privacy">Privacy</LegalLink>

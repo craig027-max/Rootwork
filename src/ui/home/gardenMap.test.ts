@@ -110,7 +110,8 @@ describe('root garden map wiring', () => {
     expect(tierMenu).toContain('trailingModes');
     expect(tierMenu).not.toContain('ww-menu-more');
     expect(home).toContain('TierMenu');
-    expect(home).toContain("setView('grownups')");
+    expect(home).toContain('parentDoor');
+    expect(home).toContain('For grown-ups');
     expect(home).toContain('openAsk()');
   });
 

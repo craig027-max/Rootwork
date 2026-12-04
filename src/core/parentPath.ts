@@ -51,6 +51,8 @@ export function gateContinueLine(view: AppView): string {
       return 'Answer this to continue to the plan.';
     case 'dashboard':
       return 'Answer this to continue to your learners.';
+    case 'report':
+      return 'Answer this to continue to the progress report.';
     case 'auth':
       return 'Answer this to continue to the account.';
     case 'consent':

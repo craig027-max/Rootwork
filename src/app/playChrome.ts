@@ -12,6 +12,7 @@ export function showAccountChrome(view: AppView): boolean {
     view === 'auth' ||
     view === 'consent' ||
     view === 'paywall' ||
-    view === 'dashboard'
+    view === 'dashboard' ||
+    view === 'report'
   );
 }
