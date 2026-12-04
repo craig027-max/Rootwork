@@ -127,6 +127,12 @@ describe('Go Premium returns to the plan', () => {
   }
 
   async function signIn() {
+    const back = [...document.querySelectorAll('button')].find((el) => el.textContent === 'Back to sign in');
+    if (back) {
+      await act(async () => {
+        back.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+    }
     await typeInto('input[type="email"]', 'parent@example.com');
     await typeInto('input[type="password"]', 'password1');
     await clickText('Sign in');
@@ -149,6 +155,7 @@ describe('Go Premium returns to the plan', () => {
     expect(useWondralStore.getState().view).toBe('auth');
     expect(useWondralStore.getState().pendingUpgrade).toBe(true);
     expect(sessionStorage.getItem(PENDING_UPGRADE_KEY)).toBe('1');
+    expect(document.body.textContent).toContain('Create a parent account');
     expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
       'bring you back to the plan',
     );
@@ -160,6 +167,7 @@ describe('Go Premium returns to the plan', () => {
 
     await loadSignedInAccount();
     expect(document.body.textContent).toContain('Parental consent');
+    expect(document.querySelector('[data-screen="consent-next"]')?.textContent).toBe('Next is the plan.');
     expect(document.body.textContent).not.toContain('$49');
     expect(document.querySelector('[data-screen="paywall"]')).toBeNull();
 
@@ -177,7 +185,7 @@ describe('Go Premium returns to the plan', () => {
     expect(paywall?.textContent).toContain('Purchases aren’t open yet');
     expect(paywall?.textContent).not.toContain('Choose');
     const buttons = [...(paywall?.querySelectorAll('button') ?? [])];
-    expect(buttons.map((button) => button.textContent)).toEqual(['Back to learning']);
+    expect(buttons.map((button) => button.textContent)).toEqual(['Parent account', 'Back to learning']);
     for (const button of buttons) expect(button.className).not.toContain('btn-sm');
     expect(useWondralStore.getState().pendingUpgrade).toBe(false);
 

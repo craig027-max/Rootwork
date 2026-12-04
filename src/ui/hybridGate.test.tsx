@@ -277,20 +277,23 @@ describe('hybrid gate: kids ask, grown-ups pass a check', () => {
 
     await click([...document.querySelectorAll('button')].find((b) => b.textContent === 'For grown-ups') ?? null);
     expect(screen('parent-gate')).toBeTruthy();
-    expect(useWondralStore.getState().view).toBe('grownups');
+    expect(useWondralStore.getState().view).toBe('paywall');
     expectNoStore(screen('parent-gate'));
+    expect(document.body.textContent).toContain('continue to the plan');
 
     await fillGate(sumAnswer(screen('parent-gate')));
     await click(
       [...screen('parent-gate').querySelectorAll('button')].find((b) => b.textContent === 'Continue') ??
         null,
     );
-    const hub = screen('grownups');
-    expect(hub.textContent).toContain('Sign in');
-    expect(hub.textContent).toContain('Privacy');
-    expect(hub.textContent).toContain('Terms');
-    expect(hub.querySelector('a[href^="http"]')).toBeNull();
-    expect(hub.querySelector('a[href^="mailto:"]')).toBeNull();
+    const plan = screen('paywall');
+    expect(plan.textContent).toContain('Sign in');
+    expect(plan.textContent).toContain('Privacy');
+    expect(plan.textContent).toContain('Terms');
+    expect(plan.textContent).toContain('Purchases aren’t open yet');
+    expect(plan.textContent).not.toContain('Choose');
+    expect(plan.querySelector('a[href^="http"]')).toBeNull();
+    expect(plan.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 
   it('lets a signed-in entitled parent open a paid root', async () => {

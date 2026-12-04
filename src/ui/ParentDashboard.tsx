@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useWondralStore } from '../app/store';
-import { seatLimit } from '../core/entitlement';
+import { useShowUpgrade } from '../app/hooks';
+import { isEntitlementActive, seatLimit } from '../core/entitlement';
 import { hydrateActiveStudent } from '../core/hydrate';
 import { getAllStudentProgress } from '../core/progress';
 import { getLatestReceipt, type StoredReceipt } from '../core/receipts';
@@ -11,6 +12,7 @@ import { Button } from './components/Button';
 import { Badge } from './components/Badge';
 import { Chip } from './components/Chip';
 import { ReceiptPanel } from './ReceiptPanel';
+import { LegalLink } from './components/LegalLink';
 
 /**
  * Parent dashboard — the roster of student profiles. Add / rename / remove
@@ -29,6 +31,8 @@ export function ParentDashboard() {
   const entitlement = useWondralStore((s) => s.entitlement);
   const authUser = useWondralStore((s) => s.authUser);
   const checkoutNotice = useWondralStore((s) => s.checkoutNotice);
+  const showUpgrade = useShowUpgrade();
+  const unlocked = isEntitlementActive(entitlement) || checkoutNotice === 'unlocked';
   const [receipt, setReceipt] = useState<StoredReceipt | null>(null);
   const [receiptError, setReceiptError] = useState(false);
   const [receiptAttempt, setReceiptAttempt] = useState(0);
@@ -143,6 +147,12 @@ export function ParentDashboard() {
         <h1 className="text-gradient-hero">Your learners</h1>
       </div>
 
+      {showUpgrade ? (
+        <div className="ww-row">
+          <Button onClick={() => setView('paywall')}>See the plan</Button>
+        </div>
+      ) : null}
+
       {receipt ? (
         <ReceiptPanel row={receipt} onSaved={setReceipt} />
       ) : purchaseReturn || receiptError ? (
@@ -163,10 +173,17 @@ export function ParentDashboard() {
       ) : null}
 
       {students.length === 0 ? (
-        <div className="ww-notice">
-          No students yet. Add your first learner below to start tracking their progress.
+        <div className="ww-notice" data-screen={unlocked ? 'unlocked' : 'learners-empty'} role="status">
+          {unlocked
+            ? 'You’re unlocked. Add the one student on this plan, then start learning.'
+            : 'No students yet. Add your first learner below to start tracking their progress.'}
         </div>
-      ) : (
+      ) : unlocked ? (
+        <div className="ww-notice" data-screen="unlocked" role="status">
+          You’re unlocked. Tap Start to open every root for this student.
+        </div>
+      ) : null}
+      {students.length > 0 ? (
         <div className="ww-stack">
           {students.map((stu) => (
             <Card key={stu.id} className="ww-row" style={{ justifyContent: 'space-between' }}>
@@ -206,7 +223,7 @@ export function ParentDashboard() {
             </Card>
           ))}
         </div>
-      )}
+      ) : null}
 
       {atSeatCap ? (
         <Card className="ww-stack">
@@ -245,6 +262,10 @@ export function ParentDashboard() {
         </Card>
       )}
 
+      <p className="ww-muted ww-legal-links">
+        <LegalLink page="privacy">Privacy</LegalLink>
+        <LegalLink page="terms">Terms</LegalLink>
+      </p>
       <div className="ww-row">
         <Button variant="ghost" onClick={() => void signOut()}>
           Sign out

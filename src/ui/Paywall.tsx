@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useWondralStore } from '../app/store';
 import { startCheckout } from '../core/checkout';
 import { checkoutEnabled } from '../core/checkoutEnabled';
-import { getEntitlement } from '../core/entitlement';
+import { resolveEntryView } from '../core/consentGate';
+import { getEntitlement, isEntitlementActive } from '../core/entitlement';
+import { paywallPath } from '../core/parentPath';
 import { useOnline, hasSupabaseConfig } from '../app/hooks';
 import { Button } from './components/Button';
 import { Card } from './components/Card';
@@ -44,17 +46,41 @@ function messageFor(code: string): string {
  */
 export function Paywall() {
   const setView = useWondralStore((s) => s.setView);
+  const authUser = useWondralStore((s) => s.authUser);
   const online = useOnline();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const purchasesOpen = checkoutEnabled();
+  const signedIn = Boolean(authUser && !authUser.isAnonymous);
+  const steps = paywallPath(purchasesOpen);
 
   const unavailable = !hasSupabaseConfig || !online;
+
+  function signInPlain() {
+    // A plain Sign in must not come back to this plan. Go Premium holds that.
+    useWondralStore.getState().clearPendingUpgrade();
+    setView('auth');
+  }
 
   async function buy() {
     setError(null);
     setInfo(null);
+    const store = useWondralStore.getState();
+    // Account and consent come before a charge. The plan stays on screen
+    // until both are done; requestUpgrade brings them back here.
+    const next = resolveEntryView({
+      authStatus: store.authStatus,
+      role: store.profile?.role ?? null,
+      consentAt: store.profile?.consent_at ?? null,
+      entitled: isEntitlementActive(store.entitlement),
+      offline: !online,
+      intent: 'upgrade',
+    });
+    if (next !== 'paywall') {
+      store.requestUpgrade();
+      return;
+    }
     setBusy(true);
     const res = await startCheckout();
     setBusy(false);
@@ -96,6 +122,21 @@ export function Paywall() {
           student for one year.
         </p>
       </div>
+
+      <ol className="ww-path" data-screen="parent-path">
+        {steps.map((step, index) => (
+          <li
+            key={step.id}
+            data-step={step.id}
+            data-state={step.state}
+            aria-current={step.state === 'now' ? 'step' : undefined}
+          >
+            <span className="ww-path-index">{`${index + 1}. `}</span>
+            <span className="ww-path-label">{`${step.label} `}</span>
+            <span className="ww-path-detail">{step.detail}</span>
+          </li>
+        ))}
+      </ol>
 
       {!purchasesOpen ? (
         <div className="ww-notice" role="status">
@@ -143,6 +184,14 @@ export function Paywall() {
       </p>
 
       <div className="ww-row">
+        {signedIn ? null : (
+          <Button variant="ghost" onClick={signInPlain}>
+            Sign in
+          </Button>
+        )}
+        <Button variant="ghost" onClick={() => setView('grownups')}>
+          Parent account
+        </Button>
         <Button variant="ghost" onClick={() => setView('home')}>
           Back to learning
         </Button>

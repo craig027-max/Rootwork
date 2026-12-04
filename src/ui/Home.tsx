@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useWondralStore } from '../app/store';
 import { useEntitledForDisplay } from '../app/hooks';
+import { isEntitlementActive } from '../core/entitlement';
+import { parentDoor } from '../core/parentPath';
 import { ROOTS, rootId, isRootOpenable, type TierNum } from '../data/roots';
 import { DEFAULT_AVATAR } from '../data/avatars';
 import {
@@ -69,6 +71,9 @@ export function Home() {
   const openAsk = useWondralStore((s) => s.openAsk);
   const setView = useWondralStore((s) => s.setView);
   const setSelectedTier = useWondralStore((s) => s.setSelectedTier);
+  const authStatus = useWondralStore((s) => s.authStatus);
+  const entitlement = useWondralStore((s) => s.entitlement);
+  const entitlementLoaded = useWondralStore((s) => s.entitlementLoaded);
 
   const choseMode = hasChosenMode(stats);
   const nextPlay = isNextPlayHome(completed, entitled, { choseMode });
@@ -449,7 +454,18 @@ export function Home() {
         />
       ) : null}
       <div className="ww-for-grownups">
-        <button type="button" onClick={() => setView('grownups')}>
+        <button
+          type="button"
+          onClick={() =>
+            setView(
+              parentDoor({
+                authStatus,
+                active: isEntitlementActive(entitlement),
+                entitlementLoaded,
+              }),
+            )
+          }
+        >
           For grown-ups
         </button>
       </div>

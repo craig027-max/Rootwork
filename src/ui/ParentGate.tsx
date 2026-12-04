@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useWondralStore } from '../app/store';
 import { grownupSumPrompt, makeGrownupSum, type GrownupSum } from '../core/parentGate';
+import { gateContinueLine } from '../core/parentPath';
 import { Button } from './components/Button';
 
 /**
@@ -11,6 +12,7 @@ import { Button } from './components/Button';
 export function ParentGate() {
   const passParentGate = useWondralStore((s) => s.passParentGate);
   const setView = useWondralStore((s) => s.setView);
+  const view = useWondralStore((s) => s.view);
   const [sum, setSum] = useState<GrownupSum>(() => makeGrownupSum());
   const [value, setValue] = useState('');
   const [miss, setMiss] = useState(false);
@@ -43,7 +45,7 @@ export function ParentGate() {
         Grown-ups only
       </h1>
       <p className="ww-muted" id={helpId}>
-        Answer this to continue. It keeps account and payment screens for a grown-up.
+        {gateContinueLine(view)}
       </p>
       <label className="ww-gate-label" htmlFor="ww-gate-answer">
         {prompt}

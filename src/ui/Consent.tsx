@@ -15,6 +15,7 @@ export function Consent() {
   const authUser = useWondralStore((s) => s.authUser);
   const setProfile = useWondralStore((s) => s.setProfile);
   const setView = useWondralStore((s) => s.setView);
+  const pendingUpgrade = useWondralStore((s) => s.pendingUpgrade);
 
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -51,6 +52,11 @@ export function Consent() {
         consent covers the student profiles you create. We store only what’s needed to save learning
         progress.
       </p>
+      {pendingUpgrade ? (
+        <p className="ww-muted" data-screen="consent-next">
+          Next is the plan.
+        </p>
+      ) : null}
 
       {/* COPPA direct notice — shown at the moment of consent, per the amended
           COPPA Rule. Keep in lockstep with the Privacy Policy's student section. */}

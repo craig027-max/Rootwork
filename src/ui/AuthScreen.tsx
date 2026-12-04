@@ -24,7 +24,9 @@ export function AuthScreen() {
   const pendingUpgrade = useWondralStore((s) => s.pendingUpgrade);
   const endPasswordRecovery = useWondralStore((s) => s.endPasswordRecovery);
 
-  const [mode, setMode] = useState<Mode>('sign-in');
+  const [mode, setMode] = useState<Mode>(
+    pendingUpgrade && !passwordRecovery ? 'sign-up' : 'sign-in',
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -101,9 +103,11 @@ export function AuthScreen() {
     <form className="ww-form" onSubmit={(e) => void submit(e)}>
       <p className="ww-eyebrow">Parent account</p>
       <h1 className="text-gradient-hero">{title}</h1>
-      {pendingUpgrade && !passwordRecovery ? (
+      {pendingUpgrade && !passwordRecovery && mode !== 'forgot' ? (
         <p className="ww-muted" data-screen="upgrade-return">
-          After you sign in, we’ll bring you back to the plan.
+          {mode === 'sign-up'
+            ? 'After you create the account, we’ll bring you back to the plan.'
+            : 'After you sign in, we’ll bring you back to the plan.'}
         </p>
       ) : null}
 
