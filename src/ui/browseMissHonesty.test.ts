@@ -234,6 +234,6 @@ describe('Browse after a miss is Remember — not All Roots / Bio ✓ over Geo',
   });
 
   it('does not expand the catalog', () => {
-    expect(ROOTS.length).toBe(339);
+    expect(ROOTS.length).toBe(357);
   });
 });

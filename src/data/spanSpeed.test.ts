@@ -142,7 +142,7 @@ describe('Span & Speed starter set', () => {
       expect(i, name).toBeLessThan(auto);
       prev = i;
     }
-    expect(ROOTS.length).toBe(339);
+    expect(ROOTS.length).toBe(357);
   });
 
   it('keeps the classical origins and the shared piece names', () => {
@@ -413,7 +413,6 @@ describe('Span & Speed starter set', () => {
       ['day', 'Journ'],
       ['lasting', 'Dur'],
       ['border', 'Termin'],
-      ['full', 'Plen'],
       ['ripe', 'Matur'],
       ['noon', 'Merid'],
       ['growth', 'Aug'],
@@ -435,5 +434,9 @@ describe('Span & Speed starter set', () => {
         true,
       );
     }
+    // Ous also teaches "full of", so "full" is no longer Plen alone.
+    const full = buildIndexBrowseSections({ query: 'full' });
+    expect(indexMatchCount(full)).toBeGreaterThanOrEqual(1);
+    expect(full.some((section) => section.roots.some((root) => root.root === 'Plen'))).toBe(true);
   });
 });

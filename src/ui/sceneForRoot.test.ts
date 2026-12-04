@@ -22,6 +22,19 @@ describe('sceneForRoot', () => {
     expect(sceneForRoot({ root: 'Soph', scene: 'mind' })).toBe('wisdom');
   });
 
+  it('splits Not & Toward affixes that share catalog scenes', () => {
+    expect(sceneForRoot({ root: 'An-', scene: 'not' })).toBe('not');
+    expect(sceneForRoot({ root: 'In-', scene: 'not' })).toBe('negate');
+    expect(sceneForRoot({ root: 'Un', scene: 'not' })).toBe('undo');
+    expect(sceneForRoot({ root: 'Non', scene: 'not' })).toBe('deny');
+    expect(sceneForRoot({ root: 'Ante', scene: 'before' })).toBe('prior');
+    expect(sceneForRoot({ root: 'Fore', scene: 'before' })).toBe('ahead');
+    expect(sceneForRoot({ root: 'Over', scene: 'lift' })).toBe('excess');
+    expect(sceneForRoot({ root: 'Under', scene: 'under' })).toBe('beneath');
+    expect(sceneForRoot({ root: 'Mid', scene: 'middle' })).toBe('halfway');
+    expect(sceneForRoot({ root: 'Ous', scene: 'full' })).toBe('laden');
+  });
+
   it('resolves every override to a registered scene with an emoji', () => {
     for (const [root, key] of Object.entries(SCENE_OVERRIDE)) {
       expect(typeof SCENES[key], `${root} → ${key}`).toBe('function');

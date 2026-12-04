@@ -869,3 +869,195 @@ export const harsh: SceneFn = (x, W, H, t, pal) => {
   x.lineWidth = 2.5;
   x.stroke();
 };
+
+/** A barred word — In- means not. */
+export const negate: SceneFn = (x, W, H, t, pal) => {
+  const cx = W / 2;
+  const cy = H * 0.48;
+  x.fillStyle = `rgba(${p0(pal)},0.85)`;
+  rr(x, cx - 48, cy - 18, 96, 36, 8);
+  x.fill();
+  x.fillStyle = `rgba(255,255,255,0.92)`;
+  x.font = '700 16px ui-rounded, system-ui, sans-serif';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText('YES', cx, cy);
+  const sweep = 0.55 + 0.45 * Math.sin(t * 2.2);
+  x.strokeStyle = `rgba(${p1(pal)},${0.55 + sweep * 0.4})`;
+  x.lineWidth = 7;
+  x.lineCap = 'round';
+  line(x, cx - 40, cy + 14, cx + 40, cy - 14);
+  glow(x, cx, cy, 22, p1(pal), 0.14);
+};
+
+/** A flipped tile from yes to no — Un means not. */
+export const undo: SceneFn = (x, W, H, t, pal) => {
+  const flip = (t * 0.35) % 1;
+  const cx = W / 2;
+  const cy = H * 0.5;
+  x.save();
+  x.translate(cx, cy);
+  const scaleX = Math.cos(flip * Math.PI);
+  x.scale(Math.max(0.08, Math.abs(scaleX)), 1);
+  const face = scaleX >= 0 ? p0(pal) : p1(pal);
+  x.fillStyle = `rgba(${face},0.9)`;
+  rr(x, -36, -28, 72, 56, 8);
+  x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.92)';
+  x.font = '700 15px ui-rounded, system-ui, sans-serif';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText(scaleX >= 0 ? 'ON' : 'OFF', 0, 0);
+  x.restore();
+  glow(x, cx, cy, 18, p1(pal), 0.12);
+};
+
+/** An open palm blocking a path — Non means not. */
+export const deny: SceneFn = (x, W, H, t, pal) => {
+  const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
+  x.strokeStyle = `rgba(${p0(pal)},0.45)`;
+  x.lineWidth = 4;
+  x.setLineDash([6, 8]);
+  line(x, W * 0.12, H * 0.55, W * 0.55, H * 0.55);
+  x.setLineDash([]);
+  // Palm
+  disc(x, W * 0.62, H * 0.52, 22 + pulse * 2, `rgba(${p1(pal)},0.92)`);
+  for (let i = 0; i < 4; i++) {
+    const a = -0.7 + i * 0.35;
+    x.strokeStyle = `rgba(${p0(pal)},0.9)`;
+    x.lineWidth = 5;
+    x.lineCap = 'round';
+    x.beginPath();
+    x.moveTo(W * 0.62 + Math.cos(a) * 8, H * 0.4);
+    x.lineTo(W * 0.62 + Math.cos(a) * 8, H * 0.28 - i);
+    x.stroke();
+  }
+  glow(x, W * 0.62, H * 0.48, 20, p1(pal), 0.14);
+};
+
+/** An earlier bead lit on a timeline — Ante means before. */
+export const prior: SceneFn = (x, W, H, t, pal) => {
+  const y = H * 0.55;
+  const xs = [W * 0.22, W * 0.5, W * 0.78];
+  x.strokeStyle = `rgba(${p0(pal)},0.4)`;
+  x.lineWidth = 3;
+  line(x, W * 0.12, y, W * 0.88, y);
+  const pulse = 0.5 + 0.5 * Math.sin(t * 2);
+  xs.forEach((px, i) => {
+    const lit = i === 0;
+    disc(x, px, y, lit ? 16 + pulse * 2 : 11, `rgba(${lit ? p1(pal) : p0(pal)},${lit ? 0.95 : 0.4})`);
+  });
+  x.fillStyle = `rgba(${p1(pal)},0.9)`;
+  x.font = '600 12px ui-rounded, system-ui, sans-serif';
+  x.textAlign = 'center';
+  x.fillText('earlier', xs[0] ?? W * 0.22, y - 32);
+};
+
+/** An eye looking forward — Fore means before / ahead. */
+export const ahead: SceneFn = (x, W, H, t, pal) => {
+  const cx = W * 0.45;
+  const cy = H * 0.48;
+  const look = Math.sin(t * 1.3) * 6;
+  x.strokeStyle = `rgba(${p0(pal)},0.9)`;
+  x.lineWidth = 4;
+  x.beginPath();
+  x.ellipse(cx, cy, 42, 26, 0, 0, TAU);
+  x.stroke();
+  disc(x, cx + look, cy, 14, `rgba(${p1(pal)},0.95)`);
+  disc(x, cx + look + 3, cy - 2, 5, 'rgba(10,10,26,0.9)');
+  // Gaze arrow
+  x.strokeStyle = `rgba(${p1(pal)},0.7)`;
+  x.lineWidth = 3;
+  line(x, cx + 48, cy, W * 0.82, cy);
+  x.beginPath();
+  x.moveTo(W * 0.82, cy);
+  x.lineTo(W * 0.76, cy - 7);
+  x.lineTo(W * 0.76, cy + 7);
+  x.closePath();
+  x.fillStyle = `rgba(${p1(pal)},0.85)`;
+  x.fill();
+  glow(x, cx + look, cy, 16, p1(pal), 0.12);
+};
+
+/** A stack past the mark — Over means too much. */
+export const excess: SceneFn = (x, W, H, t, pal) => {
+  const base = H * 0.78;
+  const mark = H * 0.42;
+  x.strokeStyle = `rgba(${p0(pal)},0.5)`;
+  x.lineWidth = 2;
+  x.setLineDash([4, 6]);
+  line(x, W * 0.2, mark, W * 0.8, mark);
+  x.setLineDash([]);
+  const rise = ((t * 0.25) % 1) * 0.35;
+  for (let i = 0; i < 5; i++) {
+    const h = 18;
+    const y = base - (i + 1) * h - rise * H * 0.25;
+    x.fillStyle = `rgba(${i % 2 ? p1(pal) : p0(pal)},0.85)`;
+    rr(x, W * 0.38, y, W * 0.24, h - 2, 3);
+    x.fill();
+  }
+  glow(x, W * 0.5, mark, 14, p1(pal), 0.14);
+};
+
+/** A coin under a floorboard — Under means below. */
+export const beneath: SceneFn = (x, W, H, t, pal) => {
+  const floor = H * 0.46;
+  x.fillStyle = `rgba(${p0(pal)},0.55)`;
+  rr(x, W * 0.12, floor, W * 0.76, 14, 2);
+  x.fill();
+  x.strokeStyle = `rgba(${p0(pal)},0.9)`;
+  x.lineWidth = 2;
+  for (let i = 1; i < 4; i++) line(x, W * (0.12 + i * 0.19), floor, W * (0.12 + i * 0.19), floor + 14);
+  const bob = Math.sin(t * 2) * 2;
+  disc(x, W * 0.5, floor + 36 + bob, 12, `rgba(${p1(pal)},0.95)`);
+  disc(x, W * 0.5, floor + 36 + bob, 6, `rgba(${p0(pal)},0.85)`);
+  glow(x, W * 0.5, floor + 36, 14, p1(pal), 0.12);
+};
+
+/** A flag at the halfway mark — Mid means middle. */
+export const halfway: SceneFn = (x, W, H, t, pal) => {
+  const y = H * 0.6;
+  x.strokeStyle = `rgba(${p0(pal)},0.85)`;
+  x.lineWidth = 4;
+  x.lineCap = 'round';
+  line(x, W * 0.12, y, W * 0.88, y);
+  disc(x, W * 0.12, y, 6, `rgba(${p0(pal)},0.9)`);
+  disc(x, W * 0.88, y, 6, `rgba(${p0(pal)},0.9)`);
+  const wave = Math.sin(t * 2.2) * 3;
+  x.strokeStyle = `rgba(${p1(pal)},0.95)`;
+  x.lineWidth = 3;
+  line(x, W * 0.5, y, W * 0.5, y - 48);
+  x.fillStyle = `rgba(${p1(pal)},0.9)`;
+  x.beginPath();
+  x.moveTo(W * 0.5, y - 48);
+  x.lineTo(W * 0.64, y - 40 + wave);
+  x.lineTo(W * 0.5, y - 30);
+  x.closePath();
+  x.fill();
+  glow(x, W * 0.5, y - 24, 14, p1(pal), 0.12);
+};
+
+/** A basket overflowing — Ous means full of. */
+export const laden: SceneFn = (x, W, H, t, pal) => {
+  const bob = Math.sin(t * 1.6) * 2;
+  x.strokeStyle = `rgba(${p0(pal)},0.9)`;
+  x.lineWidth = 4;
+  x.lineJoin = 'round';
+  x.beginPath();
+  x.moveTo(W * 0.3, H * 0.48);
+  x.lineTo(W * 0.34, H * 0.78);
+  x.lineTo(W * 0.66, H * 0.78);
+  x.lineTo(W * 0.7, H * 0.48);
+  x.stroke();
+  for (let i = 0; i < 5; i++) {
+    const a = -0.6 + i * 0.3;
+    disc(
+      x,
+      W * 0.5 + Math.cos(a) * 28,
+      H * 0.42 + Math.sin(a) * 10 + bob,
+      8 + (i % 2),
+      `rgba(${i % 2 ? p1(pal) : p0(pal)},0.9)`,
+    );
+  }
+  glow(x, W * 0.5, H * 0.4, 16, p1(pal), 0.12);
+};
