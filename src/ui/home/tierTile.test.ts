@@ -284,10 +284,13 @@ describe('Home tier tile: phone-width sample / recap lines stay readable', () =>
     expect(home).toContain('is-resume');
     expect(home).toContain('Tap continue');
     expect(detail).toContain('heroCta: firstPlay || resumeNow || missHero');
-    expect(menuSrc).toContain('it.resumeName');
-    expect(menuSrc).toContain('Next · ${it.resumeName}');
-    expect(menuSrc).toContain("it.pct === 100");
+    expect(menuSrc).toContain('gardenBedSub');
     expect(menuSrc).toContain('Play ›');
+    expect(menuSrc).toContain('ww-garden-bed');
+    expect(menuSrc).toContain("it.pct === 100");
+    const gardenMap = readFileSync(join(process.cwd(), 'src/ui/home/gardenMap.ts'), 'utf8');
+    expect(gardenMap).toContain('Next · ${bed.resumeName}');
+    expect(gardenMap).toContain('bed.resumeName');
     expect(phone).toMatch(/\.ww-home-grid\.is-resume/);
     expect(phone).toMatch(/\.ww-home-grid\.is-resume \.ww-home-preview/);
     expect(phone).toMatch(/white-space:\s*normal/);
