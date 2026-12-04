@@ -78,9 +78,16 @@ def measure_all() -> dict[str, tuple[float, float]]:
     return splits
 
 
+def js_key(clip_id: str) -> str:
+    # Quote ids that are not bare JS identifiers (an-, in-, …).
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", clip_id):
+        return clip_id
+    return "'" + clip_id.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+
 def write_map(splits: dict[str, tuple[float, float]]) -> None:
     rows = ",\n".join(
-        f"  {clip_id}: [{t2}, {t3}]" for clip_id, (t2, t3) in splits.items()
+        f"  {js_key(clip_id)}: [{t2}, {t3}]" for clip_id, (t2, t3) in splits.items()
     )
     OUT.write_text(
         f"""/**

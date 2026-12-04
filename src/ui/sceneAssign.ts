@@ -3619,3 +3619,153 @@ export const shade: SceneFn = (x, W, H, t, pal) => {
   person(x, W * 0.5 + sway * 0.3, H * 0.74, p1(pal), t);
   glow(x, W * 0.5, H * 0.28, 12, p1(pal), 0.1);
 };
+
+/** A mark flipping from a check to a slash — not. */
+export const notScene: SceneFn = (x, W, H, t, pal) => {
+  const cx = W / 2,
+    cy = H / 2;
+  const s = Math.min(W, H) * 0.24;
+  const ph = (t * 0.4) % 1;
+  x.strokeStyle = `rgba(${p0(pal)},0.35)`;
+  x.lineWidth = 6;
+  x.beginPath();
+  x.arc(cx, cy, s * 1.3, 0, TAU);
+  x.stroke();
+  x.lineCap = 'round';
+  if (ph < 0.45) {
+    x.strokeStyle = `rgba(${p1(pal)},0.95)`;
+    x.lineWidth = 8;
+    x.beginPath();
+    x.moveTo(cx - s * 0.65, cy);
+    x.lineTo(cx - s * 0.1, cy + s * 0.5);
+    x.lineTo(cx + s * 0.7, cy - s * 0.45);
+    x.stroke();
+  } else {
+    x.strokeStyle = `rgba(${p0(pal)},0.95)`;
+    x.lineWidth = 8;
+    line(x, cx - s * 0.7, cy + s * 0.15, cx + s * 0.7, cy - s * 0.15);
+  }
+  glow(x, cx, cy, 20, p1(pal), 0.12);
+};
+
+/** A disc sliding off a pad — away. */
+export const away: SceneFn = (x, W, H, t, pal) => {
+  const p = (t * 0.28) % 1;
+  const travel = p < 0.75 ? p / 0.75 : 1;
+  const padY = H * 0.62;
+  x.fillStyle = `rgba(${p0(pal)},0.45)`;
+  rr(x, W * 0.18, padY, W * 0.28, 14, 4);
+  x.fill();
+  const bx = W * 0.28 + travel * W * 0.42;
+  disc(x, bx, padY - 18, 16, `rgba(${p1(pal)},0.95)`);
+  glow(x, bx, padY - 18, 16, p1(pal), 0.14);
+};
+
+/** A disc sliding onto a pad — toward. */
+export const toward: SceneFn = (x, W, H, t, pal) => {
+  const p = (t * 0.28) % 1;
+  const travel = p < 0.75 ? p / 0.75 : 1;
+  const padY = H * 0.62;
+  x.fillStyle = `rgba(${p0(pal)},0.45)`;
+  rr(x, W * 0.54, padY, W * 0.28, 14, 4);
+  x.fill();
+  const bx = W * 0.18 + travel * (W * 0.5 - W * 0.18);
+  disc(x, bx, padY - 18, 16, `rgba(${p1(pal)},0.95)`);
+  glow(x, bx, padY - 18, 16, p1(pal), 0.14);
+};
+
+/** A block dropping from a shelf — down. */
+export const down: SceneFn = (x, W, H, t, pal) => {
+  const drop = ((t * 0.35) % 1);
+  const y = H * 0.28 + drop * H * 0.4;
+  x.strokeStyle = `rgba(${p0(pal)},0.4)`;
+  x.lineWidth = 3;
+  line(x, W * 0.2, H * 0.26, W * 0.8, H * 0.26);
+  x.fillStyle = `rgba(${p1(pal)},0.9)`;
+  rr(x, W * 0.42, y, W * 0.16, 28, 4);
+  x.fill();
+  glow(x, W * 0.5, y + 14, 14, p1(pal), 0.12);
+};
+
+/** A disc leaving an open box — out. */
+export const out: SceneFn = (x, W, H, t, pal) => {
+  const p = (t * 0.3) % 1;
+  const travel = p < 0.7 ? p / 0.7 : 1;
+  x.strokeStyle = `rgba(${p0(pal)},0.9)`;
+  x.lineWidth = 4;
+  rr(x, W * 0.28, H * 0.34, W * 0.3, H * 0.36, 6);
+  x.stroke();
+  const bx = W * 0.42 + travel * W * 0.32;
+  disc(x, bx, H * 0.52, 14, `rgba(${p1(pal)},0.95)`);
+  glow(x, bx, H * 0.52, 14, p1(pal), 0.14);
+};
+
+/** An arrow and figure stepping ahead — forward. */
+export const forward: SceneFn = (x, W, H, t, pal) => {
+  const step = ((t * 0.35) % 1) * W * 0.2;
+  x.strokeStyle = `rgba(${p0(pal)},0.85)`;
+  x.lineWidth = 5;
+  x.lineCap = 'round';
+  line(x, W * 0.18, H * 0.5, W * 0.62 + step * 0.3, H * 0.5);
+  x.fillStyle = `rgba(${p0(pal)},0.95)`;
+  x.beginPath();
+  x.moveTo(W * 0.72 + step * 0.3, H * 0.5);
+  x.lineTo(W * 0.6 + step * 0.3, H * 0.42);
+  x.lineTo(W * 0.6 + step * 0.3, H * 0.58);
+  x.closePath();
+  x.fill();
+  person(x, W * 0.32 + step, H * 0.78, p1(pal), t);
+  glow(x, W * 0.68, H * 0.5, 12, p1(pal), 0.1);
+};
+
+/** A disc settling into an open jar — into. */
+export const into: SceneFn = (x, W, H, t, pal) => {
+  const drop = ((t * 0.32) % 1);
+  const y = H * 0.22 + drop * H * 0.34;
+  x.strokeStyle = `rgba(${p0(pal)},0.9)`;
+  x.lineWidth = 4;
+  x.lineCap = 'round';
+  line(x, W * 0.34, H * 0.42, W * 0.3, H * 0.78);
+  line(x, W * 0.66, H * 0.42, W * 0.7, H * 0.78);
+  line(x, W * 0.3, H * 0.78, W * 0.7, H * 0.78);
+  disc(x, W * 0.5, y, 12, `rgba(${p1(pal)},0.95)`);
+  glow(x, W * 0.5, y, 12, p1(pal), 0.12);
+};
+
+/** A lock opening to a check — able / can be. */
+export const able: SceneFn = (x, W, H, t, pal) => {
+  const open = 0.5 + 0.5 * Math.sin(t * 1.4);
+  x.strokeStyle = `rgba(${p0(pal)},0.9)`;
+  x.lineWidth = 5;
+  x.lineCap = 'round';
+  rr(x, W * 0.38, H * 0.42, W * 0.24, H * 0.28, 6);
+  x.stroke();
+  x.beginPath();
+  x.arc(W * 0.5, H * 0.42, 18, Math.PI, Math.PI * (1.2 + open * 0.6));
+  x.stroke();
+  if (open > 0.55) {
+    x.strokeStyle = `rgba(${p1(pal)},0.95)`;
+    x.lineWidth = 6;
+    x.beginPath();
+    x.moveTo(W * 0.44, H * 0.56);
+    x.lineTo(W * 0.49, H * 0.62);
+    x.lineTo(W * 0.58, H * 0.5);
+    x.stroke();
+  }
+  glow(x, W * 0.5, H * 0.55, 16, p1(pal), 0.12);
+};
+
+/** A dotted outline with the fill missing — without. */
+export const without: SceneFn = (x, W, H, t, pal) => {
+  const pulse = 0.35 + 0.25 * Math.sin(t * 1.6);
+  x.strokeStyle = `rgba(${p0(pal)},${0.5 + pulse})`;
+  x.lineWidth = 4;
+  x.setLineDash([6, 8]);
+  rr(x, W * 0.32, H * 0.32, W * 0.36, H * 0.4, 10);
+  x.stroke();
+  x.setLineDash([]);
+  x.fillStyle = `rgba(${p1(pal)},0.2)`;
+  rr(x, W * 0.38, H * 0.4, W * 0.24, H * 0.24, 6);
+  x.fill();
+  glow(x, W * 0.5, H * 0.52, 14, p1(pal), 0.1);
+};

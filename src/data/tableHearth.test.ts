@@ -83,7 +83,7 @@ describe('Table & Hearth starter set', () => {
       expect(i, name).toBeLessThan(auto);
       prev = i;
     }
-    expect(ROOTS.length).toBe(339);
+    expect(ROOTS.length).toBe(357);
   });
 
   it('keeps the classical origins and the shared piece names', () => {

@@ -183,6 +183,6 @@ describe('Find leftover: title / means / nav name the school word', () => {
   });
 
   it('does not expand the catalog', () => {
-    expect(ROOTS.length).toBe(339);
+    expect(ROOTS.length).toBe(357);
   });
 });
