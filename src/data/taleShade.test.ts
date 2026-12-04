@@ -149,7 +149,7 @@ describe('Tale & Shade starter set', () => {
       expect(i, name).toBeLessThan(auto);
       prev = i;
     }
-    expect(ROOTS.length).toBe(357);
+    expect(ROOTS.length).toBe(401);
   });
 
   it('keeps the classical origins and the shared piece names', () => {

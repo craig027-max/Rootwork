@@ -142,7 +142,7 @@ describe('Span & Speed starter set', () => {
       expect(i, name).toBeLessThan(auto);
       prev = i;
     }
-    expect(ROOTS.length).toBe(357);
+    expect(ROOTS.length).toBe(401);
   });
 
   it('keeps the classical origins and the shared piece names', () => {
@@ -404,7 +404,6 @@ describe('Span & Speed starter set', () => {
       ['meridian', 'Merid'],
       ['antemeridian', 'Merid'],
       ['meridiem', 'Merid'],
-      ['grow', 'Aug'],
       ['length', 'Long'],
       ['short', 'Brev'],
       ['swift', 'Celer'],
@@ -415,7 +414,6 @@ describe('Span & Speed starter set', () => {
       ['border', 'Termin'],
       ['ripe', 'Matur'],
       ['noon', 'Merid'],
-      ['growth', 'Aug'],
       ['lengthy', 'Long'],
       ['brief', 'Brev'],
       ['quick', 'Celer'],
@@ -437,6 +435,17 @@ describe('Span & Speed starter set', () => {
     // Ous also teaches "full of", so "full" is no longer Plen alone.
     const full = buildIndexBrowseSections({ query: 'full' });
     expect(indexMatchCount(full)).toBeGreaterThanOrEqual(1);
+    // Cresc also teaches grow, so grow/growth are no longer Aug alone.
+    for (const [query, name] of [
+      ['grow', 'Aug'],
+      ['growth', 'Aug'],
+    ] as const) {
+      const sections = buildIndexBrowseSections({ query });
+      expect(indexMatchCount(sections), query).toBeGreaterThanOrEqual(1);
+      expect(sections.some((section) => section.roots.some((root) => root.root === name)), query).toBe(
+        true,
+      );
+    }
     expect(full.some((section) => section.roots.some((root) => root.root === 'Plen'))).toBe(true);
   });
 });
