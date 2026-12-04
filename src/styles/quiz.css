@@ -18,6 +18,9 @@
    and the bloom never saw them.
    ============================================================ */
 
+.q-rush:focus {
+  outline: none;
+}
 .q-rush {
   position: fixed;
   inset: 0;
@@ -56,6 +59,16 @@
   transition: background var(--dur-fast);
 }
 .q-x:hover { background: rgba(255,255,255,0.12); }
+.q-x:focus-visible,
+.q-go:focus-visible,
+.q-chip:focus-visible,
+.q-opt:focus-visible,
+.q-next:focus-visible,
+.q-ghost:focus-visible,
+button.q-daily-chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
 .q-x.is-miss {
   color: #ff8a8f;
   border-color: rgba(255, 138, 143, 0.45);
@@ -353,6 +366,7 @@
   font-weight: 700;
   font-size: 0.92rem;
   padding: 8px 12px;
+  min-height: 44px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(var(--qc), 0.28);
   background: rgba(var(--qc), 0.08);

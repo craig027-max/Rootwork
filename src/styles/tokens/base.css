@@ -141,6 +141,10 @@ code, .mono, kbd {
               opacity var(--dur-fast);
 }
 .btn:active { transform: var(--press); }
+.btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
 .btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -192,7 +196,7 @@ code, .mono, kbd {
 .btn-ghost:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
 
 .btn-lg { padding: 18px 34px; font-size: 1.1rem; min-height: 56px; }
-.btn-sm { padding: 10px 16px; font-size: 0.85rem; min-height: 36px; }
+.btn-sm { padding: 10px 16px; font-size: 0.85rem; min-height: 44px; }
 .btn-block { width: 100%; }
 
 /* ─── Chip / pill ──────────────────────────────────────────*/
@@ -202,6 +206,7 @@ code, .mono, kbd {
   font-weight: 600;
   color: var(--text-secondary);
   padding: 9px 16px;
+  min-height: 44px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(255,255,255,0.12);
   background: rgba(255,255,255,0.03);
@@ -209,6 +214,10 @@ code, .mono, kbd {
   transition: all var(--dur-fast) var(--ease-snap);
 }
 .chip:hover { border-color: rgba(var(--spark-rgb), 0.5); color: var(--text-primary); }
+.chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
 .chip.on {
   color: var(--text-on-bright);
   background: var(--grad);
@@ -260,7 +269,8 @@ code, .mono, kbd {
 
 /* ─── Keyboard-nav focus ───────────────────────────────────*/
 .focusable:focus-visible {
-  outline: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
   box-shadow: var(--ring-focus);
 }
 
@@ -291,6 +301,10 @@ code, .mono, kbd {
   transform: var(--lift-btn);
   border-color: rgba(var(--spark-rgb), 0.5);
   background: rgba(var(--spark-rgb), 0.07);
+}
+.quiz-tile:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 .quiz-tile .qt-key {
   flex: none;

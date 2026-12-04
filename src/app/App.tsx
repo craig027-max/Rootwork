@@ -164,10 +164,15 @@ export function App() {
     return () => window.clearTimeout(id);
   }, [view, parentGateAt, clearParentGate]);
 
+  const playModal = view === 'quiz' || view === 'daily';
+
   return (
     <>
+      <a className="ww-skip" href="#ww-main">
+        Skip to content
+      </a>
       <div className={`ww-app rw-ambient ww-app--${view}`} inert={askOpen ? true : undefined}>
-        <header className="ww-topbar">
+        <header className="ww-topbar" inert={playModal ? true : undefined}>
           <button className="ww-brand" onClick={() => closeRoot()} aria-label="Wondral Words home">
             <span className="ww-mark" aria-hidden="true">
               🌱
@@ -178,7 +183,7 @@ export function App() {
           </button>
         </header>
 
-        <main className="ww-main">
+        <main id="ww-main" className="ww-main">
           <CheckoutBanner
             notice={checkoutNotice}
             onRetry={retryUnlock}
@@ -188,7 +193,9 @@ export function App() {
         </main>
 
         <Celebration />
-        <BuildStamp />
+        <div inert={playModal ? true : undefined}>
+          <BuildStamp />
+        </div>
       </div>
       {askOpen ? <AskGrownup onBack={closeAsk} /> : null}
     </>

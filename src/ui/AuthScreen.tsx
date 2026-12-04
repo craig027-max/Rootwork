@@ -131,28 +131,40 @@ export function AuthScreen() {
       ) : null}
 
       {!passwordRecovery && (
-        <input
-          className="ww-input"
-          type="email"
-          placeholder="Parent email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+        <>
+          <label className="ww-sr" htmlFor="ww-auth-email">
+            Parent email
+          </label>
+          <input
+            id="ww-auth-email"
+            className="ww-input"
+            type="email"
+            placeholder="Parent email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </>
       )}
 
       {mode !== 'forgot' && (
-        <input
-          className="ww-input"
-          type="password"
-          placeholder={passwordRecovery ? 'New password' : 'Password'}
-          autoComplete={mode === 'sign-up' || passwordRecovery ? 'new-password' : 'current-password'}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          minLength={8}
-          required
-        />
+        <>
+          <label className="ww-sr" htmlFor="ww-auth-password">
+            {passwordRecovery ? 'New password' : 'Password'}
+          </label>
+          <input
+            id="ww-auth-password"
+            className="ww-input"
+            type="password"
+            placeholder={passwordRecovery ? 'New password' : 'Password'}
+            autoComplete={mode === 'sign-up' || passwordRecovery ? 'new-password' : 'current-password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            minLength={8}
+            required
+          />
+        </>
       )}
 
       <Button type="submit" block disabled={busy}>

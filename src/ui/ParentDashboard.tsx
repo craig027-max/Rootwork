@@ -242,7 +242,11 @@ export function ParentDashboard() {
               {error}
             </div>
           ) : null}
+          <label className="ww-sr" htmlFor="ww-student-nick">
+            Nickname
+          </label>
           <input
+            id="ww-student-nick"
             className="ww-input"
             placeholder="Nickname"
             value={nickname}

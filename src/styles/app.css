@@ -6,6 +6,42 @@
   min-height: 100vh;
 }
 
+/* Off-screen until keyboard focus. Does not change the resting layout. */
+.ww-skip {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 80;
+  transform: translateY(-160%);
+  padding: 10px 16px;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-game);
+  font-weight: 700;
+  text-decoration: none;
+}
+.ww-skip:focus {
+  transform: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Screen-reader only. Clipped, not display:none, so live regions still announce. */
+.ww-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .ww-app {
   min-height: 100vh;
   min-height: 100dvh;
@@ -40,6 +76,11 @@
   background: none;
   border: none;
   color: var(--text-primary);
+}
+.ww-brand:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-md);
 }
 
 .ww-brand .ww-mark {
@@ -151,7 +192,8 @@
 }
 
 .ww-input:focus-visible {
-  outline: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
   box-shadow: var(--ring-focus);
 }
 
@@ -544,7 +586,8 @@
   white-space: normal;
 }
 .ww-today-item:focus-visible {
-  outline: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
   box-shadow: var(--ring-focus);
 }
 .ww-today-item.is-done {
@@ -1046,7 +1089,8 @@
   background: rgba(var(--spark-rgb), 0.06);
 }
 .ww-menu-row:focus-visible {
-  outline: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
   box-shadow: var(--ring-focus);
 }
 .ww-menu-row.sel {
@@ -1455,6 +1499,7 @@ button.ww-schip {
   cursor: pointer;
   color: inherit;
   text-align: left;
+  min-height: 44px;
   transition: background var(--dur-fast), transform var(--dur-fast) var(--ease-snap),
     border-color var(--dur-fast);
 }
@@ -1462,6 +1507,10 @@ button.ww-schip:hover,
 button.ww-schip:focus-visible {
   background: rgba(var(--spark-rgb), 0.14);
   transform: translateY(-1px);
+}
+button.ww-schip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 .ww-schip b {
   font-weight: 700;
@@ -1723,6 +1772,10 @@ button.ww-schip:focus-visible {
   transform: translateY(-1px);
   border-color: rgba(var(--spark-rgb), 0.5);
   background: rgba(var(--spark-rgb), 0.08);
+}
+.ww-recall-opt:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 .ww-recall-opt .k {
   flex: none;
@@ -2559,13 +2612,23 @@ button.ww-schip:focus-visible {
   transform: none;
 }
 .ww-nav-cur {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-width: 150px;
+  min-height: 44px;
   text-align: center;
   padding: 0 6px;
   cursor: pointer;
   background: none;
   border: none;
   color: var(--text-primary);
+}
+.ww-nav-cur:focus-visible,
+.ww-nav-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 .ww-nav-cur .r,
 .ww-nav-cur .meta {
@@ -2596,6 +2659,9 @@ button.ww-schip:focus-visible {
 }
 
 /* Index overlay */
+.ww-index:focus {
+  outline: none;
+}
 .ww-index {
   position: fixed;
   inset: 0;
@@ -2633,8 +2699,8 @@ button.ww-schip:focus-visible {
   margin-right: auto;
 }
 .ww-index-x {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.05);
@@ -2667,9 +2733,15 @@ button.ww-schip:focus-visible {
   color: var(--text-muted);
 }
 .ww-index-q:focus {
-  outline: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
   border-color: rgba(52, 217, 240, 0.7);
   box-shadow: var(--ring-focus);
+}
+.ww-index-x:focus-visible,
+.ww-index-clear:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 .ww-index-clear {
   min-height: 44px;
@@ -3655,7 +3727,8 @@ button.ww-schip:focus-visible {
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 .ww-garden-bed:focus-visible {
-  outline: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
   box-shadow: var(--ring-focus), 0 0 24px rgba(var(--spark-rgb), 0.2);
 }
 .ww-garden-bed.sel {
@@ -4046,6 +4119,11 @@ button.ww-schip:focus-visible {
 .ww-for-grownups button:hover,
 .ww-for-grownups button:focus-visible {
   color: var(--text-secondary);
+}
+.ww-for-grownups button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-md);
 }
 
 .ww-gate-label {
