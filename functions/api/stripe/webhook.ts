@@ -6,6 +6,7 @@ import {
   type ReceiptInsert,
 } from '../../../src/core/checkoutRecord';
 import { SINGLE_SCHOLAR } from '../../../src/core/singleScholar';
+import { isStripeTestSecret } from './testModeKey';
 
 interface Env {
   STRIPE_SECRET_KEY: string;
@@ -41,6 +42,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.STRIPE_WEBHOOK_SECRET || !env.STRIPE_WEBHOOK_SECRET.startsWith('whsec_')) {
     return new Response('webhook secret not configured', { status: 500 });
   }
+  // Test mode only. Do not construct a Stripe client with a live key, and do
+  // not claim the event — a corrected test key can still process the retry.
+  if (!isStripeTestSecret(env.STRIPE_SECRET_KEY)) {
+    return new Response('test mode key required', { status: 500 });
+  }
 
   // Read the RAW body exactly once: signature verification needs the unparsed
   // bytes, and re-reading a Workers request body throws.
@@ -63,6 +69,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return new Response(`signature verification failed: ${(err as Error).message}`, {
       status: 400,
     });
+  }
+
+  // A live-mode event is acknowledged so Stripe stops retrying, and it does
+  // not grant access or write a receipt.
+  if (event.livemode === true) {
+    console.error('[stripe] ignored livemode event', event.id);
+    return new Response('live event ignored', { status: 200 });
   }
 
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {

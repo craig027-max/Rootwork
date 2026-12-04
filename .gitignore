@@ -18,6 +18,7 @@ dist-ssr
 # Cloudflare Pages Functions local secrets (wrangler pages dev)
 .dev.vars
 !.dev.vars.example
+.wrangler/
 
 # Local design-reference archive (raw exports / zips kept out of the repo)
 /_archive/

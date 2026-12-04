@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { SINGLE_SCHOLAR, matchesSingleScholarPrice } from '../../../src/core/singleScholar';
 import { STATEMENT_DESCRIPTOR, assertStatementDescriptor } from './statementDescriptor';
+import { isStripeTestSecret } from './testModeKey';
 
 interface Env {
   STRIPE_SECRET_KEY: string;
@@ -30,7 +31,9 @@ const json = (data: unknown, status = 200): Response =>
  * Verifies the caller's Supabase JWT SERVER-SIDE and derives parent_id from it —
  * it never trusts a client-supplied id, so a user can only ever buy for their own
  * account. Refuses with 403 'checkout_disabled' unless CHECKOUT_ENABLED is the
- * string "true". Refuses with 409 'already_entitled' if the parent already holds an
+ * string "true". Refuses with 500 'stripe_error' unless STRIPE_SECRET_KEY is an
+ * sk_test_ key, and does not call Stripe with any other key. Refuses with 409
+ * 'already_entitled' if the parent already holds an
  * active entitlement (double-purchase guard). Otherwise mints a one-time
  * ('payment') Checkout Session for the single-student price and stamps parent_id
  * into both the session metadata and client_reference_id so the webhook can grant
@@ -38,6 +41,11 @@ const json = (data: unknown, status = 200): Response =>
  */
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (env.CHECKOUT_ENABLED !== 'true') return json({ error: 'checkout_disabled' }, 403);
+  // Test mode only. A live key must not reach Stripe, even if the flag is on.
+  if (!isStripeTestSecret(env.STRIPE_SECRET_KEY)) {
+    console.error('[stripe] STRIPE_SECRET_KEY is not a test-mode key');
+    return json({ error: 'stripe_error' }, 500);
+  }
 
   const token = (request.headers.get('Authorization') ?? '')
     .replace(/^Bearer\s+/i, '')

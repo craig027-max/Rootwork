@@ -63,6 +63,18 @@ describe('checkout return converts a parent', () => {
     expect(document.body.textContent).not.toContain('Choose');
   });
 
+  it('opens the gated dashboard while the receipt is still on its way', async () => {
+    consume.mockReturnValue({ status: 'success', unlocked: Promise.resolve(false) });
+    await show();
+    expect(useWondralStore.getState().view).toBe('dashboard');
+    expect(useWondralStore.getState().checkoutNotice).toBe('pending');
+    expect(document.querySelector('[data-screen="parent-gate"]')).toBeTruthy();
+    expect(document.body.textContent).toContain('Payment received');
+    expect(document.body.textContent).not.toContain('$');
+    expect(document.body.textContent).not.toContain('Choose');
+    expect(document.body.textContent).not.toContain('4242');
+  });
+
   it('stays on home when checkout is cancelled, and says there was no charge', async () => {
     consume.mockReturnValue({ status: 'cancel' });
     await show();
