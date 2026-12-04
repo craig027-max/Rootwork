@@ -284,8 +284,11 @@ describe('Scholar after a miss is Remember — not Play Bene / Your progress ove
     expect(home).toContain('missHero && isMissProgressTier(selected)');
     expect(home).toContain('missHero && rushMissId && isMissProgressTier(item)');
     expect(home).toContain("openRoot(rushMissId, { entry: 'remember' })");
-    expect(tierMenu).toContain('it.missName ? (');
-    expect(tierMenu.indexOf('it.missName ? (')).toBeLessThan(tierMenu.indexOf('it.pct === 100 ? ('));
+    expect(tierMenu).toContain("it.missName ? ' is-miss' : ''");
+    expect(tierMenu).toContain('!it.missName && it.pct === 100');
+    expect(tierMenu.indexOf("it.missName ? ' is-miss'")).toBeLessThan(
+      tierMenu.indexOf('!it.missName && it.pct === 100'),
+    );
     expect(panel).toContain("ww-big${vm.waitingMiss ? ' is-miss' : ''}");
     expect(css).toMatch(/\.ww-big\.is-miss/);
   });

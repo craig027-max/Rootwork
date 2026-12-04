@@ -213,10 +213,11 @@ describe('Home list after a miss is Remember — not Tier 1 · Starter over Geo'
     expect(menu).toContain('missHere ? `Missed ${missName} · remember`');
     expect(tierMenu).toContain("it.missName ? ' is-miss' : ''");
     expect(tierMenu).not.toContain("it.kind === 'tier' && it.missName ? ' is-miss' : ''");
-    expect(tierMenu).toContain('it.kind === \'tier\' && it.t === 1 && !it.missName');
-    expect(tierMenu).not.toContain('it.kind === \'tier\' && it.t === 1 ? <span className="ww-tag">FREE</span>');
+    expect(tierMenu).toContain('it.t === 1 && !it.missName');
+    expect(tierMenu).not.toContain('it.t === 1 ? <span className="ww-tag">FREE</span>');
     expect(css).toMatch(/\.ww-menu-row\.is-miss \.ww-menu-body \.t/);
     expect(css).toMatch(/\.ww-menu-row\.is-miss \.ww-menu-body \.sub/);
+    expect(css).toMatch(/\.ww-garden-bed\.is-miss/);
   });
 
   it('keeps Remember / Missed Geo readable on a phone — not hidden behind Tier 1 · Starter', () => {
@@ -224,8 +225,10 @@ describe('Home list after a miss is Remember — not Tier 1 · Starter over Geo'
     expect(phone).toMatch(/\.ww-menu-row\.is-miss\s*\{[^}]*display:\s*flex/);
     expect(phone).toMatch(/\.ww-menu-row\.is-miss \.ww-menu-body \.t\s*\{[^}]*display:\s*flex/);
     expect(phone).toMatch(/\.ww-menu-row\.is-miss \.ww-menu-body \.sub\s*\{[^}]*display:\s*block/);
+    expect(phone).toMatch(/\.ww-garden-bed\.is-miss\s*\{[^}]*display:\s*grid/);
     expect(phone).not.toMatch(/\.ww-menu-row\.is-miss\s*\{[^}]*display:\s*none/);
     expect(phone).not.toMatch(/\.ww-menu-row\.is-miss \.ww-menu-body \.t\s*\{[^}]*display:\s*none/);
+    expect(phone).not.toMatch(/\.ww-garden-bed\.is-miss\s*\{[^}]*display:\s*none/);
     const short = mediaBlock(css, 'max-height: 720px');
     expect(short).toMatch(/\.ww-menu-row\.is-miss\s*\{[^}]*display:\s*flex/);
     expect(short).toMatch(/\.ww-menu-row\.is-miss \.ww-menu-body \.t\s*\{[^}]*display:\s*flex/);

@@ -141,8 +141,7 @@ describe('hybrid gate: kids ask, grown-ups pass a check', () => {
       stats: { ...EMPTY_STATS, runs: 1 },
     });
     await show();
-    await click(document.querySelector('summary'));
-    const builder = [...document.querySelectorAll('.ww-menu-row')].find((row) =>
+    const builder = [...document.querySelectorAll('.ww-garden-bed')].find((row) =>
       (row.textContent ?? '').includes('Builder'),
     );
     await click(builder ?? null);
