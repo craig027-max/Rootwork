@@ -298,12 +298,13 @@
 .ww-growth-bar {
   position: absolute;
   left: 10px;
-  right: 10px;
-  bottom: 8px;
+  right: 28px; /* clear of the LV badge */
+  bottom: 10px;
   height: 5px;
   border-radius: var(--radius-pill);
   background: rgba(8, 7, 15, 0.35);
   overflow: hidden;
+  z-index: 1;
 }
 .ww-growth-bar > i {
   display: block;
