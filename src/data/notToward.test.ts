@@ -393,7 +393,7 @@ describe('Not & Toward starter set', () => {
       `Ex. ${HEAR_BEAT_PAUSE} eks. ${HEAR_BEAT_PAUSE} The letters E. X.`,
     );
     expect(utteranceText('An-', 'AN')).toBe(
-      `An-. ${HEAR_BEAT_PAUSE} an. ${HEAR_BEAT_PAUSE} The letters A. N.`,
+      `an. ${HEAR_BEAT_PAUSE} an. ${HEAR_BEAT_PAUSE} The letters A. N.`,
     );
     expect(utteranceText('Able', 'AY-bul')).toBe(
       `Able. ${HEAR_BEAT_PAUSE} ay bul. ${HEAR_BEAT_PAUSE} The letters A. B. L. E.`,

@@ -12,8 +12,10 @@ import {
   HEAR_BEAT_PAUSE,
   isClipPlaying,
   letterNames,
+  NAME_SPOKEN,
   SPEAKABLE_SYLLABLES,
   speakablePronunciation,
+  spokenName,
   speakRoot,
   speakYes,
   stopSpeaking,
@@ -66,6 +68,43 @@ describe('speakablePronunciation', () => {
       expect(py, key).toContain(`"${key}": "${value}"`);
     }
     expect(py).toContain(`HEAR_BEAT_PAUSE = "${HEAR_BEAT_PAUSE}"`);
+  });
+
+  it('overrides AUG / OCT / NOV so Jenny does not expand months or letter-name awg', () => {
+    expect(SPEAKABLE_SYLLABLES.aug).toBe('ogg');
+    expect(SPEAKABLE_SYLLABLES.oct).toBe('ahkt');
+    expect(SPEAKABLE_SYLLABLES.nov).toBe('nahv');
+    expect(speakablePronunciation('AUG')).toBe('ogg');
+    expect(speakablePronunciation('OCT')).toBe('ahkt');
+    expect(speakablePronunciation('NOV')).toBe('nahv');
+  });
+});
+
+describe('NAME_SPOKEN', () => {
+  it('keeps the Python generator name-override map in lockstep', () => {
+    const py = readFileSync(
+      join(process.cwd(), 'scripts', 'generate-hear-clips.py'),
+      'utf8',
+    );
+    for (const [key, value] of Object.entries(NAME_SPOKEN)) {
+      expect(py, key).toContain(`"${key}": "${value}"`);
+    }
+  });
+
+  it('speaks abbreviation and dash roots without month/company/dash expansions', () => {
+    expect(spokenName('Sat')).toBe('sat');
+    expect(spokenName('Dec')).toBe('deck');
+    expect(spokenName('Co')).toBe('koe');
+    expect(spokenName('Sept')).toBe('sept');
+    expect(spokenName('Oct')).toBe('ahkt');
+    expect(spokenName('Mar')).toBe('mar');
+    expect(spokenName('Aug')).toBe('ogg');
+    expect(spokenName('Nov')).toBe('nahv');
+    expect(spokenName('An-')).toBe('an');
+    expect(spokenName('In-')).toBe('in');
+    expect(spokenName('Arch')).toBe('ark');
+    expect(spokenName('Luc')).toBe('loose');
+    expect(spokenName('Bio')).toBe('Bio');
   });
 });
 
@@ -132,9 +171,10 @@ describe('utteranceText', () => {
 
     expect(by.Co?.say).toBe('KOH');
     expect(utteranceText(by.Co!.root, by.Co!.say)).toBe(
-      `Co. ${HEAR_BEAT_PAUSE} koe. ${HEAR_BEAT_PAUSE} The letters C. O.`,
+      `koe. ${HEAR_BEAT_PAUSE} koe. ${HEAR_BEAT_PAUSE} The letters C. O.`,
     );
     expect(utteranceText(by.Co!.root, by.Co!.say)).not.toContain('KOH');
+    expect(utteranceText(by.Co!.root, by.Co!.say)).not.toMatch(/\bCo\./);
 
     expect(by.Pre?.say).toBe('PREE');
     expect(utteranceText(by.Pre!.root, by.Pre!.say)).toBe(
@@ -202,9 +242,10 @@ describe('utteranceText', () => {
     const cardSay = Object.fromEntries(ROOTS.map((r) => [r.root, r.say]));
     for (const r of ROOTS) {
       const spoken = speakablePronunciation(r.say);
+      const name = spokenName(r.root);
       const line = utteranceText(r.root, r.say);
       expect(line, r.root).toBe(
-        `${r.root}. ${HEAR_BEAT_PAUSE} ${spoken}. ${HEAR_BEAT_PAUSE} The letters ${letterNames(r.root)}`,
+        `${name}. ${HEAR_BEAT_PAUSE} ${spoken}. ${HEAR_BEAT_PAUSE} The letters ${letterNames(r.root)}`,
       );
       expect(line.split(HEAR_BEAT_PAUSE), r.root).toHaveLength(3);
       expect(line, r.root).toMatch(/The letters [A-Z]\.( [A-Z]\.)*$/);
@@ -213,6 +254,27 @@ describe('utteranceText', () => {
         expect(line, r.root).not.toContain(r.say);
       }
     }
+  });
+
+  it('speaks Aug / Oct / Arch / Luc / An- with name overrides that match the sound beat', () => {
+    expect(utteranceText('Aug', 'AUG')).toBe(
+      `ogg. ${HEAR_BEAT_PAUSE} ogg. ${HEAR_BEAT_PAUSE} The letters A. U. G.`,
+    );
+    expect(utteranceText('Oct', 'OCT')).toBe(
+      `ahkt. ${HEAR_BEAT_PAUSE} ahkt. ${HEAR_BEAT_PAUSE} The letters O. C. T.`,
+    );
+    expect(utteranceText('Arch', 'ARK')).toBe(
+      `ark. ${HEAR_BEAT_PAUSE} ark. ${HEAR_BEAT_PAUSE} The letters A. R. C. H.`,
+    );
+    expect(utteranceText('Luc', 'LOOSE')).toBe(
+      `loose. ${HEAR_BEAT_PAUSE} loose. ${HEAR_BEAT_PAUSE} The letters L. U. C.`,
+    );
+    expect(utteranceText('An-', 'AN')).toBe(
+      `an. ${HEAR_BEAT_PAUSE} an. ${HEAR_BEAT_PAUSE} The letters A. N.`,
+    );
+    expect(utteranceText('In-', 'IN')).toBe(
+      `in. ${HEAR_BEAT_PAUSE} in. ${HEAR_BEAT_PAUSE} The letters I. N.`,
+    );
   });
 });
 
