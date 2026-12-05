@@ -29,9 +29,12 @@ export interface CardLast4 {
 /** What a future checkout record must supply before a real receipt can print. */
 export interface CheckoutRecord {
   receiptNumber: string;
-  /** Purchase instant. A leading YYYY-MM-DD is the purchase date. */
+  /** Purchase instant. Display uses the local calendar day of a full timestamp. */
   purchasedAt: string;
-  /** Service term start, YYYY-MM-DD. The term ends one year later. */
+  /**
+   * Service term start, YYYY-MM-DD. Display follows the local purchase day
+   * when purchasedAt is a timestamp.
+   */
   termStart: string;
   item: string;
   baseCents: number;
@@ -80,15 +83,38 @@ function readIsoDate(iso: string): { y: number; m: number; d: number } {
   return { y, m, d };
 }
 
-/** MM/DD/YYYY, zero-padded, year included. */
+function isInstant(iso: string): boolean {
+  return iso.includes('T');
+}
+
+/**
+ * Calendar day to show a parent. A full timestamp uses the browser (or
+ * runtime) local time zone — never timeZone UTC. A date-only YYYY-MM-DD is
+ * the written calendar day, so samples without a time do not shift.
+ */
+function displayDateParts(iso: string): { y: number; m: number; d: number } {
+  if (isInstant(iso)) {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) throw new Error('date is not a real instant');
+    return { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() };
+  }
+  return readIsoDate(iso);
+}
+
+/** MM/DD/YYYY, zero-padded, year included. Instants use the local calendar day. */
 export function formatMMDDYYYY(iso: string): string {
+  if (isInstant(iso)) {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) throw new Error('date is not a real instant');
+    return date.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+  }
   const { y, m, d } = readIsoDate(iso);
   return `${pad2(m)}/${pad2(d)}/${y}`;
 }
 
 /** The service term ends on the same month and day, one year after it starts. */
 export function termEndOneYearAfter(termStart: string): string {
-  const { y, m, d } = readIsoDate(termStart);
+  const { y, m, d } = displayDateParts(termStart);
   const anniversary = new Date(Date.UTC(y + 1, m - 1, d));
   if (anniversary.getUTCMonth() !== m - 1) {
     const lastDay = new Date(Date.UTC(y + 1, m, 0));
@@ -136,6 +162,9 @@ export function buildReceipt(record: CheckoutRecord): Receipt {
     throw new Error('total paid must equal base price minus discounts plus tax and fees');
   }
   const student = record.studentName?.trim() ?? '';
+  // Prefer the purchase instant so term dates follow the local day, not the
+  // UTC YYYY-MM-DD that the webhook stores on term_start.
+  const termSource = isInstant(record.purchasedAt) ? record.purchasedAt : record.termStart;
   return {
     seller: SELLER_LEGAL_NAME,
     brand: SELLER_BRAND,
@@ -143,8 +172,8 @@ export function buildReceipt(record: CheckoutRecord): Receipt {
     receiptNumber: number,
     item,
     purchaseDate: formatMMDDYYYY(record.purchasedAt),
-    termStart: formatMMDDYYYY(record.termStart),
-    termEnd: termEndOneYearAfter(record.termStart),
+    termStart: formatMMDDYYYY(termSource),
+    termEnd: termEndOneYearAfter(termSource),
     basePrice: formatUsdFromCents(record.baseCents),
     discounts: formatUsdFromCents(record.discountCents),
     tax: formatUsdFromCents(record.taxCents),

@@ -63,6 +63,32 @@ describe('receipt from a checkout record', () => {
     expect(built.purchaseDate).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
   });
 
+  it('shows a late-evening US purchase on the local calendar day, not the UTC date', () => {
+    // 7:24pm America/New_York on Dec 4, 2026 is stored as 00:24 UTC on Dec 5.
+    const purchasedAt = '2026-12-05T00:24:00.000Z';
+    const built = buildReceipt(record({ purchasedAt, termStart: '2026-12-05' }));
+    const localDate = new Date(purchasedAt).toLocaleDateString('en-US', {
+      month: '2-digit',
+      day: '2-digit',
+      year: 'numeric',
+    });
+    expect(built.purchaseDate).toBe(localDate);
+    expect(built.termStart).toBe(localDate);
+    const endParts = new Date(purchasedAt);
+    const end = new Date(endParts.getFullYear() + 1, endParts.getMonth(), endParts.getDate());
+    const localEnd = end.toLocaleDateString('en-US', {
+      month: '2-digit',
+      day: '2-digit',
+      year: 'numeric',
+    });
+    expect(built.termEnd).toBe(localEnd);
+    const utcDate = '12/05/2026';
+    if (localDate !== utcDate) {
+      expect(built.purchaseDate).not.toBe(utcDate);
+      expect(built.termStart).not.toBe(utcDate);
+    }
+  });
+
   it('keeps a leap-day term inside the anniversary month', () => {
     expect(termEndOneYearAfter('2024-02-29')).toBe('02/28/2025');
   });

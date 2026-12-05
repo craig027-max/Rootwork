@@ -13,7 +13,7 @@ const row: StoredReceipt = {
   checkout_session_id: 'cs_test_1',
   receipt_number: 'WW-ABCD-EFGH',
   stripe_payment_intent_id: 'pi_1',
-  purchased_at: '2026-03-15T00:00:00.000Z',
+  purchased_at: '2026-03-15T18:00:00.000Z',
   term_start: '2026-03-15',
   item: SINGLE_SCHOLAR.item,
   base_cents: 4900,
