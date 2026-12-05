@@ -22,10 +22,11 @@ export function AuthScreen() {
   const setView = useWondralStore((s) => s.setView);
   const passwordRecovery = useWondralStore((s) => s.passwordRecovery);
   const pendingUpgrade = useWondralStore((s) => s.pendingUpgrade);
+  const authIntent = useWondralStore((s) => s.authIntent);
   const endPasswordRecovery = useWondralStore((s) => s.endPasswordRecovery);
 
   const [mode, setMode] = useState<Mode>(
-    pendingUpgrade && !passwordRecovery ? 'sign-up' : 'sign-in',
+    pendingUpgrade && !passwordRecovery ? 'sign-up' : authIntent,
   );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -97,7 +98,7 @@ export function AuthScreen() {
       ? 'Create a parent account'
       : mode === 'forgot'
         ? 'Reset your password'
-        : 'Welcome back';
+        : 'Sign in or create account';
 
   return (
     <form className="ww-form" onSubmit={(e) => void submit(e)}>
@@ -117,6 +118,25 @@ export function AuthScreen() {
           learn under student profiles. By {mode === 'sign-up' ? 'creating an account' : 'signing in'}{' '}
           you agree to the <LegalLink page="terms" /> and <LegalLink page="privacy" />.
         </p>
+      ) : null}
+
+      {!passwordRecovery && mode !== 'forgot' ? (
+        <div className="ww-row" style={{ flexWrap: 'wrap' }}>
+          <Button
+            type="button"
+            variant={mode === 'sign-in' ? 'spark' : 'ghost'}
+            onClick={() => setMode('sign-in')}
+          >
+            Sign in
+          </Button>
+          <Button
+            type="button"
+            variant={mode === 'sign-up' ? 'spark' : 'ghost'}
+            onClick={() => setMode('sign-up')}
+          >
+            Create account
+          </Button>
+        </div>
       ) : null}
 
       {error ? (
@@ -179,24 +199,16 @@ export function AuthScreen() {
                 : 'Sign in'}
       </Button>
 
-      {!passwordRecovery && (
-        <div className="ww-row" style={{ justifyContent: 'space-between' }}>
-          {mode === 'sign-in' ? (
-            <>
-              <Button variant="ghost" size="sm" type="button" onClick={() => setMode('sign-up')}>
-                Create an account
-              </Button>
-              <Button variant="ghost" size="sm" type="button" onClick={() => setMode('forgot')}>
-                Forgot password?
-              </Button>
-            </>
-          ) : (
-            <Button variant="ghost" size="sm" type="button" onClick={() => setMode('sign-in')}>
-              Back to sign in
-            </Button>
-          )}
-        </div>
-      )}
+      {!passwordRecovery && mode === 'sign-in' ? (
+        <Button variant="ghost" type="button" onClick={() => setMode('forgot')}>
+          Forgot password?
+        </Button>
+      ) : null}
+      {!passwordRecovery && mode === 'forgot' ? (
+        <Button variant="ghost" type="button" onClick={() => setMode('sign-in')}>
+          Back to sign in
+        </Button>
+      ) : null}
 
       <Button variant="ghost" size="sm" type="button" onClick={() => setView('home')}>
         Back to learning

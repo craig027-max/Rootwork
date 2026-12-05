@@ -127,15 +127,23 @@ describe('Go Premium returns to the plan', () => {
   }
 
   async function signIn() {
-    const back = [...document.querySelectorAll('button')].find((el) => el.textContent === 'Back to sign in');
-    if (back) {
+    const signInToggle = [...document.querySelectorAll('button')].find(
+      (el) => el.getAttribute('type') === 'button' && el.textContent === 'Sign in',
+    );
+    if (signInToggle) {
       await act(async () => {
-        back.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        signInToggle.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       });
     }
     await typeInto('input[type="email"]', 'parent@example.com');
     await typeInto('input[type="password"]', 'password1');
-    await clickText('Sign in');
+    const submit = [...document.querySelectorAll('button')].find(
+      (el) => el.getAttribute('type') === 'submit' && el.textContent === 'Sign in',
+    );
+    if (!submit) throw new Error('missing Sign in submit');
+    await act(async () => {
+      submit.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
   }
 
   async function loadSignedInAccount() {

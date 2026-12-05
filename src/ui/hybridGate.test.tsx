@@ -242,7 +242,7 @@ describe('hybrid gate: kids ask, grown-ups pass a check', () => {
     );
     expect(document.body.textContent).toContain('Sign in');
     expect(document.body.textContent).toContain('Forgot password');
-    expect(document.body.textContent).toContain('Create an account');
+    expect(document.body.textContent).toContain('Create account');
     expect(document.querySelector('input[type="email"]')).toBeTruthy();
   });
 
@@ -271,6 +271,7 @@ describe('hybrid gate: kids ask, grown-ups pass a check', () => {
     await show();
     expect(document.body.textContent).toContain('For grown-ups');
     expect(document.body.textContent).not.toContain('Sign in');
+    expect(document.body.textContent).not.toContain('Create account');
     expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
     expect(document.querySelector('a[href^="http"]')).toBeNull();
     expect(document.querySelector('a[href="/privacy"]')).toBeNull();

@@ -11,6 +11,7 @@ import { LegalLink } from './components/LegalLink';
 export function Grownups() {
   const authUser = useWondralStore((s) => s.authUser);
   const setView = useWondralStore((s) => s.setView);
+  const openAuth = useWondralStore((s) => s.openAuth);
   const requestUpgrade = useWondralStore((s) => s.requestUpgrade);
   const signOut = useWondralStore((s) => s.signOut);
   const showUpgrade = useShowUpgrade();
@@ -26,6 +27,7 @@ export function Grownups() {
             ? 'The plan is next. Kids keep the free starter roots either way.'
             : 'Your learners and receipt are on the dashboard. Kids keep the free starter roots either way.'}
         </p>
+        {!signedIn ? <p>Sign in or create account</p> : null}
       </div>
       <div className="ww-row" style={{ flexWrap: 'wrap' }}>
         {showUpgrade ? <Button onClick={requestUpgrade}>Go Premium</Button> : null}
@@ -34,7 +36,14 @@ export function Grownups() {
             Dashboard
           </Button>
         ) : (
-          <Button variant="ghost" onClick={() => setView('auth')}>Sign in</Button>
+          <>
+            <Button variant="ghost" onClick={() => openAuth('sign-in')}>
+              Sign in
+            </Button>
+            <Button variant="ghost" onClick={() => openAuth('sign-up')}>
+              Create account
+            </Button>
+          </>
         )}
         {signedIn ? (
           <Button variant="ghost" onClick={() => void signOut()}>

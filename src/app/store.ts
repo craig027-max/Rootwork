@@ -351,6 +351,9 @@ interface WondralStore {
   // Top-level view.
   view: AppView;
   setView: (v: AppView) => void;
+  /** Preferred mode when the parent account form opens. Reset when leaving auth. */
+  authIntent: 'sign-in' | 'sign-up';
+  openAuth: (mode?: 'sign-in' | 'sign-up') => void;
 
   // Auth & account (parent-rooted model). `authStatus` resolves from 'loading'
   // once bootstrapProgress settles the session. Driven by the onAuthStateChange
@@ -491,7 +494,13 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       askOpen: false,
       parentGateAt: keepGate ? s.parentGateAt : null,
       pendingUpgrade,
+      authIntent: v === 'auth' ? s.authIntent : 'sign-in',
     });
+  },
+  authIntent: 'sign-in',
+  openAuth: (mode = 'sign-in') => {
+    set({ authIntent: mode });
+    get().setView('auth');
   },
 
   authStatus: 'loading',
@@ -590,6 +599,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       dailyRun: loadDailyRun(null),
       rushRecap: loadRushRecap(null),
       view: 'home',
+      authIntent: 'sign-in',
       currentRootId: null,
       deckEntry: 'teach',
       deckFocusWord: null,
