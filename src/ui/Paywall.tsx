@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useWondralStore } from '../app/store';
 import { startCheckout } from '../core/checkout';
 import { checkoutEnabled } from '../core/checkoutEnabled';
@@ -21,6 +21,13 @@ const PLAN = {
   blurb: `One student. All ${ROOTS.length} roots across every tier, plus the full Root Rush quiz.`,
   jewel: 'jade',
 };
+
+/**
+ * After the browser starts heading to Stripe, the button stays on its loading
+ * state. This is only the safety net for a navigation that never happens (a
+ * blocked redirect): the button comes back so the plan never dead-ends.
+ */
+const HANDOFF_SAFETY_MS = 20_000;
 
 function messageFor(code: string): string {
   switch (code) {
@@ -56,6 +63,46 @@ export function Paywall() {
   const steps = paywallPath(purchasesOpen);
 
   const unavailable = !hasSupabaseConfig || !online;
+  const authStatus = useWondralStore((s) => s.authStatus);
+  const profile = useWondralStore((s) => s.profile);
+  const entitlement = useWondralStore((s) => s.entitlement);
+  const pendingCheckout = useWondralStore((s) => s.pendingCheckout);
+  // One tap, one checkout: a second tap while one is starting (or the browser is
+  // still heading to Stripe) does nothing instead of racing a second session.
+  const startingRef = useRef(false);
+  const handoffTimer = useRef<number | null>(null);
+
+  function release() {
+    if (handoffTimer.current != null) window.clearTimeout(handoffTimer.current);
+    handoffTimer.current = null;
+    startingRef.current = false;
+    setBusy(false);
+  }
+
+  const releaseOnReturn = useEffectEvent(release);
+  useEffect(() => {
+    // Back from Stripe can restore this page from the browser's cache, mid-handoff.
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) releaseOnReturn();
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => {
+      window.removeEventListener('pageshow', onShow);
+      if (handoffTimer.current != null) window.clearTimeout(handoffTimer.current);
+    };
+  }, []);
+
+  function entryNow() {
+    const store = useWondralStore.getState();
+    return resolveEntryView({
+      authStatus: store.authStatus,
+      role: store.profile?.role ?? null,
+      consentAt: store.profile?.consent_at ?? null,
+      entitled: isEntitlementActive(store.entitlement),
+      offline: !online,
+      intent: 'upgrade',
+    });
+  }
 
   function signInPlain() {
     // A plain Sign in must not come back to this plan. Go Premium holds that.
@@ -64,30 +111,35 @@ export function Paywall() {
   }
 
   async function buy() {
+    if (startingRef.current) return;
     setError(null);
     setInfo(null);
     const store = useWondralStore.getState();
     // Account and consent come before a charge. The plan stays on screen
     // until both are done; requestUpgrade brings them back here.
-    const next = resolveEntryView({
-      authStatus: store.authStatus,
-      role: store.profile?.role ?? null,
-      consentAt: store.profile?.consent_at ?? null,
-      entitled: isEntitlementActive(store.entitlement),
-      offline: !online,
-      intent: 'upgrade',
-    });
+    const next = entryNow();
     if (next !== 'paywall') {
+      // Remember this tap. When the parent comes back from sign-in or consent,
+      // the plan starts checkout itself, so Choose is tapped once, not twice.
+      if (next === 'auth' || next === 'consent') store.holdCheckout();
       store.requestUpgrade();
       return;
     }
+    startingRef.current = true;
     setBusy(true);
     const res = await startCheckout();
-    setBusy(false);
-    if (res && 'error' in res) {
+    if (!res) {
+      // The browser is navigating to Stripe. Stay on the loading state until it
+      // leaves; do not hand the button back and invite a second tap.
+      handoffTimer.current = window.setTimeout(release, HANDOFF_SAFETY_MS);
+      return;
+    }
+    release();
+    if ('error' in res) {
       // The purchase IS the COPPA consent — an anonymous user must sign up first.
       if (res.error === 'account_required') {
         useWondralStore.getState().holdUpgrade();
+        useWondralStore.getState().holdCheckout();
         setView('auth');
         return;
       }
@@ -96,11 +148,11 @@ export function Paywall() {
       // the store so the app unlocks right here.
       if (res.error === 'already_entitled') {
         setInfo('Good news — this account is already unlocked! Everything is open.');
-        const store = useWondralStore.getState();
-        const parentId = store.authUser?.id;
+        const latest = useWondralStore.getState();
+        const parentId = latest.authUser?.id;
         if (parentId) {
           try {
-            store.setEntitlement(await getEntitlement(parentId));
+            latest.setEntitlement(await getEntitlement(parentId));
           } catch {
             // non-fatal — the notice + "Back to learning" still work
           }
@@ -109,8 +161,23 @@ export function Paywall() {
       }
       setError(messageFor(res.error));
     }
-    // success → the browser navigates to Stripe; nothing more to do here.
   }
+
+  // Back from sign-in or consent after a Choose tap: carry on to checkout.
+  const resumeCheckout = useEffectEvent(() => {
+    const store = useWondralStore.getState();
+    const next = entryNow();
+    if (next === 'home') store.clearPendingCheckout();
+    if (next !== 'paywall') return;
+    store.clearPendingCheckout();
+    void buy();
+  });
+  useEffect(() => {
+    if (!pendingCheckout || !purchasesOpen || unavailable) return;
+    // Next tick, so the screen paints first and a StrictMode re-run can cancel it.
+    const id = window.setTimeout(resumeCheckout, 0);
+    return () => window.clearTimeout(id);
+  }, [pendingCheckout, purchasesOpen, unavailable, authStatus, profile, entitlement]);
 
   return (
     <div className="ww-stack" data-screen="paywall" style={{ maxWidth: 760, margin: '0 auto' }}>
@@ -170,8 +237,14 @@ export function Paywall() {
             {PLAN.blurb}
           </p>
           {purchasesOpen ? (
-            <Button jewel={PLAN.jewel} block disabled={unavailable || busy} onClick={() => void buy()}>
-              {busy ? 'Starting checkout…' : `Choose ${PLAN.name}`}
+            <Button
+              jewel={PLAN.jewel}
+              block
+              disabled={unavailable || busy || authStatus === 'loading'}
+              aria-busy={busy}
+              onClick={() => void buy()}
+            >
+              {busy ? 'Opening secure checkout…' : `Choose ${PLAN.name}`}
             </Button>
           ) : null}
         </Card>

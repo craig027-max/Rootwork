@@ -169,6 +169,31 @@ function writePendingUpgrade(on: boolean): void {
   }
 }
 
+/**
+ * True when the parent tapped Choose Single Scholar and was sent to sign in or
+ * consent first. The plan then starts checkout on its own when they come back,
+ * so one tap on the plan is enough. Session-only, like the upgrade request.
+ */
+export const PENDING_CHECKOUT_KEY = 'wondral:pendingCheckout:v1';
+
+function readPendingCheckout(): boolean {
+  try {
+    return globalThis.sessionStorage?.getItem(PENDING_CHECKOUT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writePendingCheckout(on: boolean): void {
+  try {
+    if (!globalThis.sessionStorage) return;
+    if (on) sessionStorage.setItem(PENDING_CHECKOUT_KEY, '1');
+    else sessionStorage.removeItem(PENDING_CHECKOUT_KEY);
+  } catch {
+    // private mode / blocked storage
+  }
+}
+
 function upgradeEntry(s: {
   authStatus: AuthStatus;
   profile: Profile | null;
@@ -382,6 +407,15 @@ interface WondralStore {
   /** Continue a pending upgrade once the profile is known. True when it chose the next screen. */
   resumePendingUpgrade: () => boolean;
   clearPendingUpgrade: () => void;
+  /**
+   * True when the parent already tapped Choose Single Scholar and was sent to sign in
+   * or consent first. The plan starts checkout itself when they return. Session-only.
+   */
+  pendingCheckout: boolean;
+  /** Remember the Choose tap across sign-in and consent. */
+  holdCheckout: () => void;
+  /** Drop the remembered Choose tap (the plan consumed it, or the parent left). */
+  clearPendingCheckout: () => void;
   /** Keep the request when checkout has to send the parent to sign in first. */
   holdUpgrade: () => void;
   /**
@@ -488,12 +522,16 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     const s = get();
     const keepGate = isGrownupArea(s.view) && isGrownupArea(v);
     const pendingUpgrade = v === 'home' ? false : s.pendingUpgrade;
-    if (v === 'home') writePendingUpgrade(false);
+    if (v === 'home') {
+      writePendingUpgrade(false);
+      writePendingCheckout(false);
+    }
     set({
       view: v,
       askOpen: false,
       parentGateAt: keepGate ? s.parentGateAt : null,
       pendingUpgrade,
+      pendingCheckout: v === 'home' ? false : s.pendingCheckout,
       authIntent: v === 'auth' ? s.authIntent : 'sign-in',
     });
   },
@@ -575,7 +613,17 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
   },
   clearPendingUpgrade: () => {
     writePendingUpgrade(false);
-    set({ pendingUpgrade: false });
+    writePendingCheckout(false);
+    set({ pendingUpgrade: false, pendingCheckout: false });
+  },
+  pendingCheckout: readPendingCheckout(),
+  holdCheckout: () => {
+    writePendingCheckout(true);
+    set({ pendingCheckout: true });
+  },
+  clearPendingCheckout: () => {
+    writePendingCheckout(false);
+    set({ pendingCheckout: false });
   },
   holdUpgrade: () => {
     writePendingUpgrade(true);
@@ -609,8 +657,10 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       askOpen: false,
       parentGateAt: null,
       pendingUpgrade: false,
+      pendingCheckout: false,
     });
     writePendingUpgrade(false);
+    writePendingCheckout(false);
   },
 
   students: [],
@@ -691,6 +741,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     }),
   closeRoot: () => {
     writePendingUpgrade(false);
+    writePendingCheckout(false);
     set({
       currentRootId: null,
       view: 'home',
@@ -702,6 +753,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       askOpen: false,
       parentGateAt: null,
       pendingUpgrade: false,
+      pendingCheckout: false,
     });
   },
   beginCorrectAdvance: (fromId, dest) => set({ correctAdvance: { fromId, dest } }),
