@@ -56,7 +56,8 @@
 .ww-topbar {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  gap: 8px var(--space-4);
   padding: clamp(14px, 2.5vw, 22px) clamp(16px, 5vw, 40px);
   max-width: 1120px;
   width: 100%;
@@ -4095,35 +4096,49 @@ button.ww-schip:focus-visible {
   min-width: 44px;
 }
 
-/* Quiet parent door on Home only. */
+/* Parent door on Home only — readable for a parent, quiet for a kid. */
 .ww-for-grownups {
   display: flex;
-  justify-content: center;
-  padding: 4px 16px 0;
+  margin-left: auto;
+  flex: none;
 }
 .ww-for-grownups button {
   appearance: none;
-  background: none;
-  border: none;
-  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-base);
+  font-weight: 600;
   min-height: 44px;
   min-width: 44px;
-  padding: 0 12px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: rgba(255, 255, 255, 0.28);
+}
+.ww-for-grownups-icon {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.ww-for-grownups-icon svg {
+  display: block;
 }
 .ww-for-grownups button:hover,
 .ww-for-grownups button:focus-visible {
-  color: var(--text-secondary);
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.42);
 }
 .ww-for-grownups button:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
-  border-radius: var(--radius-md);
 }
 
 .ww-gate-label {
