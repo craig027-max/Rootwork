@@ -89,7 +89,7 @@ describe('parent receipt on screen', () => {
     expect(textOf('Total paid')).toBe('$49.00');
     expect(textOf('Payment method')).toBe('Visa ****4242');
     expect(textOf('Status')).toBe('Paid in full');
-    expect(textOf('Contact')).toBe('support@wondral.app');
+    expect(textOf('Contact')).toBe('support@thompsoneducationapps.com');
     expect(textOf('Student name')).toBe('');
     const text = screen?.textContent ?? '';
     expect(text).not.toMatch(/mailing address|EIN|street/i);

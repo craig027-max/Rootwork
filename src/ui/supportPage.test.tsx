@@ -4,6 +4,7 @@ import { createRoot, type Root as ReactRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../app/App';
 import { useWondralStore } from '../app/store';
+import { SUPPORT_EMAIL } from '../core/receipt';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -42,6 +43,7 @@ describe('support page', () => {
 
   it('renders the contact email and links to privacy and terms', () => {
     const email = 'support@thompsoneducationapps.com';
+    expect(SUPPORT_EMAIL).toBe(email);
     expect(document.body.textContent).toContain('Need help?');
     expect(document.body.textContent).toContain(email);
     expect(document.body.textContent).toContain('1–2 business days');

@@ -13,7 +13,8 @@ import { SINGLE_SCHOLAR } from './singleScholar';
 
 export const SELLER_LEGAL_NAME = 'Thompson Education Apps LLC';
 export const SELLER_BRAND = 'Wondral Words';
-export const SUPPORT_EMAIL = 'support@wondral.app';
+/** Billing contact on the receipt and on /support. Same address as the live Stripe account. */
+export const SUPPORT_EMAIL = 'support@thompsoneducationapps.com';
 
 export const SINGLE_STUDENT_ANNUAL_ITEM = SINGLE_SCHOLAR.item;
 
