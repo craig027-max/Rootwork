@@ -76,6 +76,7 @@ describe('a kid cannot open an account or a purchase while playing', () => {
     await show(<App />);
     expect(buttons()).toContain('For grown-ups');
     expect(buttons()).not.toContain('Sign in');
+    expect(buttons()).not.toContain('Create account');
     expect(buttons()).not.toContain('Go Premium');
 
     for (const view of ['deck', 'quiz', 'daily'] as const) {
@@ -85,6 +86,7 @@ describe('a kid cannot open an account or a purchase while playing', () => {
       await show(<App />);
       const labels = buttons();
       expect(labels.some((label) => label === 'Sign in'), view).toBe(false);
+      expect(labels.some((label) => label === 'Create account'), view).toBe(false);
       expect(labels.some((label) => label === 'Go Premium'), view).toBe(false);
       expect(labels.some((label) => label === 'Sign out'), view).toBe(false);
       expect(labels.some((label) => label === 'Dashboard'), view).toBe(false);
@@ -120,7 +122,7 @@ describe('a kid cannot open an account or a purchase while playing', () => {
     expect(ask).toBeTruthy();
     expect(ask?.textContent).toContain('Ask a grown-up');
     expect(ask?.textContent).toContain('Keep playing');
-    expect(ask?.textContent).not.toMatch(/\$|Choose|Sign in|Go Premium|mailto/);
+    expect(ask?.textContent).not.toMatch(/\$|Choose|Sign in|Create account|Go Premium|mailto/);
     expect(ask?.querySelector('a')).toBeNull();
   });
 });

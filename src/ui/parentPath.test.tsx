@@ -154,7 +154,7 @@ describe('first launch reaches the plan', () => {
     expect(useWondralStore.getState().view).toBe('auth');
     expect(useWondralStore.getState().pendingUpgrade).toBe(false);
     expect(document.querySelector('[data-screen="upgrade-return"]')).toBeNull();
-    expect(document.body.textContent).toContain('Welcome back');
+    expect(document.body.textContent).toContain('Sign in or create account');
     expect(document.body.textContent).not.toContain('$49');
   });
 
@@ -167,6 +167,8 @@ describe('first launch reaches the plan', () => {
     expect(hub?.textContent).toContain('The plan is next');
     expect(hub?.textContent).toContain('Go Premium');
     expect(hub?.textContent).toContain('Sign in');
+    expect(hub?.textContent).toContain('Create account');
+    expect(hub?.textContent).toContain('Sign in or create account');
     expect(hub?.textContent).not.toContain('$49');
     const buttons = [...(hub?.querySelectorAll('button') ?? [])];
     for (const button of buttons) expect(button.className).not.toContain('btn-sm');
