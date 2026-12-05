@@ -65,7 +65,8 @@ export type AppView =
   | 'paywall'
   | 'grownups'
   | 'privacy'
-  | 'terms';
+  | 'terms'
+  | 'support';
 
 // Post-checkout banner state. A parent returning from a $49–79 payment must
 // ALWAYS see what happened: 'unlocking' while we poll for the webhook's grant,
@@ -515,8 +516,8 @@ const INITIAL_DAILY_RUN = loadDailyRun(INITIAL_ACTIVE_STUDENT);
 const INITIAL_RUSH_RECAP = loadRushRecap(INITIAL_ACTIVE_STUDENT);
 
 export const useWondralStore = create<WondralStore>((set, get) => ({
-  // Boot on /privacy or /terms when deep-linked; App.tsx keeps the URL in sync
-  // as the view changes afterwards.
+  // Boot on /privacy, /terms, or /support when deep-linked; App.tsx keeps the
+  // URL in sync as the view changes afterwards.
   view: initialView(),
   setView: (v) => {
     const s = get();
@@ -592,7 +593,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     const s = get();
     if (!s.pendingUpgrade || s.authStatus !== 'authenticated') return false;
     // Legal pages stay put. The request is still there when they come back.
-    if (s.view === 'privacy' || s.view === 'terms') return false;
+    if (s.view === 'privacy' || s.view === 'terms' || s.view === 'support') return false;
     const step = resumeUpgrade(true, upgradeEntry(s));
     if (step.kind === 'idle' || step.kind === 'wait') return false;
     if (step.kind === 'done') {

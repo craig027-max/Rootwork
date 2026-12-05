@@ -1,10 +1,10 @@
 import { useWondralStore } from '../../app/store';
 
-const LABELS = { privacy: 'Privacy Policy', terms: 'Terms of Service' } as const;
+const LABELS = { privacy: 'Privacy Policy', terms: 'Terms of Service', support: 'Support' } as const;
 
 /**
  * Link to a legal page. Renders a real <a href> (so open-in-new-tab, copy link,
- * and crawlers all work against the static /privacy and /terms URLs) but a plain
+ * and crawlers all work against the static /privacy, /terms, and /support URLs) but a plain
  * left-click switches the view in-app, keeping store state and avoiding a reload.
  */
 export function LegalLink({
@@ -12,7 +12,7 @@ export function LegalLink({
   children,
   className,
 }: {
-  page: 'privacy' | 'terms';
+  page: 'privacy' | 'terms' | 'support';
   children?: React.ReactNode;
   className?: string;
 }) {

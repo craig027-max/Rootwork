@@ -206,6 +206,7 @@ describe('first launch reaches the plan', () => {
     expect(document.body.textContent).not.toContain('$49');
     expect(document.body.textContent).toContain('Privacy');
     expect(document.body.textContent).toContain('Terms');
+    expect(document.body.textContent).toContain('Support');
     const buttons = [...document.querySelectorAll('button')].filter(
       (button) => button.textContent === 'Add student' || button.textContent === 'Back to learning',
     );

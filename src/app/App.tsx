@@ -18,6 +18,7 @@ import { ParentDashboard } from '../ui/ParentDashboard';
 import { ProgressReport } from '../ui/ProgressReport';
 import { PrivacyPolicy } from '../ui/PrivacyPolicy';
 import { TermsOfService } from '../ui/TermsOfService';
+import { Support } from '../ui/Support';
 import { Celebration } from '../ui/Celebration';
 import { BuildStamp } from '../ui/BuildStamp';
 import { ForGrownupsDoor } from '../ui/ForGrownups';
@@ -94,6 +95,8 @@ function Screen({ view }: { view: AppView }) {
       return <PrivacyPolicy />;
     case 'terms':
       return <TermsOfService />;
+    case 'support':
+      return <Support />;
     case 'home':
     default:
       return <Home />;
@@ -139,8 +142,9 @@ export function App() {
     void pollEntitlementUnlock().then((ok) => setCheckoutNotice(ok ? 'unlocked' : 'pending'));
   }
 
-  // The legal pages are the only URL-addressable views: keep the address bar in
-  // sync as the view changes, and honor back/forward between them and the app.
+  // The legal and support pages are the only URL-addressable views: keep the
+  // address bar in sync as the view changes, and honor back/forward between
+  // them and the app.
   useEffect(() => {
     const path = pathForView(view);
     if (path && location.pathname !== path) history.pushState(null, '', path);

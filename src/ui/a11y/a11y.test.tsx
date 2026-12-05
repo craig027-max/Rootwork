@@ -189,7 +189,7 @@ describe('axe on the kid home and grown-up screens', () => {
     await expectClean('grownups');
   });
 
-  it('privacy and terms have no violations axe can see', async () => {
+  it('privacy, terms, and support have no violations axe can see', async () => {
     useWondralStore.setState({ view: 'privacy' });
     await show();
     expect(document.body.textContent).toContain('Privacy Policy');
@@ -199,5 +199,10 @@ describe('axe on the kid home and grown-up screens', () => {
     await show();
     expect(document.body.textContent).toContain('Terms of Service');
     await expectClean('terms');
+
+    useWondralStore.setState({ view: 'support' });
+    await show();
+    expect(document.body.textContent).toContain('Need help?');
+    await expectClean('support');
   });
 });
