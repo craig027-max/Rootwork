@@ -20,6 +20,7 @@ import { PrivacyPolicy } from '../ui/PrivacyPolicy';
 import { TermsOfService } from '../ui/TermsOfService';
 import { Celebration } from '../ui/Celebration';
 import { BuildStamp } from '../ui/BuildStamp';
+import { ForGrownupsDoor } from '../ui/ForGrownups';
 import { Button } from '../ui/components/Button';
 import type { AppView, CheckoutNotice } from './store';
 
@@ -181,6 +182,7 @@ export function App() {
               Wondral <span className="text-gradient-hero">Words</span>
             </span>
           </button>
+          {view === 'home' ? <ForGrownupsDoor /> : null}
         </header>
 
         <main id="ww-main" className="ww-main">

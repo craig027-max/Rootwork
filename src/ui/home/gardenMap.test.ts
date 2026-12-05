@@ -13,6 +13,8 @@ import {
 } from './gardenMap';
 
 const home = readFileSync(join(process.cwd(), 'src/ui/Home.tsx'), 'utf8');
+const app = readFileSync(join(process.cwd(), 'src/app/App.tsx'), 'utf8');
+const grownupsDoor = readFileSync(join(process.cwd(), 'src/ui/ForGrownups.tsx'), 'utf8');
 const tierMenu = readFileSync(join(process.cwd(), 'src/ui/home/TierMenu.tsx'), 'utf8');
 const gardenSrc = readFileSync(join(process.cwd(), 'src/ui/home/gardenMap.ts'), 'utf8');
 const css = readFileSync(join(process.cwd(), 'src/styles/app.css'), 'utf8');
@@ -110,9 +112,10 @@ describe('root garden map wiring', () => {
     expect(tierMenu).toContain('trailingModes');
     expect(tierMenu).not.toContain('ww-menu-more');
     expect(home).toContain('TierMenu');
-    expect(home).toContain('parentDoor(');
-    expect(home).toContain('For grown-ups');
     expect(home).toContain('openAsk()');
+    expect(app).toContain('<ForGrownupsDoor');
+    expect(grownupsDoor).toContain('parentDoor(');
+    expect(grownupsDoor).toContain('For grown-ups');
   });
 
   it('keeps the two-column Home grid and phone first-run one-tap Play Bio', () => {
