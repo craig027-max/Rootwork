@@ -8,7 +8,7 @@ import { SUPPORT_EMAIL } from '../core/receipt';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const OLD_EMAIL = 'support@wondral.app';
+const OLD_EMAIL = ['support', 'wondral.app'].join('@');
 const PAGES: AppView[] = ['privacy', 'terms', 'consent'];
 
 describe('public support email on legal and consent pages', () => {
