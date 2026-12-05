@@ -25,7 +25,7 @@ export function PrivacyPolicy() {
           <li>Children cannot create accounts — only a parent or guardian can.</li>
           <li>No ads, no third-party trackers or analytics, and we never sell or share your family's information.</li>
           <li>Payments are handled entirely by Stripe — your card details never touch our servers.</li>
-          <li>You can review or delete everything, anytime, from the parent dashboard or by emailing <a href="mailto:support@wondral.app">support@wondral.app</a>.</li>
+          <li>You can review or delete everything, anytime, from the parent dashboard or by emailing <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>.</li>
         </ul>
       </section>
 
@@ -34,7 +34,7 @@ export function PrivacyPolicy() {
         <p>
           Wondral Words (words.wondral.app) is operated by Thompson Education Apps LLC, the company
           behind the Wondral family of learning apps. Questions about this policy or your data:{' '}
-          <a href="mailto:support@wondral.app">support@wondral.app</a>.
+          <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>.
         </p>
       </section>
 
@@ -92,7 +92,7 @@ export function PrivacyPolicy() {
         <p>
           As the parent, you can review your student's information, correct it, delete it, or revoke
           consent at any time from the parent dashboard or by emailing{' '}
-          <a href="mailto:support@wondral.app">support@wondral.app</a>. Revoking consent or deleting
+          <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>. Revoking consent or deleting
           the account removes the student profiles and their progress.
         </p>
       </section>
@@ -137,7 +137,7 @@ export function PrivacyPolicy() {
       <section>
         <h2>Contact</h2>
         <p>
-          Privacy questions or COPPA concerns: <a href="mailto:support@wondral.app">support@wondral.app</a>.
+          Privacy questions or COPPA concerns: <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>.
           See also our <LegalLink page="terms" />.
         </p>
       </section>
