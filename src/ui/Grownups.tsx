@@ -57,6 +57,7 @@ export function Grownups() {
       <p className="ww-muted ww-legal-links">
         <LegalLink page="privacy">Privacy</LegalLink>
         <LegalLink page="terms">Terms</LegalLink>
+        <LegalLink page="support">Support</LegalLink>
       </p>
       <div className="ww-row">
         <Button variant="ghost" onClick={() => setView('home')}>

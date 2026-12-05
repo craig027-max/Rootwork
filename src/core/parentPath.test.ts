@@ -65,6 +65,7 @@ describe('gateContinueLine', () => {
     'report',
     'privacy',
     'terms',
+    'support',
   ];
 
   it('names the next grown-up screen without a price or a buy button', () => {

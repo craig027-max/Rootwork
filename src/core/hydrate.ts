@@ -141,7 +141,8 @@ async function loadProfileIntoStore(userId?: string): Promise<void> {
       currentView !== 'auth' &&
       currentView !== 'consent' &&
       currentView !== 'privacy' &&
-      currentView !== 'terms'
+      currentView !== 'terms' &&
+      currentView !== 'support'
     ) {
       store.setView('consent');
     }
@@ -173,6 +174,7 @@ function routeParentLanding(students: StudentProfile[]): void {
     store.view === 'quiz' ||
     store.view === 'privacy' ||
     store.view === 'terms' ||
+    store.view === 'support' ||
     store.view === 'report' // a later profile load must not close the report
   )
     return;

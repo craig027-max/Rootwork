@@ -3465,7 +3465,7 @@ button.ww-schip:focus-visible {
   letter-spacing: var(--track-badge);
 }
 
-/* Footer + inline "Privacy · Terms" link rows */
+/* Footer + inline "Privacy · Terms · Support" link rows */
 .ww-legal-links {
   color: var(--text-muted);
 }

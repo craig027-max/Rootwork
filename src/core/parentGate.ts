@@ -16,12 +16,13 @@ const GROWNUP_VIEWS: ReadonlySet<AppView> = new Set([
   'report',
   'privacy',
   'terms',
+  'support',
 ]);
 
 /**
- * Screens that must not render until the gate is passed. Privacy and Terms
- * stay publicly reachable at /privacy and /terms (Stripe, email, store
- * listings). In the app they are linked only from the grown-up area.
+ * Screens that must not render until the gate is passed. Privacy, Terms, and
+ * Support stay publicly reachable at /privacy, /terms, and /support (Stripe,
+ * email, store listings). In the app they are linked only from the grown-up area.
  */
 const GATED_VIEWS: ReadonlySet<AppView> = new Set([
   'grownups',
