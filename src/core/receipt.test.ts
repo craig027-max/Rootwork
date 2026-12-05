@@ -47,6 +47,7 @@ describe('receipt from a checkout record', () => {
     expect(text).toContain('Payment method Visa ****4242');
     expect(text).toContain(PAID_IN_FULL);
     expect(text).toContain('Student name Ada');
+    expect(SUPPORT_EMAIL).toBe('support@thompsoneducationapps.com');
     expect(text).toContain(`Contact ${SUPPORT_EMAIL}`);
     expect(text).not.toMatch(/mailing address|EIN/);
     expect(text).not.toMatch(/\d{5,}/);

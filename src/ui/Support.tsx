@@ -1,8 +1,7 @@
 import { useWondralStore } from '../app/store';
+import { SUPPORT_EMAIL } from '../core/receipt';
 import { Button } from './components/Button';
 import { LegalLink } from './components/LegalLink';
-
-const SUPPORT_EMAIL = 'support@thompsoneducationapps.com';
 
 /**
  * Support — static, URL-addressable at /support. The customer-support URL
