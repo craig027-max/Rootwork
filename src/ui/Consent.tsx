@@ -67,7 +67,7 @@ export function Consent() {
         Completing a purchase through Stripe is how we verify that consent comes from you, the
         parent (the payment record is kept as consent evidence). You can review or delete your
         student’s information, or revoke consent, anytime from the parent dashboard or by emailing{' '}
-        <a href="mailto:support@wondral.app">support@wondral.app</a>.
+        <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>.
       </div>
 
       {error ? (

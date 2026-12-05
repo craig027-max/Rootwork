@@ -70,7 +70,7 @@ export function TermsOfService() {
           </li>
           <li>
             <strong>Questions.</strong> Email{' '}
-            <a href="mailto:support@wondral.app">support@wondral.app</a>. To delete your account
+            <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>. To delete your account
             and the data that goes with it, use the parent dashboard or that same address.
           </li>
         </ul>
@@ -98,7 +98,7 @@ export function TermsOfService() {
         <p>
           We're actively building: lessons and features are added and improved over time. If a
           change removes something you were counting on, email{' '}
-          <a href="mailto:support@wondral.app">support@wondral.app</a>.
+          <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>.
         </p>
       </section>
 
@@ -126,7 +126,7 @@ export function TermsOfService() {
           These terms are governed by the laws of the State of Florida, USA. If we change them,
           we'll update this page and its effective date; material changes will be announced by
           email to account holders. Questions:{' '}
-          <a href="mailto:support@wondral.app">support@wondral.app</a>.
+          <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>.
         </p>
       </section>
 
