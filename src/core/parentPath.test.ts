@@ -3,19 +3,19 @@ import type { AppView } from '../app/store';
 import { gateContinueLine, parentDoor, paywallPath } from './parentPath';
 
 describe('parentDoor', () => {
-  it('sends a first launch to the plan', () => {
+  it('sends a first launch to the price-free full set', () => {
     expect(parentDoor({ authStatus: 'signed-out', active: false, entitlementLoaded: true })).toBe(
-      'paywall',
+      'offer',
     );
     expect(parentDoor({ authStatus: 'anonymous', active: false, entitlementLoaded: true })).toBe(
-      'paywall',
+      'offer',
     );
   });
 
-  it('sends a signed-in parent who has not paid to the plan', () => {
+  it('sends a signed-in parent who has not paid to the price-free full set', () => {
     expect(
       parentDoor({ authStatus: 'authenticated', active: false, entitlementLoaded: true }),
-    ).toBe('paywall');
+    ).toBe('offer');
   });
 
   it('sends a paid parent to the learners, and hides the plan while that row is loading', () => {

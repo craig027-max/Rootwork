@@ -2,7 +2,7 @@ import { supabase } from './supabase';
 import { checkoutEnabled } from './checkoutEnabled';
 import { getEntitlement, isEntitlementActive } from './entitlement';
 import { getProfile } from './profile';
-import { useWondralStore } from '../app/store';
+import { useWondralStore, type AuthStatus, type CheckoutNotice } from '../app/store';
 
 /**
  * Kick off Stripe Checkout for a tier. POSTs to the create-checkout-session
@@ -67,22 +67,53 @@ export function consumeCheckoutReturn(): CheckoutReturn | null {
 }
 
 /**
+ * Banner after a poll that did not find an active entitlement.
+ * A signed-in parent is still waiting on the webhook. A signed-out return
+ * needs the parent account. Auth that has not settled yet stays on "unlocking"
+ * so a slow boot is not told to sign in.
+ */
+export function noticeAfterUnlockMiss(s: {
+  authStatus: AuthStatus;
+  signedInParent: boolean;
+}): Exclude<CheckoutNotice, 'unlocked' | 'cancelled' | null> {
+  if (s.signedInParent) return 'pending';
+  if (s.authStatus === 'loading') return 'unlocking';
+  return 'needs-sign-in';
+}
+
+async function currentParentId(): Promise<string | null> {
+  const stored = useWondralStore.getState().authUser;
+  if (stored && !stored.isAnonymous) return stored.id;
+  try {
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    if (user && !user.is_anonymous) {
+      if (!useWondralStore.getState().authUser) {
+        useWondralStore.getState().applyAuthUser(user);
+      }
+      return user.id;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/**
  * Poll the parent's entitlement until it turns active (the webhook can outlast
  * the redirect), folding each fetch into the store. On unlock, also refetch the
  * profile — the webhook stamps consent + role there, and a stale profile would
- * re-prompt a parent who just paid through the consent gate. Resolves false if
- * the grant hasn't landed after ~9s; callers surface a "still processing" state
- * with a retry that calls this again — never a silent still-locked app.
+ * re-prompt a parent who just paid through the consent gate. The parent session
+ * can still be restoring on the first tick, so a missing user is a retry, not
+ * an immediate miss. Resolves false if the grant hasn't landed after the
+ * attempts; callers surface a "still processing" or "sign in" state — never a
+ * silent still-locked app.
  */
-export async function pollEntitlementUnlock(attempts = 6): Promise<boolean> {
-  const userId =
-    useWondralStore.getState().authUser?.id ??
-    (await supabase.auth.getUser()).data.user?.id ??
-    null;
-  if (!userId) return false;
-
+export async function pollEntitlementUnlock(attempts = 6, waitMs = 1500): Promise<boolean> {
   for (let attempt = 0; attempt < attempts; attempt++) {
-    if (attempt > 0) await delay(1500);
+    if (attempt > 0 && waitMs > 0) await delay(waitMs);
+    const userId = await currentParentId();
+    if (!userId) continue;
     try {
       const ent = await getEntitlement(userId);
       if (ent) {
@@ -101,6 +132,25 @@ export async function pollEntitlementUnlock(attempts = 6): Promise<boolean> {
     }
   }
   return false;
+}
+
+/** One read of the current parent's entitlement. True when it grants access. */
+export async function refreshEntitlementOnce(): Promise<boolean> {
+  const userId = await currentParentId();
+  if (!userId) return false;
+  try {
+    const ent = await getEntitlement(userId);
+    if (ent) useWondralStore.getState().setEntitlement(ent);
+    if (!ent || !isEntitlementActive(ent)) return false;
+    try {
+      useWondralStore.getState().setProfile(await getProfile(userId));
+    } catch {
+      // non-fatal
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function delay(ms: number): Promise<void> {

@@ -1,8 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import '../styles/app.css';
 import { useWondralStore } from './store';
 import { pathForView, viewForPath } from './routes';
-import { consumeCheckoutReturn, pollEntitlementUnlock } from '../core/checkout';
+import {
+  consumeCheckoutReturn,
+  noticeAfterUnlockMiss,
+  pollEntitlementUnlock,
+  refreshEntitlementOnce,
+} from '../core/checkout';
+import { isEntitlementActive } from '../core/entitlement';
 import { needsParentGate, PARENT_GATE_MS } from '../core/parentGate';
 import { Home } from '../ui/Home';
 import { Deck } from '../ui/Deck';
@@ -11,6 +17,7 @@ import { DailyChallenge } from '../ui/DailyChallenge';
 import { AuthScreen } from '../ui/AuthScreen';
 import { Consent } from '../ui/Consent';
 import { Paywall } from '../ui/Paywall';
+import { ScholarOffer } from '../ui/ScholarOffer';
 import { Grownups } from '../ui/Grownups';
 import { ParentGate } from '../ui/ParentGate';
 import { AskGrownup } from '../ui/AskGrownup';
@@ -24,6 +31,26 @@ import { BuildStamp } from '../ui/BuildStamp';
 import { ForGrownupsDoor } from '../ui/ForGrownups';
 import { Button } from '../ui/components/Button';
 import type { AppView, CheckoutNotice } from './store';
+
+function applyUnlockResult(ok: boolean) {
+  const { setCheckoutNotice, setView } = useWondralStore.getState();
+  if (ok) {
+    setCheckoutNotice('unlocked');
+    setView('dashboard');
+    return;
+  }
+  const s = useWondralStore.getState();
+  const notice = noticeAfterUnlockMiss({
+    authStatus: s.authStatus,
+    signedInParent: Boolean(s.authUser && !s.authUser.isAnonymous),
+  });
+  setCheckoutNotice(notice);
+  // The price stays behind the gate. A signed-out return opens the account
+  // screen (still gated). A signed-in return stays on the learners, where
+  // the receipt shows up.
+  if (notice === 'needs-sign-in') setView('auth');
+  else if (notice === 'pending') setView('dashboard');
+}
 
 function CheckoutBanner({
   notice,
@@ -50,7 +77,9 @@ function CheckoutBanner({
               ? '🎉 Payment received — everything is unlocked. Happy learning!'
               : notice === 'pending'
                 ? 'Payment received — the unlock is taking longer than usual. It will finish on its own, or check again now.'
-                : 'Checkout cancelled — you haven’t been charged.'}
+                : notice === 'needs-sign-in'
+                  ? 'Payment received. After this check, the parent who paid can open their account and this device will unlock.'
+                  : 'Checkout cancelled — you haven’t been charged.'}
         </span>
         {notice === 'pending' ? (
           <Button onClick={onRetry}>Check again</Button>
@@ -85,6 +114,8 @@ function Screen({ view }: { view: AppView }) {
       return <Consent />;
     case 'paywall':
       return <Paywall />;
+    case 'offer':
+      return <ScholarOffer />;
     case 'grownups':
       return <Grownups />;
     case 'dashboard':
@@ -109,6 +140,11 @@ export function App() {
   const closeRoot = useWondralStore((s) => s.closeRoot);
   const checkoutNotice = useWondralStore((s) => s.checkoutNotice);
   const setCheckoutNotice = useWondralStore((s) => s.setCheckoutNotice);
+  const authStatus = useWondralStore((s) => s.authStatus);
+  const authUser = useWondralStore((s) => s.authUser);
+  const pendingRestore = useWondralStore((s) => s.pendingRestore);
+  const entitlement = useWondralStore((s) => s.entitlement);
+  const entitlementLoaded = useWondralStore((s) => s.entitlementLoaded);
   const askOpen = useWondralStore((s) => s.askOpen);
   const closeAsk = useWondralStore((s) => s.closeAsk);
   const parentGateAt = useWondralStore((s) => s.parentGateAt);
@@ -122,7 +158,9 @@ export function App() {
     const ret = consumeCheckoutReturn();
     if (!ret) return;
     if (ret.status === 'cancel') {
+      // Back to the plan, still behind the grown-up check. No charge was made.
       setCheckoutNotice('cancelled');
+      setView('paywall');
       return;
     }
     setCheckoutNotice('unlocking');
@@ -131,16 +169,61 @@ export function App() {
     // A kid still cannot see the price from here.
     useWondralStore.getState().clearPendingUpgrade();
     setView('dashboard');
-    void ret.unlocked.then((ok) => {
-      setCheckoutNotice(ok ? 'unlocked' : 'pending');
-    });
+    void ret.unlocked.then((ok) => applyUnlockResult(ok));
   }, [setCheckoutNotice, setView]);
 
   function retryUnlock() {
     setCheckoutNotice('unlocking');
     setView('dashboard');
-    void pollEntitlementUnlock().then((ok) => setCheckoutNotice(ok ? 'unlocked' : 'pending'));
+    void pollEntitlementUnlock().then((ok) => applyUnlockResult(ok));
   }
+
+  // Already bought? After sign-in, open the learners when this account paid,
+  // or the plan when it has not.
+  useEffect(() => {
+    if (!pendingRestore) return;
+    if (view === 'privacy' || view === 'terms' || view === 'support') return;
+    if (authStatus !== 'authenticated' || !entitlementLoaded) return;
+    const store = useWondralStore.getState();
+    store.clearPendingRestore();
+    if (isEntitlementActive(entitlement)) {
+      store.setPurchaseLookup('unlocked');
+      store.setView('dashboard');
+      return;
+    }
+    store.setPurchaseLookup('none');
+    store.setView('paywall');
+  }, [pendingRestore, authStatus, entitlementLoaded, entitlement, view]);
+
+  // A paid return that had no parent session: once they sign in, read the grant.
+  const refreshedParent = useRef<string | null>(null);
+  const parentId = authUser && !authUser.isAnonymous ? authUser.id : null;
+  useEffect(() => {
+    if (checkoutNotice !== 'needs-sign-in' || !parentId) return;
+    if (refreshedParent.current === parentId) return;
+    refreshedParent.current = parentId;
+    let cancel = false;
+    void pollEntitlementUnlock().then((ok) => {
+      if (cancel) return;
+      applyUnlockResult(ok);
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [checkoutNotice, parentId, setCheckoutNotice, setView]);
+
+  // The webhook can land while the tab is in the background.
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (useWondralStore.getState().checkoutNotice !== 'pending') return;
+      void refreshEntitlementOnce().then((ok) => {
+        if (ok) applyUnlockResult(true);
+      });
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [setCheckoutNotice, setView]);
 
   // The legal and support pages are the only URL-addressable views: keep the
   // address bar in sync as the view changes, and honor back/forward between

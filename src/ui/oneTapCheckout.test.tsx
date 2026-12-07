@@ -11,11 +11,15 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../core/checkoutEnabled', () => ({ checkoutEnabled: () => true }));
-vi.mock('../core/checkout', () => ({
-  startCheckout: mocks.startCheckout,
-  consumeCheckoutReturn: () => null,
-  pollEntitlementUnlock: async () => false,
-}));
+vi.mock('../core/checkout', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../core/checkout')>();
+  return {
+    ...actual,
+    startCheckout: mocks.startCheckout,
+    consumeCheckoutReturn: () => null,
+    pollEntitlementUnlock: async () => false,
+  };
+});
 vi.mock('../app/hooks', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../app/hooks')>();
   return { ...actual, hasSupabaseConfig: true, useShowUpgrade: () => true };
@@ -153,6 +157,7 @@ describe('one tap on Single Scholar goes to checkout', () => {
   async function openPlanFromHome() {
     await show();
     await click('For grown-ups');
+    await click('Continue');
     const gate = document.querySelector('[data-screen="parent-gate"]');
     if (!gate) throw new Error('missing gate');
     await typeInto('#ww-gate-answer', sumAnswer(gate));

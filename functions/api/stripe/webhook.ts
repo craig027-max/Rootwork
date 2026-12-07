@@ -5,7 +5,7 @@ import {
   receiptInsertFromPaidSession,
   type ReceiptInsert,
 } from '../../../src/core/checkoutRecord';
-import { SINGLE_SCHOLAR } from '../../../src/core/singleScholar';
+import { grantEntitlementPatch, stripeRefId } from '../../../src/core/entitlementGrant';
 import { isStripeTestSecret } from './testModeKey';
 
 interface Env {
@@ -122,24 +122,26 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       // charge is FULLY refunded. A partial (goodwill) refund keeps access.
       const charge = event.data.object as Stripe.Charge;
       if (charge.refunded) {
+        const paymentIntentId = stripeRefId(charge.payment_intent);
         await revokeEntitlement(supabase, {
-          paymentIntentId:
-            typeof charge.payment_intent === 'string' ? charge.payment_intent : null,
+          paymentIntentId,
           // Charges created from a PaymentIntent inherit its metadata (we stamp
           // parent_id via payment_intent_data) — fallback if the PI id is absent.
           parentId: charge.metadata?.parent_id ?? null,
         });
+        await rememberRevocation(supabase, event.id, paymentIntentId);
       }
     } else if (event.type === 'charge.dispute.created') {
       // A dispute freezes the funds immediately — revoke up front rather than
       // waiting for the outcome. If the parent wins the dispute, support can
       // re-grant manually (source='manual').
       const dispute = event.data.object as Stripe.Dispute;
+      const paymentIntentId = stripeRefId(dispute.payment_intent);
       await revokeEntitlement(supabase, {
-        paymentIntentId:
-          typeof dispute.payment_intent === 'string' ? dispute.payment_intent : null,
+        paymentIntentId,
         parentId: null, // dispute metadata is Stripe's own, not our PI metadata
       });
+      await rememberRevocation(supabase, event.id, paymentIntentId);
     }
   } catch (err) {
     // We claimed the event but processing failed. Release the claim so Stripe's
@@ -213,6 +215,41 @@ async function storeReceipt(supabase: SupabaseClient, row: ReceiptInsert): Promi
   throw new Error('receipt number collision');
 }
 
+const REVOKE_EVENT_TYPES = ['charge.refunded', 'charge.dispute.created'] as const;
+
+/**
+ * A full refund or dispute records its payment intent on the event row, even
+ * when the entitlement does not exist yet. A later grant for that charge
+ * stays refunded instead of turning access back on.
+ */
+async function rememberRevocation(
+  supabase: SupabaseClient,
+  eventId: string,
+  paymentIntentId: string | null,
+): Promise<void> {
+  if (!paymentIntentId) return;
+  const upd = await supabase
+    .from('stripe_events')
+    .update({ payment_intent_id: paymentIntentId })
+    .eq('event_id', eventId);
+  if (upd.error) throw new Error(`revocation log: ${upd.error.message}`);
+}
+
+async function paymentWasRevoked(
+  supabase: SupabaseClient,
+  paymentIntentId: string | null,
+): Promise<boolean> {
+  if (!paymentIntentId) return false;
+  const found = await supabase
+    .from('stripe_events')
+    .select('event_id')
+    .eq('payment_intent_id', paymentIntentId)
+    .in('type', [...REVOKE_EVENT_TYPES])
+    .limit(1);
+  if (found.error) throw new Error(`revocation lookup: ${found.error.message}`);
+  return Array.isArray(found.data) && found.data.length > 0;
+}
+
 async function grantEntitlement(
   supabase: SupabaseClient,
   args: {
@@ -223,22 +260,23 @@ async function grantEntitlement(
   },
 ): Promise<void> {
   const now = args.now ?? new Date();
-  const expires = new Date(now);
-  expires.setFullYear(expires.getFullYear() + 1); // one-time annual model
+  const existing = await supabase
+    .from('entitlements')
+    .select('stripe_payment_intent_id, status, granted_at, expires_at')
+    .eq('parent_id', args.parentId)
+    .maybeSingle();
+  if (existing.error) throw new Error(`entitlement read: ${existing.error.message}`);
+  const revoked = await paymentWasRevoked(supabase, args.paymentIntentId);
 
   const ent = await supabase.from('entitlements').upsert(
-    {
-      parent_id: args.parentId,
-      tier: SINGLE_SCHOLAR.tier,
-      seats: SINGLE_SCHOLAR.seats,
-      status: 'active',
-      source: 'stripe',
-      stripe_customer_id: args.customerId,
-      stripe_payment_intent_id: args.paymentIntentId,
-      granted_at: now.toISOString(),
-      expires_at: expires.toISOString(),
-      updated_at: now.toISOString(),
-    },
+    grantEntitlementPatch({
+      parentId: args.parentId,
+      paymentIntentId: args.paymentIntentId,
+      customerId: args.customerId,
+      now,
+      existing: existing.data ?? null,
+      revoked,
+    }),
     { onConflict: 'parent_id' },
   );
   if (ent.error) throw new Error(`entitlement upsert: ${ent.error.message}`);

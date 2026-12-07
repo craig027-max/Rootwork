@@ -30,14 +30,20 @@ export function ParentDashboard() {
   const signOut = useWondralStore((s) => s.signOut);
   const entitlement = useWondralStore((s) => s.entitlement);
   const authUser = useWondralStore((s) => s.authUser);
+  const signedIn = Boolean(authUser && !authUser.isAnonymous);
   const checkoutNotice = useWondralStore((s) => s.checkoutNotice);
+  const purchaseLookup = useWondralStore((s) => s.purchaseLookup);
+  const openAuth = useWondralStore((s) => s.openAuth);
   const showUpgrade = useShowUpgrade();
   const unlocked = isEntitlementActive(entitlement) || checkoutNotice === 'unlocked';
   const [receipt, setReceipt] = useState<StoredReceipt | null>(null);
   const [receiptError, setReceiptError] = useState(false);
   const [receiptAttempt, setReceiptAttempt] = useState(0);
   const purchaseReturn =
-    checkoutNotice === 'unlocking' || checkoutNotice === 'unlocked' || checkoutNotice === 'pending';
+    checkoutNotice === 'unlocking' ||
+    checkoutNotice === 'unlocked' ||
+    checkoutNotice === 'pending' ||
+    checkoutNotice === 'needs-sign-in';
 
   // New purchases are one student. A stored row can still carry more seats
   // (an older multi grant). At the cap the add form is replaced by a notice.
@@ -147,10 +153,25 @@ export function ParentDashboard() {
         <h1 className="text-gradient-hero">Your learners</h1>
       </div>
 
-      {showUpgrade ? (
+      {showUpgrade && !purchaseReturn ? (
         <div className="ww-row">
           <Button onClick={() => setView('paywall')}>See the plan</Button>
         </div>
+      ) : null}
+
+      {checkoutNotice === 'needs-sign-in' && !signedIn ? (
+        <Card className="ww-stack" data-screen="checkout-signin">
+          <div>
+            <p className="ww-eyebrow">Payment received</p>
+            <h2 className="text-gradient">Open the parent account</h2>
+          </div>
+          <p className="ww-muted">
+            Sign in as the parent who paid, and this device will unlock.
+          </p>
+          <Button type="button" onClick={() => openAuth('sign-in')}>
+            Sign in
+          </Button>
+        </Card>
       ) : null}
 
       {receipt ? (
@@ -175,7 +196,9 @@ export function ParentDashboard() {
       {students.length === 0 ? (
         <div className="ww-notice" data-screen={unlocked ? 'unlocked' : 'learners-empty'} role="status">
           {unlocked
-            ? 'You’re unlocked. Add the one student on this plan, then start learning.'
+            ? purchaseLookup === 'unlocked'
+              ? 'This account is already unlocked. Add the one student on this plan, then start learning.'
+              : 'You’re unlocked. Add the one student on this plan, then start learning.'
             : 'No students yet. Add your first learner below to start tracking their progress.'}
         </div>
       ) : unlocked ? (

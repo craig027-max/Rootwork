@@ -1,23 +1,23 @@
 import type { AppView, AuthStatus } from '../app/store';
 
 /**
- * Where “For grown-ups” goes. The math check still sits in front of both.
+ * Where “For grown-ups” goes. The math check still sits in front of the plan
+ * and the learners.
  *
- * Someone who has not paid lands on the plan, so a first launch is
- * check → plan, not an account hub. A parent who already paid, or whose
- * purchase is still loading, lands on the dashboard so a price cannot flash
- * before we know.
+ * Someone who has not paid lands on the price-free full-set screen first, then
+ * the check, then the plan. A parent who already paid, or whose purchase is
+ * still loading, lands on the dashboard so a price cannot flash before we know.
  */
 export function parentDoor(s: {
   authStatus: AuthStatus;
   /** True when `isEntitlementActive` says the current row grants access. */
   active: boolean;
   entitlementLoaded: boolean;
-}): 'paywall' | 'dashboard' {
+}): 'offer' | 'dashboard' {
   if (s.authStatus === 'loading') return 'dashboard';
   if (s.authStatus === 'authenticated' && !s.entitlementLoaded) return 'dashboard';
   if (s.active) return 'dashboard';
-  return 'paywall';
+  return 'offer';
 }
 
 export type PathStepState = 'done' | 'now' | 'later' | 'closed';

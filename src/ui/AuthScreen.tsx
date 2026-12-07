@@ -22,6 +22,8 @@ export function AuthScreen() {
   const setView = useWondralStore((s) => s.setView);
   const passwordRecovery = useWondralStore((s) => s.passwordRecovery);
   const pendingUpgrade = useWondralStore((s) => s.pendingUpgrade);
+  const pendingRestore = useWondralStore((s) => s.pendingRestore);
+  const checkoutNotice = useWondralStore((s) => s.checkoutNotice);
   const authIntent = useWondralStore((s) => s.authIntent);
   const endPasswordRecovery = useWondralStore((s) => s.endPasswordRecovery);
 
@@ -35,8 +37,17 @@ export function AuthScreen() {
   const [info, setInfo] = useState<string | null>(null);
 
   function leaveAuth() {
-    // Home would drop a Go Premium request. The profile load continues it.
-    if (useWondralStore.getState().pendingUpgrade) return;
+    const s = useWondralStore.getState();
+    // Home would drop a Go Premium or Already bought? request. The profile
+    // load continues it. A paid return stays put until the grant is read.
+    if (s.pendingUpgrade || s.pendingRestore) return;
+    if (
+      s.checkoutNotice === 'needs-sign-in' ||
+      s.checkoutNotice === 'unlocking' ||
+      s.checkoutNotice === 'pending'
+    ) {
+      return;
+    }
     setView('home');
   }
 
@@ -109,6 +120,16 @@ export function AuthScreen() {
           {mode === 'sign-up'
             ? 'After you create the account, we’ll bring you back to the plan.'
             : 'After you sign in, we’ll bring you back to the plan.'}
+        </p>
+      ) : null}
+      {pendingRestore && !pendingUpgrade && !passwordRecovery ? (
+        <p className="ww-muted" data-screen="restore-return">
+          After you sign in, we’ll look up a purchase on this account.
+        </p>
+      ) : null}
+      {checkoutNotice === 'needs-sign-in' && !pendingUpgrade && !passwordRecovery ? (
+        <p className="ww-muted" data-screen="checkout-signin">
+          Payment received. Sign in as the parent who paid, and this device will unlock.
         </p>
       ) : null}
 

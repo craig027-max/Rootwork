@@ -193,7 +193,11 @@ describe('Go Premium returns to the plan', () => {
     expect(paywall?.textContent).toContain('Purchases aren’t open yet');
     expect(paywall?.textContent).not.toContain('Choose');
     const buttons = [...(paywall?.querySelectorAll('button') ?? [])];
-    expect(buttons.map((button) => button.textContent)).toEqual(['Parent account', 'Back to learning']);
+    expect(buttons.map((button) => button.textContent)).toEqual([
+      'Already bought?',
+      'Parent account',
+      'Back to learning',
+    ]);
     for (const button of buttons) expect(button.className).not.toContain('btn-sm');
     expect(useWondralStore.getState().pendingUpgrade).toBe(false);
 

@@ -1,31 +1,46 @@
 import { useWondralStore } from '../app/store';
-import { isEntitlementActive } from '../core/entitlement';
+import { getEntitlement, isEntitlementActive } from '../core/entitlement';
 import { parentDoor } from '../core/parentPath';
+import { hasSupabaseConfig } from '../core/supabase';
 
 /**
  * Parent door on Home. It only opens the existing grown-up check — never a
- * store, a price, or a buy button.
+ * store, a price, or a buy button. A signed-in parent refreshes the purchase
+ * first, so a grant from another device is not shown the plan.
  */
 export function ForGrownupsDoor() {
   const setView = useWondralStore((s) => s.setView);
-  const authStatus = useWondralStore((s) => s.authStatus);
-  const entitlement = useWondralStore((s) => s.entitlement);
-  const entitlementLoaded = useWondralStore((s) => s.entitlementLoaded);
+
+  async function open() {
+    const store = useWondralStore.getState();
+    if (
+      hasSupabaseConfig &&
+      store.authStatus === 'authenticated' &&
+      store.authUser &&
+      !store.authUser.isAnonymous
+    ) {
+      try {
+        const ent = await getEntitlement(store.authUser.id);
+        // An empty read must not hide a purchase already on this device.
+        // A refunded or active row from the server still replaces it.
+        if (ent || !isEntitlementActive(store.entitlement)) store.setEntitlement(ent);
+      } catch {
+        // Keep the row we have. A failed refresh must not invent a purchase.
+      }
+    }
+    const next = useWondralStore.getState();
+    setView(
+      parentDoor({
+        authStatus: next.authStatus,
+        active: isEntitlementActive(next.entitlement),
+        entitlementLoaded: next.entitlementLoaded,
+      }),
+    );
+  }
 
   return (
     <div className="ww-for-grownups">
-      <button
-        type="button"
-        onClick={() =>
-          setView(
-            parentDoor({
-              authStatus,
-              active: isEntitlementActive(entitlement),
-              entitlementLoaded,
-            }),
-          )
-        }
-      >
+      <button type="button" onClick={() => void open()}>
         <span className="ww-for-grownups-icon" aria-hidden="true">
           <svg viewBox="0 0 20 20" width="18" height="18" focusable="false">
             <circle cx="10" cy="6.25" r="3.1" fill="currentColor" />

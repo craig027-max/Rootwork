@@ -24,6 +24,7 @@ describe('parent gate window', () => {
     expect(needsParentGate('auth')).toBe(true);
     expect(needsParentGate('consent')).toBe(true);
     expect(needsParentGate('paywall')).toBe(true);
+    expect(needsParentGate('offer')).toBe(false);
     expect(needsParentGate('dashboard')).toBe(true);
     expect(needsParentGate('report')).toBe(true);
     expect(needsParentGate('privacy')).toBe(false);
@@ -40,6 +41,7 @@ describe('parent gate window', () => {
     expect(isGrownupArea('terms')).toBe(true);
     expect(isGrownupArea('support')).toBe(true);
     expect(isGrownupArea('paywall')).toBe(true);
+    expect(isGrownupArea('offer')).toBe(false);
     expect(isGrownupArea('report')).toBe(true);
     expect(isGrownupArea('home')).toBe(false);
     expect(isGrownupArea('deck')).toBe(false);

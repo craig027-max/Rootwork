@@ -63,16 +63,28 @@ export type AppView =
   | 'dashboard'
   | 'report'
   | 'paywall'
+  | 'offer'
   | 'grownups'
   | 'privacy'
   | 'terms'
   | 'support';
 
-// Post-checkout banner state. A parent returning from a $49–79 payment must
-// ALWAYS see what happened: 'unlocking' while we poll for the webhook's grant,
-// then 'unlocked' (or 'pending' with a retry if the grant is lagging — never a
-// silently still-locked app). 'cancelled' reassures that no charge was made.
-export type CheckoutNotice = 'unlocking' | 'unlocked' | 'pending' | 'cancelled' | null;
+// Post-checkout banner state. A parent returning from checkout must ALWAYS see
+// what happened: 'unlocking' while we poll for the webhook's grant, then
+// 'unlocked' (or 'pending' with a retry if the grant is lagging — never a
+// silently still-locked app). 'needs-sign-in' is a paid return on a device
+// that is not signed in as that parent. 'cancelled' reassures that no charge
+// was made.
+export type CheckoutNotice =
+  | 'unlocking'
+  | 'unlocked'
+  | 'pending'
+  | 'needs-sign-in'
+  | 'cancelled'
+  | null;
+
+/** Result of “Already bought?”. No price is stored here. */
+export type PurchaseLookup = 'unlocked' | 'none' | null;
 
 // 'loading' until bootstrapProgress (src/core/hydrate.ts) settles the Supabase
 // session, then one of: 'anonymous' (try-before-buy), 'authenticated' (a real
@@ -176,6 +188,30 @@ function writePendingUpgrade(on: boolean): void {
  * so one tap on the plan is enough. Session-only, like the upgrade request.
  */
 export const PENDING_CHECKOUT_KEY = 'wondral:pendingCheckout:v1';
+
+/**
+ * True when the parent tapped Already bought? and still has to sign in.
+ * Session-only. Home, the logo, and sign-out drop it. A plain Sign in does too.
+ */
+export const PENDING_RESTORE_KEY = 'wondral:pendingRestore:v1';
+
+function readPendingRestore(): boolean {
+  try {
+    return globalThis.sessionStorage?.getItem(PENDING_RESTORE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writePendingRestore(on: boolean): void {
+  try {
+    if (!globalThis.sessionStorage) return;
+    if (on) sessionStorage.setItem(PENDING_RESTORE_KEY, '1');
+    else sessionStorage.removeItem(PENDING_RESTORE_KEY);
+  } catch {
+    // private mode / blocked storage
+  }
+}
 
 function readPendingCheckout(): boolean {
   try {
@@ -417,6 +453,16 @@ interface WondralStore {
   holdCheckout: () => void;
   /** Drop the remembered Choose tap (the plan consumed it, or the parent left). */
   clearPendingCheckout: () => void;
+  /**
+   * True when Already bought? is waiting on sign-in. Session-only.
+   * Home, the logo, sign-out, and a plain Sign in drop it.
+   */
+  pendingRestore: boolean;
+  holdRestore: () => void;
+  clearPendingRestore: () => void;
+  /** What the last Already bought? lookup found. No price. */
+  purchaseLookup: PurchaseLookup;
+  setPurchaseLookup: (result: PurchaseLookup) => void;
   /** Keep the request when checkout has to send the parent to sign in first. */
   holdUpgrade: () => void;
   /**
@@ -526,6 +572,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     if (v === 'home') {
       writePendingUpgrade(false);
       writePendingCheckout(false);
+      writePendingRestore(false);
     }
     set({
       view: v,
@@ -533,6 +580,8 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       parentGateAt: keepGate ? s.parentGateAt : null,
       pendingUpgrade,
       pendingCheckout: v === 'home' ? false : s.pendingCheckout,
+      pendingRestore: v === 'home' ? false : s.pendingRestore,
+      purchaseLookup: v === 'home' ? null : s.purchaseLookup,
       authIntent: v === 'auth' ? s.authIntent : 'sign-in',
     });
   },
@@ -578,6 +627,18 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
   closeAsk: () => set({ askOpen: false }),
   checkoutNotice: null,
   setCheckoutNotice: (n) => set({ checkoutNotice: n }),
+  pendingRestore: readPendingRestore(),
+  holdRestore: () => {
+    writePendingRestore(true);
+    writePendingCheckout(false);
+    set({ pendingRestore: true, pendingCheckout: false });
+  },
+  clearPendingRestore: () => {
+    writePendingRestore(false);
+    set({ pendingRestore: false });
+  },
+  purchaseLookup: null,
+  setPurchaseLookup: (result) => set({ purchaseLookup: result }),
   pendingUpgrade: readPendingUpgrade(),
   requestUpgrade: () => {
     const s = get();
@@ -659,9 +720,12 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       parentGateAt: null,
       pendingUpgrade: false,
       pendingCheckout: false,
+      pendingRestore: false,
+      purchaseLookup: null,
     });
     writePendingUpgrade(false);
     writePendingCheckout(false);
+    writePendingRestore(false);
   },
 
   students: [],
@@ -743,6 +807,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
   closeRoot: () => {
     writePendingUpgrade(false);
     writePendingCheckout(false);
+    writePendingRestore(false);
     set({
       currentRootId: null,
       view: 'home',
@@ -755,6 +820,8 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       parentGateAt: null,
       pendingUpgrade: false,
       pendingCheckout: false,
+      pendingRestore: false,
+      purchaseLookup: null,
     });
   },
   beginCorrectAdvance: (fromId, dest) => set({ correctAdvance: { fromId, dest } }),

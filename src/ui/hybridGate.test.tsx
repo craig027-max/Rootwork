@@ -277,6 +277,11 @@ describe('hybrid gate: kids ask, grown-ups pass a check', () => {
     expect(document.querySelector('a[href="/privacy"]')).toBeNull();
 
     await click([...document.querySelectorAll('button')].find((b) => b.textContent === 'For grown-ups') ?? null);
+    const offer = screen('scholar-offer');
+    expect(useWondralStore.getState().view).toBe('offer');
+    expectNoStore(offer);
+    expect(offer.textContent).not.toMatch(/\$|Sign in|Choose|Go Premium/);
+    await click([...offer.querySelectorAll('button')].find((b) => b.textContent === 'Continue') ?? null);
     expect(screen('parent-gate')).toBeTruthy();
     expect(useWondralStore.getState().view).toBe('paywall');
     expectNoStore(screen('parent-gate'));

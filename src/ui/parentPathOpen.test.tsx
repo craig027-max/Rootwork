@@ -7,11 +7,15 @@ import type { Profile } from '../core/supabase';
 const { startCheckout } = vi.hoisted(() => ({ startCheckout: vi.fn(async () => undefined) }));
 
 vi.mock('../core/checkoutEnabled', () => ({ checkoutEnabled: () => true }));
-vi.mock('../core/checkout', () => ({
-  startCheckout,
-  consumeCheckoutReturn: () => null,
-  pollEntitlementUnlock: async () => false,
-}));
+vi.mock('../core/checkout', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../core/checkout')>();
+  return {
+    ...actual,
+    startCheckout,
+    consumeCheckoutReturn: () => null,
+    pollEntitlementUnlock: async () => false,
+  };
+});
 vi.mock('../app/hooks', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../app/hooks')>();
   return { ...actual, hasSupabaseConfig: true };
@@ -105,6 +109,7 @@ describe('the plan starts test checkout only after the account', () => {
   async function openPlan() {
     await show();
     await clickText('For grown-ups');
+    await clickText('Continue');
     const gate = document.querySelector('[data-screen="parent-gate"]');
     if (!gate) throw new Error('missing gate');
     await fillGate(sumAnswer(gate));
