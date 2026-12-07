@@ -36,11 +36,12 @@ import { onRequestPost as createSession } from './create-checkout-session';
 import { onRequestPost as webhook } from './webhook';
 
 type Row = Record<string, unknown>;
-type Filter = { op: 'eq' | 'is'; col: string; val: unknown };
+type Filter = { op: 'eq' | 'is' | 'in'; col: string; val: unknown };
 
 function matches(row: Row, filters: Filter[]): boolean {
   return filters.every((filter) => {
     if (filter.op === 'eq') return row[filter.col] === filter.val;
+    if (filter.op === 'in') return Array.isArray(filter.val) && filter.val.includes(row[filter.col]);
     return filter.val == null ? row[filter.col] == null : row[filter.col] === filter.val;
   });
 }
@@ -126,6 +127,11 @@ function memoryDb() {
       filters.push({ op: 'is', col, val });
       return chain;
     };
+    chain.in = (col: string, val: unknown) => {
+      filters.push({ op: 'in', col, val });
+      return chain;
+    };
+    chain.limit = () => chain;
     chain.maybeSingle = async () => {
       const result = run();
       const list = Array.isArray(result.data) ? result.data : [];
@@ -318,5 +324,66 @@ describe('test-mode parent purchase', () => {
     expect(refund.status).toBe(200);
     expect(entitlements[0]?.status).toBe('refunded');
     expect(receipts).toHaveLength(1);
+
+    // The same checkout event, delivered again after the claim was released,
+    // must not turn the refunded charge back on or move the year.
+    db.tables.stripe_events = (db.tables.stripe_events ?? []).filter((row) => row.event_id !== 'evt_purchase_1');
+    const grantedAt = ent?.granted_at;
+    const expiresAt = ent?.expires_at;
+    constructEventAsync.mockResolvedValue(completedEvent());
+    const replay = await webhook({
+      request: new Request('https://words.example/api/stripe/webhook', {
+        method: 'POST',
+        headers: { 'stripe-signature': 't=1,v1=sig' },
+        body: '{}',
+      }),
+      env: WEBHOOK_ENV,
+    } as unknown as Parameters<typeof webhook>[0]);
+    expect(replay.status).toBe(200);
+    expect(entitlements[0]).toMatchObject({
+      status: 'refunded',
+      granted_at: grantedAt,
+      expires_at: expiresAt,
+    });
+  });
+
+  it('keeps a charge refunded when the refund arrives before the grant', async () => {
+    constructEventAsync.mockResolvedValue({
+      id: 'evt_refund_first',
+      type: 'charge.refunded',
+      data: {
+        object: { id: 'ch_1', refunded: true, payment_intent: 'pi_test_1', metadata: { parent_id: 'parent_1' } },
+      },
+    });
+    const refund = await webhook({
+      request: new Request('https://words.example/api/stripe/webhook', {
+        method: 'POST',
+        headers: { 'stripe-signature': 't=1,v1=sig' },
+        body: '{}',
+      }),
+      env: WEBHOOK_ENV,
+    } as unknown as Parameters<typeof webhook>[0]);
+    expect(refund.status).toBe(200);
+    expect(db.tables.entitlements).toHaveLength(0);
+    expect(db.tables.stripe_events?.[0]).toMatchObject({
+      event_id: 'evt_refund_first',
+      payment_intent_id: 'pi_test_1',
+    });
+
+    constructEventAsync.mockResolvedValue(completedEvent('evt_purchase_late'));
+    const delivered = await webhook({
+      request: new Request('https://words.example/api/stripe/webhook', {
+        method: 'POST',
+        headers: { 'stripe-signature': 't=1,v1=sig' },
+        body: '{}',
+      }),
+      env: WEBHOOK_ENV,
+    } as unknown as Parameters<typeof webhook>[0]);
+    expect(delivered.status).toBe(200);
+    expect(db.tables.entitlements?.[0]).toMatchObject({
+      parent_id: 'parent_1',
+      status: 'refunded',
+      stripe_payment_intent_id: 'pi_test_1',
+    });
   });
 });

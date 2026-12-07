@@ -15,11 +15,12 @@ vi.mock('@supabase/supabase-js', () => ({ createClient: createClientMock }));
 import { onRequestPost } from './webhook';
 
 type Row = Record<string, unknown>;
-type Filter = { op: 'eq' | 'is'; col: string; val: unknown };
+type Filter = { op: 'eq' | 'is' | 'in'; col: string; val: unknown };
 
 function matches(row: Row, filters: Filter[]): boolean {
   return filters.every((filter) => {
     if (filter.op === 'eq') return row[filter.col] === filter.val;
+    if (filter.op === 'in') return Array.isArray(filter.val) && filter.val.includes(row[filter.col]);
     return filter.val == null ? row[filter.col] == null : row[filter.col] === filter.val;
   });
 }
@@ -105,6 +106,11 @@ function memoryDb() {
       filters.push({ op: 'is', col, val });
       return chain;
     };
+    chain.in = (col: string, val: unknown) => {
+      filters.push({ op: 'in', col, val });
+      return chain;
+    };
+    chain.limit = () => chain;
     chain.maybeSingle = async () => {
       const result = run();
       const list = Array.isArray(result.data) ? result.data : [];

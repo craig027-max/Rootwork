@@ -33,7 +33,7 @@ function makeDb(resultsByTable: Record<string, DbResult> = {}) {
   const calls: DbCall[] = [];
   function builder(table: string) {
     const chain: Record<string, unknown> = {};
-    for (const m of ['insert', 'upsert', 'update', 'delete', 'eq', 'is', 'select']) {
+    for (const m of ['insert', 'upsert', 'update', 'delete', 'eq', 'is', 'select', 'in', 'limit', 'maybeSingle']) {
       chain[m] = (...args: unknown[]) => {
         calls.push({ table, method: m, args });
         return chain;
@@ -225,6 +225,67 @@ describe('webhook: checkout.session.completed (grant)', () => {
     }
   });
 
+  it('does not move the year when the same charge is delivered again', async () => {
+    db = makeDb({
+      entitlements: {
+        error: null,
+        data: {
+          stripe_payment_intent_id: 'pi_1',
+          status: 'active',
+          granted_at: '2026-01-01T00:00:00.000Z',
+          expires_at: '2027-01-01T00:00:00.000Z',
+        },
+      },
+    });
+    createClientMock.mockImplementation(() => db.client);
+    constructEventAsync.mockResolvedValue(stripeEvent('checkout.session.completed', paidSession()));
+    const res = await invoke();
+    expect(res.status).toBe(200);
+    const upsert = callsFor(db.calls, 'entitlements').find((c) => c.method === 'upsert');
+    expect(upsert?.args[0]).toMatchObject({
+      status: 'active',
+      stripe_payment_intent_id: 'pi_1',
+      granted_at: '2026-01-01T00:00:00.000Z',
+      expires_at: '2027-01-01T00:00:00.000Z',
+    });
+  });
+
+  it('stays refunded when that charge was already refunded', async () => {
+    db = makeDb({
+      entitlements: {
+        error: null,
+        data: {
+          stripe_payment_intent_id: 'pi_1',
+          status: 'refunded',
+          granted_at: '2026-01-01T00:00:00.000Z',
+          expires_at: '2027-01-01T00:00:00.000Z',
+        },
+      },
+    });
+    createClientMock.mockImplementation(() => db.client);
+    constructEventAsync.mockResolvedValue(stripeEvent('checkout.session.completed', paidSession()));
+    const res = await invoke();
+    expect(res.status).toBe(200);
+    const upsert = callsFor(db.calls, 'entitlements').find((c) => c.method === 'upsert');
+    expect(upsert?.args[0]).toMatchObject({
+      status: 'refunded',
+      granted_at: '2026-01-01T00:00:00.000Z',
+      expires_at: '2027-01-01T00:00:00.000Z',
+    });
+  });
+
+  it('stays refunded when a refund event for this charge was recorded first', async () => {
+    db = makeDb({
+      stripe_events: { error: null, data: [{ event_id: 'evt_refund' }] },
+    });
+    createClientMock.mockImplementation(() => db.client);
+    constructEventAsync.mockResolvedValue(stripeEvent('checkout.session.completed', paidSession()));
+    const res = await invoke();
+    expect(res.status).toBe(200);
+    const upsert = callsFor(db.calls, 'entitlements').find((c) => c.method === 'upsert');
+    expect(upsert?.args[0]).toMatchObject({ status: 'refunded', stripe_payment_intent_id: 'pi_1' });
+  });
+
   it('does NOT grant when the session is unpaid', async () => {
     constructEventAsync.mockResolvedValue(
       stripeEvent('checkout.session.completed', {
@@ -290,6 +351,26 @@ describe('webhook: charge.refunded (revoke)', () => {
     const res = await invoke();
     expect(res.status).toBe(200);
     expect(callsFor(db.calls, 'entitlements')).toHaveLength(0);
+    expect(callsFor(db.calls, 'stripe_events').some((c) => c.method === 'update')).toBe(false);
+  });
+
+  it('records the payment intent of a full refund', async () => {
+    constructEventAsync.mockResolvedValue(
+      stripeEvent('charge.refunded', {
+        id: 'ch_1',
+        refunded: true,
+        payment_intent: { id: 'pi_expanded' },
+        metadata: { parent_id: 'parent_1' },
+      }),
+    );
+    const res = await invoke();
+    expect(res.status).toBe(200);
+    const ent = callsFor(db.calls, 'entitlements');
+    expect(
+      ent.some((c) => c.method === 'eq' && c.args[0] === 'stripe_payment_intent_id' && c.args[1] === 'pi_expanded'),
+    ).toBe(true);
+    const update = callsFor(db.calls, 'stripe_events').find((c) => c.method === 'update');
+    expect(update?.args[0]).toEqual({ payment_intent_id: 'pi_expanded' });
   });
 });
 
@@ -309,6 +390,24 @@ describe('webhook: charge.dispute.created (revoke)', () => {
     expect(
       ent.some((c) => c.method === 'eq' && c.args[0] === 'stripe_payment_intent_id' && c.args[1] === 'pi_1'),
     ).toBe(true);
+  });
+
+  it('revokes when the payment intent is an expanded object', async () => {
+    constructEventAsync.mockResolvedValue(
+      stripeEvent('charge.dispute.created', {
+        id: 'dp_2',
+        charge: 'ch_1',
+        payment_intent: { id: 'pi_obj' },
+      }),
+    );
+    const res = await invoke();
+    expect(res.status).toBe(200);
+    const ent = callsFor(db.calls, 'entitlements');
+    expect(
+      ent.some((c) => c.method === 'eq' && c.args[0] === 'stripe_payment_intent_id' && c.args[1] === 'pi_obj'),
+    ).toBe(true);
+    const update = callsFor(db.calls, 'stripe_events').find((c) => c.method === 'update');
+    expect(update?.args[0]).toEqual({ payment_intent_id: 'pi_obj' });
   });
 
   it('acks (200) a dispute with no usable reference instead of erroring forever', async () => {

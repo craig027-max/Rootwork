@@ -10,6 +10,7 @@ import { Button } from './components/Button';
 import { Card } from './components/Card';
 import { LegalLink } from './components/LegalLink';
 import { ROOTS } from '../data/roots';
+import { scholarIncludes } from '../core/scholarOffer';
 import { SINGLE_SCHOLAR } from '../core/singleScholar';
 
 // Display copy for the only plan. The charged amount is the Stripe Price behind
@@ -18,7 +19,6 @@ import { SINGLE_SCHOLAR } from '../core/singleScholar';
 const PLAN = {
   name: SINGLE_SCHOLAR.name,
   price: SINGLE_SCHOLAR.displayPrice,
-  blurb: `One student. All ${ROOTS.length} roots across every tier, plus the full Root Rush quiz.`,
   jewel: 'jade',
 };
 
@@ -67,6 +67,8 @@ export function Paywall() {
   const profile = useWondralStore((s) => s.profile);
   const entitlement = useWondralStore((s) => s.entitlement);
   const pendingCheckout = useWondralStore((s) => s.pendingCheckout);
+  const purchaseLookup = useWondralStore((s) => s.purchaseLookup);
+  const [checking, setChecking] = useState(false);
   // One tap, one checkout: a second tap while one is starting (or the browser is
   // still heading to Stripe) does nothing instead of racing a second session.
   const startingRef = useRef(false);
@@ -106,8 +108,48 @@ export function Paywall() {
 
   function signInPlain() {
     // A plain Sign in must not come back to this plan. Go Premium holds that.
-    useWondralStore.getState().clearPendingUpgrade();
+    // Already bought? is its own path.
+    const store = useWondralStore.getState();
+    store.clearPendingUpgrade();
+    store.clearPendingRestore();
     setView('auth');
+  }
+
+  function alreadyBought() {
+    const store = useWondralStore.getState();
+    store.setPurchaseLookup(null);
+    setError(null);
+    setInfo(null);
+    if (!signedIn) {
+      store.clearPendingUpgrade();
+      store.holdRestore();
+      store.openAuth('sign-in');
+      return;
+    }
+    void lookupPurchase();
+  }
+
+  async function lookupPurchase() {
+    const store = useWondralStore.getState();
+    const parentId = store.authUser?.id;
+    if (!parentId) return;
+    setChecking(true);
+    setError(null);
+    setInfo(null);
+    try {
+      const ent = await getEntitlement(parentId);
+      store.setEntitlement(ent);
+      if (isEntitlementActive(ent)) {
+        store.setPurchaseLookup('unlocked');
+        store.setView('dashboard');
+        return;
+      }
+      store.setPurchaseLookup('none');
+    } catch {
+      setError('Could not check this account. Try again in a moment.');
+    } finally {
+      setChecking(false);
+    }
   }
 
   async function buy() {
@@ -147,16 +189,22 @@ export function Paywall() {
       // or a second tab). Good news, not an error — refresh the entitlement into
       // the store so the app unlocks right here.
       if (res.error === 'already_entitled') {
-        setInfo('Good news — this account is already unlocked! Everything is open.');
         const latest = useWondralStore.getState();
         const parentId = latest.authUser?.id;
         if (parentId) {
           try {
-            latest.setEntitlement(await getEntitlement(parentId));
+            const ent = await getEntitlement(parentId);
+            latest.setEntitlement(ent);
+            if (isEntitlementActive(ent)) {
+              latest.setPurchaseLookup('unlocked');
+              latest.setView('dashboard');
+              return;
+            }
           } catch {
             // non-fatal — the notice + "Back to learning" still work
           }
         }
+        setInfo('Good news — this account is already unlocked! Everything is open.');
         return;
       }
       setError(messageFor(res.error));
@@ -223,6 +271,12 @@ export function Paywall() {
         </div>
       ) : null}
 
+      {purchaseLookup === 'none' ? (
+        <div className="ww-notice" role="status" data-screen="purchase-lookup">
+          No purchase is on this account yet.
+        </div>
+      ) : null}
+
       {error ? (
         <div className="ww-notice is-error" role="alert">
           {error}
@@ -233,14 +287,16 @@ export function Paywall() {
         <Card jewel={PLAN.jewel} className="ww-stack" interactive>
           <p className="ww-eyebrow">{PLAN.name}</p>
           <h2 className="text-gradient">{PLAN.price}</h2>
-          <p className="ww-muted" style={{ minHeight: 60 }}>
-            {PLAN.blurb}
-          </p>
+          <ul className="ww-includes" data-screen="scholar-includes">
+            {scholarIncludes(ROOTS.length).map((item) => (
+              <li key={item.id}>{item.text}</li>
+            ))}
+          </ul>
           {purchasesOpen ? (
             <Button
               jewel={PLAN.jewel}
               block
-              disabled={unavailable || busy || authStatus === 'loading'}
+              disabled={unavailable || busy || checking || authStatus === 'loading'}
               aria-busy={busy}
               onClick={() => void buy()}
             >
@@ -262,6 +318,9 @@ export function Paywall() {
             Sign in
           </Button>
         )}
+        <Button variant="ghost" disabled={checking} onClick={alreadyBought}>
+          {checking ? 'Checking this account…' : 'Already bought?'}
+        </Button>
         <Button variant="ghost" onClick={() => setView('grownups')}>
           Parent account
         </Button>

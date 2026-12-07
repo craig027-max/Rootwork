@@ -5,10 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { consume } = vi.hoisted(() => ({ consume: vi.fn() }));
 
-vi.mock('../core/checkout', () => ({
-  consumeCheckoutReturn: consume,
-  pollEntitlementUnlock: vi.fn(async () => false),
-}));
+vi.mock('../core/checkout', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../core/checkout')>();
+  return {
+    ...actual,
+    consumeCheckoutReturn: consume,
+    pollEntitlementUnlock: vi.fn(async () => false),
+    refreshEntitlementOnce: vi.fn(async () => false),
+  };
+});
 
 import { App } from './App';
 import { useWondralStore } from './store';
@@ -64,6 +69,10 @@ describe('checkout return converts a parent', () => {
   });
 
   it('opens the gated dashboard while the receipt is still on its way', async () => {
+    useWondralStore.setState({
+      authStatus: 'authenticated',
+      authUser: { id: 'parent', email: 'parent@example.com', isAnonymous: false },
+    });
     consume.mockReturnValue({ status: 'success', unlocked: Promise.resolve(false) });
     await show();
     expect(useWondralStore.getState().view).toBe('dashboard');
@@ -75,13 +84,26 @@ describe('checkout return converts a parent', () => {
     expect(document.body.textContent).not.toContain('4242');
   });
 
-  it('stays on home when checkout is cancelled, and says there was no charge', async () => {
+  it('asks a signed-out return to open the parent account, still behind the check', async () => {
+    consume.mockReturnValue({ status: 'success', unlocked: Promise.resolve(false) });
+    await show();
+    expect(useWondralStore.getState().view).toBe('auth');
+    expect(useWondralStore.getState().checkoutNotice).toBe('needs-sign-in');
+    expect(document.querySelector('[data-screen="parent-gate"]')).toBeTruthy();
+    expect(document.body.textContent).toContain('Payment received');
+    expect(document.body.textContent).toContain('parent who paid');
+    expect(document.body.textContent).not.toContain('$');
+    expect(document.querySelector('[data-screen="checkout-signin"]')).toBeNull();
+  });
+
+  it('returns to the plan behind the gate when checkout is cancelled, and says there was no charge', async () => {
     consume.mockReturnValue({ status: 'cancel' });
     await show();
-    expect(useWondralStore.getState().view).toBe('home');
+    expect(useWondralStore.getState().view).toBe('paywall');
     expect(useWondralStore.getState().checkoutNotice).toBe('cancelled');
     expect(document.body.textContent).toContain('haven’t been charged');
-    expect(document.querySelector('[data-screen="parent-gate"]')).toBeNull();
+    expect(document.querySelector('[data-screen="parent-gate"]')).toBeTruthy();
+    expect(document.querySelector('[data-screen="paywall"]')).toBeNull();
     expect(document.body.textContent).not.toContain('$');
   });
 });
