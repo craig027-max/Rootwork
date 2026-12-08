@@ -88,9 +88,15 @@ Do these in order. A test-mode card purchase now works with the flags still off.
    - [x] Code and tests. Checkout flags stay unset. No Stripe call. The Dec 6 test charge was not refunded.
    - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
 
+15. **Purchase screen smoke.** A signed test-mode `checkout.session.completed` writes one entitlement and one receipt, then a real screen walks the grown-up gate, that receipt, and adding the one student. No Stripe test key was available, so the Visa 4242 charge is a local stand-in. The stand-in answers only that payment-intent read and throws on any other request, so nothing called `api.stripe.com`. No price was created. Both checkout flags stay unset. The smoke page is not in the production build. Receipt `WW-XFEA-AAZW` was not changed.
+   - [x] Code: the real webhook, with Stripe’s signing code. The grant is `tier=single`, `seats=1`, `status=active`, about one year out. A second delivery is `duplicate` and does not write a second row. The receipt is $49.00, Visa, last 4 4242. Until that row exists the parent screen says the receipt will show here, with no price and no card. After it exists, the same screen shows the row behind the grown-up gate. Adding one student reaches the one-student cap. Start opens Home with no price and no buy button. A paid parent’s For grown-ups door asks the check again, then returns to that student and the receipt.
+   - [x] Screen, in Chrome, desktop and a 390px-wide phone: before the check the page says payment received and shows no price and no card. After the check, the parent dashboard shows Thompson Education Apps LLC, $49.00, Visa ****4242, and the receipt number the webhook wrote (`WW-QERK-MBEX` for this fixture session, not a Stripe charge). Adding Ada shows the one-student cap. Start opens Home as Ada, with For grown-ups and no price, no card, and no buy button. Buttons and inputs on that path were at least 44px at both widths. The page did not request `api.stripe.com` or `create-checkout-session`.
+   - [x] Live site, flags still off, Dec 8: `POST https://words.wondral.app/api/stripe/create-checkout-session` returned 403 `checkout_disabled`. `POST https://words.wondral.app/api/stripe/webhook` returned 400 `missing stripe-signature`. Home, /privacy, /terms, and /support returned 200.
+   - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
+
 ## Still only Craig
 
-Checkout stays off. The test-mode price, the webhook, the Pages secrets, the Supabase migrations, and one Visa 4242 purchase are in place. These are not:
+Checkout stays off. The test-mode price, the webhook, the Pages secrets, the Supabase migrations, one Visa 4242 purchase, and the local purchase screen smoke (step 15) are in place. The smoke did not call Stripe and did not change that purchase. These are not:
 
 - Finish the live Stripe account under Thompson Education Apps LLC (step 1). The sandbox used here is not that legal entity. Do not create a live price.
 - Set the shortened statement descriptor to `WW` (step 3). Until then a card line is `WONDRAL WO* WONDRAL WO`, not `WW*WONDRAL WORDS`.
