@@ -234,6 +234,27 @@
   gap: var(--space-4);
 }
 
+/* Two columns on a phone, one row from a tablet up. Labels stay on one line
+   so a short phone does not grow a second row off the bottom of the screen.
+   Every control stays at least 44px. */
+.ww-paywall-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+@media (min-width: 720px) {
+  .ww-paywall-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.ww-paywall-actions .btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 8px;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
 .ww-path {
   list-style: none;
   margin: 0;
@@ -478,6 +499,13 @@
 }
 .ww-profile-hint.is-none {
   color: var(--text-muted);
+}
+.ww-profile-hint.is-first {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  line-height: 1.4;
+  color: var(--text-secondary);
 }
 .ww-profile-hint.is-lapsed {
   color: var(--accent-coral, #ff8a6b);
@@ -835,6 +863,9 @@
     display: block;
   }
   .ww-profile-hint.is-lapsed {
+    display: block;
+  }
+  .ww-profile-hint.is-first {
     display: block;
   }
   .ww-hello.is-miss {
