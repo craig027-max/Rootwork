@@ -228,7 +228,7 @@ export function Paywall() {
   }, [pendingCheckout, purchasesOpen, unavailable, authStatus, profile, entitlement]);
 
   return (
-    <div className="ww-stack" data-screen="paywall" style={{ maxWidth: 760, margin: '0 auto' }}>
+    <div className="ww-stack ww-paywall" data-screen="paywall" style={{ maxWidth: 760, margin: '0 auto' }}>
       <div>
         <p className="ww-eyebrow">Unlock everything</p>
         <h1 className="text-gradient-hero">Go Premium</h1>
@@ -237,21 +237,6 @@ export function Paywall() {
           student for one year.
         </p>
       </div>
-
-      <ol className="ww-path" data-screen="parent-path">
-        {steps.map((step, index) => (
-          <li
-            key={step.id}
-            data-step={step.id}
-            data-state={step.state}
-            aria-current={step.state === 'now' ? 'step' : undefined}
-          >
-            <span className="ww-path-index">{`${index + 1}. `}</span>
-            <span className="ww-path-label">{`${step.label} `}</span>
-            <span className="ww-path-detail">{step.detail}</span>
-          </li>
-        ))}
-      </ol>
 
       {!purchasesOpen ? (
         <div className="ww-notice" role="status">
@@ -283,6 +268,9 @@ export function Paywall() {
         </div>
       ) : null}
 
+      {/* Price, then the next tap, then the agreement. The four steps stay on
+          the page. On a phone or a sideways tablet they used to sit under this
+          block, so Sign in and Back to learning started below the screen. */}
       <div className="ww-paywall-tiers">
         <Card jewel={PLAN.jewel} className="ww-stack" interactive>
           <p className="ww-eyebrow">{PLAN.name}</p>
@@ -306,13 +294,7 @@ export function Paywall() {
         </Card>
       </div>
 
-      <p className="ww-muted ww-legal-links">
-        <strong>Try the free starter set first. Paid plans are nonrefundable.</strong> One-time
-        payment for one year of access. It ends automatically. There is no renewal. By purchasing
-        you agree to the <LegalLink page="terms" /> and <LegalLink page="privacy" />.
-      </p>
-
-      <div className="ww-row">
+      <div className="ww-paywall-actions" data-screen="paywall-actions">
         {signedIn ? null : (
           <Button variant="ghost" onClick={signInPlain}>
             Sign in
@@ -328,6 +310,27 @@ export function Paywall() {
           Back to learning
         </Button>
       </div>
+
+      <p className="ww-muted ww-legal-links">
+        <strong>Try the free starter set first. Paid plans are nonrefundable.</strong> One-time
+        payment for one year of access. It ends automatically. There is no renewal. By purchasing
+        you agree to the <LegalLink page="terms" /> and <LegalLink page="privacy" />.
+      </p>
+
+      <ol className="ww-path" data-screen="parent-path">
+        {steps.map((step, index) => (
+          <li
+            key={step.id}
+            data-step={step.id}
+            data-state={step.state}
+            aria-current={step.state === 'now' ? 'step' : undefined}
+          >
+            <span className="ww-path-index">{`${index + 1}. `}</span>
+            <span className="ww-path-label">{`${step.label} `}</span>
+            <span className="ww-path-detail">{step.detail}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

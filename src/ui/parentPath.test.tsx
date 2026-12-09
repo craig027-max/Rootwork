@@ -165,6 +165,16 @@ describe('first launch reaches the plan', () => {
       'Back to learning',
     ]);
     for (const button of buttons) expect(button.className).not.toContain('btn-sm');
+    const actions = plan?.querySelector('[data-screen="paywall-actions"]');
+    const card = plan?.querySelector('.ww-paywall-tiers');
+    const legal = plan?.querySelector('.ww-legal-links');
+    expect(card && actions && legal && path).toBeTruthy();
+    expect(card!.compareDocumentPosition(actions!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(actions!.compareDocumentPosition(legal!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(legal!.compareDocumentPosition(path!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(plan?.textContent?.indexOf('$49 / year')).toBeLessThan(
+      plan?.textContent?.indexOf('Sign in') ?? -1,
+    );
 
     await clickText('Sign in');
     expect(useWondralStore.getState().view).toBe('auth');

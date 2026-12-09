@@ -30,7 +30,7 @@ export interface ProfileProgress {
 }
 
 /** Hint color — miss coral sits over banked jade so Geo is not a ✓. */
-export type ProfileHintKind = StreakKind | 'miss';
+export type ProfileHintKind = StreakKind | 'miss' | 'first';
 
 export interface ProfileHero {
   hello: string;
@@ -73,7 +73,10 @@ export function buildProfileProgress(
         : 'Welcome back';
 
   let hint: string | null = null;
-  if (kind === 'risk') {
+  if (firstRun) {
+    // No root meaning here. Bio stays unspoiled until the lesson.
+    hint = 'Word roots are the pieces inside big words.';
+  } else if (kind === 'risk') {
     hint = `Play today to keep your ${stats.streakCurrent}-day streak`;
   } else if (kind === 'lapsed') {
     const ended = endedStreakPhrase(stats.streakCurrent);
@@ -149,7 +152,7 @@ export function profileHeroForToday(
   return {
     hello: opts.pathDone ? 'Nice work' : vm.hello,
     hint: vm.hint,
-    hintKind: vm.streakKind,
+    hintKind: vm.firstRun ? 'first' : vm.streakKind,
     stats: vm.stats,
     celebrateBanked: vm.streakKind === 'banked',
   };

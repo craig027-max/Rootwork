@@ -94,9 +94,13 @@ Do these in order. A test-mode card purchase now works with the flags still off.
    - [x] Live site, flags still off, Dec 8: `POST https://words.wondral.app/api/stripe/create-checkout-session` returned 403 `checkout_disabled`. `POST https://words.wondral.app/api/stripe/webhook` returned 400 `missing stripe-signature`. Home, /privacy, /terms, and /support returned 200.
    - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
 
+16. **Plan on a phone and a sideways tablet.** A stranger opening the app sees that these are word roots, with no price and no meaning given away. The starter bed still says it is free. The wordmark and For grown-ups stay on screen. For grown-ups still walks the full set, then the grown-up check, then the plan. On the plan the $49 card and the next tap (Sign in, Already bought?, Parent account, Back to learning) sit above the agreement and the four steps, so a phone and a tablet in landscape show them without scrolling them off the screen. Each of those controls stays at least 44px. The refund sentences, the $49 price, and the plan name stay as they are. Both checkout flags stay unset.
+   - [x] Code and a screen test at a phone (390×844 and 375×667), a tablet portrait (834×1112), and a tablet landscape (1194×834). Checkout flags stay unset. No Stripe call.
+   - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
+
 ## Still only Craig
 
-Checkout stays off. The test-mode price, the webhook, the Pages secrets, the Supabase migrations, one Visa 4242 purchase, and the local purchase screen smoke (step 15) are in place. The smoke did not call Stripe and did not change that purchase. These are not:
+Checkout stays off. The test-mode price, the webhook, the Pages secrets, the Supabase migrations, one Visa 4242 purchase, and the local purchase screen smoke (step 15) are in place. The plan’s next tap fits a phone and a sideways tablet (step 16). The smoke did not call Stripe and did not change that purchase. These are not:
 
 - Finish the live Stripe account under Thompson Education Apps LLC (step 1). The sandbox used here is not that legal entity. Do not create a live price.
 - Set the shortened statement descriptor to `WW` (step 3). Until then a card line is `WONDRAL WO* WONDRAL WO`, not `WW*WONDRAL WORDS`.
