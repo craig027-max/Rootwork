@@ -57,7 +57,15 @@ export function TierMenu({
     else leadingModes.push(it);
   }
 
+  const seenIndex = useRef<number | null>(null);
   useEffect(() => {
+    // Stay put on the first paint, including Strict Mode's second effect run.
+    // Scrolling the Play bed into view on load pushed For grown-ups off a phone.
+    if (seenIndex.current === null || seenIndex.current === selectedIndex) {
+      seenIndex.current = selectedIndex;
+      return;
+    }
+    seenIndex.current = selectedIndex;
     rowRefs.current[selectedIndex]?.scrollIntoView({ block: 'nearest' });
   }, [selectedIndex]);
 

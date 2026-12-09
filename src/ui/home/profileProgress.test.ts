@@ -57,7 +57,12 @@ describe('buildProfileProgress — first run', () => {
   it('keeps the grow-your-first-root hello and hides dead chrome', () => {
     expect(vm.firstRun).toBe(true);
     expect(vm.hello).toBe('Grow your first root 🌱');
-    expect(vm.hint).toBeNull();
+    expect(vm.hint).toBe('Word roots are the pieces inside big words.');
+    expect(vm.hint).not.toMatch(/\$|Choose|Go Premium|Sign in/);
+    const bio = ROOTS.find((r) => r.root === 'Bio');
+    expect(bio?.mean).toBeTruthy();
+    expect(vm.hint?.toLowerCase()).not.toContain(bio!.mean.toLowerCase());
+    expect(profileHeroForToday(vm).hintKind).toBe('first');
     expect(vm.showXp).toBe(false);
     expect(vm.stats.map((s) => s.key)).toEqual(['roots']);
     expect(vm.stats[0]).toMatchObject({ value: '0', suffix: ` / ${ROOTS.length}` });
@@ -245,6 +250,8 @@ describe('Profile band wiring + phone layout', () => {
     expect(css).toMatch(/\.ww-profile-hint\.is-lapsed/);
     expect(phone).toMatch(/\.ww-profile-hint\.is-lapsed\s*\{[^}]*display:\s*block/);
     expect(phone).not.toMatch(/\.ww-profile-hint\.is-lapsed\s*\{[^}]*display:\s*none/);
+    expect(css).toMatch(/\.ww-profile-hint\.is-first/);
+    expect(phone).toMatch(/\.ww-profile-hint\.is-first\s*\{[^}]*display:\s*block/);
     expect(css).toMatch(/\.ww-hello\.is-miss/);
     expect(css).toMatch(/\.ww-profile\.is-miss \.ww-stat\.streak/);
     expect(phone).toMatch(/\.ww-profile-hint\.is-miss\s*\{[^}]*display:\s*block/);

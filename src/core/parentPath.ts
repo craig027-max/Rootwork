@@ -30,7 +30,8 @@ export interface PathStep {
 }
 
 /**
- * The four beats on the plan screen. The price stays on the plan card.
+ * The four beats on the plan screen. The price stays on the plan card,
+ * above these steps, so a phone still shows the price and the next tap.
  * Checkout stays closed until both checkout flags are the string `true`.
  */
 export function paywallPath(purchasesOpen: boolean): PathStep[] {
