@@ -197,26 +197,34 @@ export const PENDING_CHECKOUT_KEY = 'wondral:pendingCheckout:v1';
 export const PENDING_RESTORE_KEY = 'wondral:pendingRestore:v1';
 
 /**
- * The activation code a grown-up typed on /redeem before signing in. Kept in
+ * The activation code and order email a grown-up typed on /redeem before signing in. Kept in
  * this tab only (sessionStorage) so the code survives sign-in and consent.
  * Home, the logo, and sign-out drop it.
  */
 export const PENDING_REDEEM_KEY = 'wondral:pendingRedeem:v1';
 
-function readPendingRedeem(): string | null {
+function readPendingRedeem(): { code: string; email: string } | null {
   try {
-    const v = globalThis.sessionStorage?.getItem(PENDING_REDEEM_KEY);
-    return v && v.length <= 64 ? v : null;
+    const raw = globalThis.sessionStorage?.getItem(PENDING_REDEEM_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { code?: unknown; email?: unknown };
+    const code = typeof v.code === 'string' ? v.code.slice(0, 64) : '';
+    const email = typeof v.email === 'string' ? v.email.slice(0, 254) : '';
+    return code || email ? { code, email } : null;
   } catch {
     return null;
   }
 }
 
-function writePendingRedeem(code: string | null): void {
+function writePendingRedeem(held: { code: string; email: string } | null): void {
   try {
     if (!globalThis.sessionStorage) return;
-    if (code) sessionStorage.setItem(PENDING_REDEEM_KEY, code.slice(0, 64));
-    else sessionStorage.removeItem(PENDING_REDEEM_KEY);
+    if (held && (held.code || held.email)) {
+      sessionStorage.setItem(
+        PENDING_REDEEM_KEY,
+        JSON.stringify({ code: held.code.slice(0, 64), email: held.email.slice(0, 254) }),
+      );
+    } else sessionStorage.removeItem(PENDING_REDEEM_KEY);
   } catch {
     // private mode / blocked storage
   }
@@ -486,9 +494,13 @@ interface WondralStore {
    */
   pendingRestore: boolean;
   holdRestore: () => void;
-  /** The code typed on /redeem while signed out. Survives sign-in and consent. */
+  /** The code and order email typed on /redeem while signed out. Survive sign-in and consent. */
   pendingRedeemCode: string | null;
-  holdRedeem: (code: string) => void;
+  pendingRedeemEmail: string | null;
+  holdRedeem: (code: string, email?: string) => void;
+  /** The token from an emailed /redeem?confirm= link. In memory only; the page uses it once. */
+  confirmToken: string | null;
+  setConfirmToken: (token: string | null) => void;
   clearPendingRedeem: () => void;
   /** Back to /redeem (or consent first) after sign-in. True when it chose the next screen. */
   resumePendingRedeem: () => boolean;
@@ -616,6 +628,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       pendingCheckout: v === 'home' ? false : s.pendingCheckout,
       pendingRestore: v === 'home' ? false : s.pendingRestore,
       pendingRedeemCode: v === 'home' ? null : s.pendingRedeemCode,
+      pendingRedeemEmail: v === 'home' ? null : s.pendingRedeemEmail,
       purchaseLookup: v === 'home' ? null : s.purchaseLookup,
       authIntent: v === 'auth' ? s.authIntent : 'sign-in',
     });
@@ -674,19 +687,22 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
   },
   purchaseLookup: null,
   setPurchaseLookup: (result) => set({ purchaseLookup: result }),
-  pendingRedeemCode: readPendingRedeem(),
-  holdRedeem: (code) => {
-    const trimmed = code.trim().slice(0, 64);
-    writePendingRedeem(trimmed || null);
-    set({ pendingRedeemCode: trimmed || null });
+  pendingRedeemCode: readPendingRedeem()?.code || null,
+  pendingRedeemEmail: readPendingRedeem()?.email || null,
+  confirmToken: null,
+  setConfirmToken: (token) => set({ confirmToken: token }),
+  holdRedeem: (code, email = '') => {
+    const held = { code: code.trim().slice(0, 64), email: email.trim().slice(0, 254) };
+    writePendingRedeem(held);
+    set({ pendingRedeemCode: held.code || null, pendingRedeemEmail: held.email || null });
   },
   clearPendingRedeem: () => {
     writePendingRedeem(null);
-    set({ pendingRedeemCode: null });
+    set({ pendingRedeemCode: null, pendingRedeemEmail: null });
   },
   resumePendingRedeem: () => {
     const s = get();
-    if (!s.pendingRedeemCode || s.authStatus !== 'authenticated') return false;
+    if (!(s.pendingRedeemCode || s.pendingRedeemEmail) || s.authStatus !== 'authenticated') return false;
     if (s.view === 'privacy' || s.view === 'terms' || s.view === 'support') return false;
     // A code is redeemed by a consented parent account. Consent comes first.
     get().setView(s.profile?.role === 'parent' ? 'redeem' : 'consent');
@@ -775,6 +791,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       pendingCheckout: false,
       pendingRestore: false,
       pendingRedeemCode: null,
+      pendingRedeemEmail: null,
       purchaseLookup: null,
     });
     writePendingUpgrade(false);
@@ -878,6 +895,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       pendingCheckout: false,
       pendingRestore: false,
       pendingRedeemCode: null,
+      pendingRedeemEmail: null,
       purchaseLookup: null,
     });
   },

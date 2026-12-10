@@ -1,15 +1,26 @@
 #!/usr/bin/env node
 /**
- * Generate a batch of activation codes for one approved order.
+ * Generate activation codes for approved MyScholarShop / Step Up orders.
+ * One code per family. Each code is tied to that family's primary Step Up email.
  *
- *   node scripts/codes/generate.mjs --order MSS-12345 --count 25 --project-ref <ref> \
- *     [--redeem-by 2027-06-30] [--out ./codes-MSS-12345.csv] [--dry-run]
+ *   node scripts/codes/generate.mjs --input families.csv --project-ref <ref> \
+ *     [--redeem-by 2027-06-30] [--out ./codes-<batch>.csv] [--dry-run]
+ *
+ *   node scripts/codes/generate.mjs --order MSS-12345 --emails emails.txt --project-ref <ref>
+ *
+ * Input (one code per row):
+ *   --input   CSV with a header row containing order_id and email.
+ *   --emails  A text file, one email per line (# comments and blank lines are
+ *             skipped), all for the one --order.
+ *   --count   Optional check: must equal the number of rows.
  *
  * Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the environment, and
  * --project-ref must match the project in SUPABASE_URL (a guard against
- * pointing at the wrong database). Stores only sha256 hashes. Writes the
- * plaintext codes ONCE to a local CSV (mode 600) for a person to send.
- * It never sends email. See docs/activation-codes.md.
+ * pointing at the wrong database). Stores only hashes (the code, and the email
+ * per code). Writes the plaintext codes ONCE to a local CSV (mode 600) with
+ * the emails, for a person to send. It never sends email.
+ *
+ * Redeem-by defaults to the issue date plus 12 months. --redeem-by overrides it.
  *
  * Node 22.18+ (imports the shared TypeScript module directly).
  */
@@ -19,8 +30,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   CODE_TERM_MONTHS,
+  activationEmailHash,
+  defaultRedeemBy,
   generateActivationCode,
   normalizeActivationCode,
+  normalizeEmail,
   sha256Hex,
 } from '../../src/core/activationCode.ts';
 
@@ -37,6 +51,8 @@ export function parseArgs(argv) {
       return v;
     };
     if (a === '--order') out.order = next();
+    else if (a === '--emails') out.emails = next();
+    else if (a === '--input') out.input = next();
     else if (a === '--count') out.count = Number(next());
     else if (a === '--redeem-by') out.redeemBy = next();
     else if (a === '--out') out.out = next();
@@ -44,9 +60,11 @@ export function parseArgs(argv) {
     else if (a === '--dry-run') out.dryRun = true;
     else throw new Error(`unknown argument ${a}`);
   }
-  if (!out.order || !ORDER_RE.test(out.order)) throw new Error('--order is required (letters, digits, . _ : -)');
-  if (!Number.isInteger(out.count) || out.count < 1 || out.count > MAX_COUNT) {
-    throw new Error(`--count must be a whole number from 1 to ${MAX_COUNT}`);
+  if (out.input && (out.emails || out.order)) throw new Error('use either --input, or --order with --emails');
+  if (!out.input && !(out.order && out.emails)) throw new Error('give --input <csv>, or --order <id> with --emails <file>');
+  if (out.order !== undefined && !ORDER_RE.test(out.order)) throw new Error('--order may use letters, digits, . _ : - only');
+  if (out.count !== undefined && (!Number.isInteger(out.count) || out.count < 1)) {
+    throw new Error('--count must be a whole number of 1 or more');
   }
   if (out.redeemBy !== undefined) out.redeemBy = parseRedeemBy(out.redeemBy);
   return out;
@@ -61,6 +79,11 @@ export function parseRedeemBy(value) {
   return d.toISOString();
 }
 
+/** The deadline a batch gets without --redeem-by: the issue date plus 12 months. */
+export function redeemByFor(args, issuedAt = new Date()) {
+  return args.redeemBy ?? defaultRedeemBy(issuedAt).toISOString();
+}
+
 /** The project ref in https://<ref>.supabase.co, or null. */
 export function projectRefOf(url) {
   try {
@@ -72,23 +95,84 @@ export function projectRefOf(url) {
   }
 }
 
+/** Split one CSV line, honoring double quotes. */
+function splitCsvLine(line) {
+  const cells = [];
+  let cur = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else cur += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') {
+      cells.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  cells.push(cur);
+  return cells.map((c) => c.trim());
+}
+
+/** [{ order, email }] from either input shape. Throws a line-numbered error on bad rows. */
+export function parseFamilies(args, text) {
+  const rows = [];
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  if (args.input) {
+    const header = splitCsvLine(lines[0] ?? '').map((h) => h.toLowerCase());
+    const oi = header.indexOf('order_id');
+    const ei = header.indexOf('email');
+    if (oi < 0 || ei < 0) throw new Error('the CSV needs a header row with order_id and email');
+    for (let n = 1; n < lines.length; n++) {
+      if (!lines[n].trim()) continue;
+      const cells = splitCsvLine(lines[n]);
+      rows.push(checkRow(cells[oi] ?? '', cells[ei] ?? '', n + 1));
+    }
+  } else {
+    for (let n = 0; n < lines.length; n++) {
+      const line = lines[n].trim();
+      if (!line || line.startsWith('#')) continue;
+      rows.push(checkRow(args.order, line, n + 1));
+    }
+  }
+  if (rows.length === 0) throw new Error('no families found in the input');
+  if (rows.length > MAX_COUNT) throw new Error(`at most ${MAX_COUNT} codes per run`);
+  if (args.count !== undefined && args.count !== rows.length) {
+    throw new Error(`--count ${args.count} does not match ${rows.length} row(s) in the input`);
+  }
+  return rows;
+}
+
+function checkRow(order, rawEmail, line) {
+  if (!ORDER_RE.test(order)) throw new Error(`line ${line}: order_id missing or has odd characters`);
+  const email = normalizeEmail(rawEmail);
+  if (!email) throw new Error(`line ${line}: not a valid email address`);
+  return { order, email };
+}
+
 /** Fresh, distinct codes with their hashes and the rows to insert. */
-export async function buildBatch({ order, count, redeemBy = null, batchId = randomUUID(), random }) {
+export async function buildBatch({ families, redeemBy, batchId = randomUUID(), random }) {
   const seen = new Set();
   const items = [];
-  while (items.length < count) {
-    const code = generateActivationCode(random);
-    if (seen.has(code)) continue;
+  for (const fam of families) {
+    let code;
+    do code = generateActivationCode(random);
+    while (seen.has(code));
     seen.add(code);
     const codeHash = await sha256Hex(normalizeActivationCode(code));
-    items.push({ code, codeHash });
+    items.push({ ...fam, code, codeHash, emailHash: await activationEmailHash(codeHash, fam.email) });
   }
   return {
     batchId,
     items,
     rows: items.map((it) => ({
       code_hash: it.codeHash,
-      order_id: order,
+      email_hash: it.emailHash,
+      order_id: it.order,
       batch_id: batchId,
       redeem_by: redeemBy,
     })),
@@ -97,11 +181,11 @@ export async function buildBatch({ order, count, redeemBy = null, batchId = rand
 
 const csvCell = (v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
-export function toCsv(order, items, redeemBy) {
-  const lines = ['order_id,code,redeem_by,license'];
+export function toCsv(items, redeemBy) {
+  const lines = ['order_id,email,code,redeem_by,license'];
   for (const it of items) {
     lines.push(
-      [order, it.code, redeemBy ?? '', `${CODE_TERM_MONTHS} months from redemption`].map(csvCell).join(','),
+      [it.order, it.email, it.code, redeemBy, `${CODE_TERM_MONTHS} months from confirmation`].map(csvCell).join(','),
     );
   }
   return lines.join('\n') + '\n';
@@ -116,11 +200,13 @@ export function toCsv(order, items, redeemBy) {
 export async function run(argv, env, deps) {
   const args = parseArgs(argv);
   const log = deps.log ?? console.log;
+  const families = parseFamilies(args, await deps.readFile(args.input ?? args.emails));
+  const redeemBy = redeemByFor(args, deps.now?.() ?? new Date());
   if (args.dryRun) {
-    const sample = await buildBatch({ order: args.order, count: Math.min(3, args.count) });
-    log(`Dry run: would create ${args.count} code(s) for order ${args.order}. Nothing stored, no file written.`);
+    const sample = await buildBatch({ families: families.slice(0, 3), redeemBy });
+    log(`Dry run: would create ${families.length} code(s). Redeem-by ${redeemBy}. Nothing stored, no file written.`);
     log(`Example format (not stored, not valid): ${sample.items.map((i) => i.code).join(', ')}`);
-    return { dryRun: true };
+    return { dryRun: true, count: families.length, redeemBy };
   }
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set (values are never printed)');
@@ -130,12 +216,12 @@ export async function run(argv, env, deps) {
     throw new Error('--project-ref must match the project in SUPABASE_URL');
   }
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const out = path.resolve(args.out ?? `codes-${args.order}-${stamp}.csv`);
+  const out = path.resolve(args.out ?? `codes-${stamp}.csv`);
   const pending = `${out}.pending`;
   if ((await deps.exists(out)) || (await deps.exists(pending))) throw new Error(`${out} already exists`);
 
-  const batch = await buildBatch({ order: args.order, count: args.count, redeemBy: args.redeemBy ?? null });
-  await deps.writeFile(pending, toCsv(args.order, batch.items, args.redeemBy ?? null));
+  const batch = await buildBatch({ families, redeemBy });
+  await deps.writeFile(pending, toCsv(batch.items, redeemBy));
   try {
     await deps.insert(batch.rows);
   } catch (err) {
@@ -143,15 +229,16 @@ export async function run(argv, env, deps) {
     throw new Error(`insert failed, no codes created: ${err?.message ?? err}`);
   }
   await deps.rename(pending, out);
-  log(`Created ${batch.items.length} code(s) for order ${args.order} (batch ${batch.batchId}) in project ${ref}.`);
-  log(`Plaintext codes are in ${out} — the only copy. Send them, then delete the file.`);
-  return { out, batchId: batch.batchId, count: batch.items.length };
+  log(`Created ${batch.items.length} code(s) (batch ${batch.batchId}) in project ${ref}. Redeem-by ${redeemBy}.`);
+  log(`Plaintext codes and emails are in ${out} — the only copy. Send them, then delete the file.`);
+  return { out, batchId: batch.batchId, count: batch.items.length, redeemBy };
 }
 
 async function main() {
   const { createClient } = await import('@supabase/supabase-js');
   const env = process.env;
   await run(process.argv.slice(2), env, {
+    readFile: (p) => fs.readFile(p, 'utf8'),
     exists: (p) => fs.access(p).then(() => true, () => false),
     writeFile: (p, data) => fs.writeFile(p, data, { mode: 0o600, flag: 'wx' }),
     rename: (a, b) => fs.rename(a, b),

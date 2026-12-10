@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   CODE_ALPHABET,
+  activationEmailHash,
   codeLicenseExpiry,
+  decideConfirm,
+  decideStart,
+  defaultRedeemBy,
   generateActivationCode,
+  generateConfirmToken,
   hashActivationCode,
+  isConfirmToken,
   normalizeActivationCode,
+  normalizeEmail,
   sha256Hex,
 } from './activationCode';
 
@@ -77,5 +84,81 @@ describe('codeLicenseExpiry', () => {
 
   it('handles other month lengths', () => {
     expect(codeLicenseExpiry(new Date('2027-03-31T00:00:00.000Z'), 1).toISOString()).toBe('2027-04-30T00:00:00.000Z');
+  });
+});
+
+describe('email-plus helpers', () => {
+  it('normalizes the order email: trimmed and lowercased', () => {
+    expect(normalizeEmail('  Family@Example.COM ')).toBe('family@example.com');
+    for (const bad of ['', 'a@b', 'no-at.example.com', 'a b@c.com', 'a@b@c.com', '<x>@y.com', 42, null, 'a'.repeat(250) + '@x.com']) {
+      expect(normalizeEmail(bad)).toBeNull();
+    }
+  });
+
+  it('hashes the email per code, the same however it was typed', async () => {
+    const codeA = await sha256Hex('WW7KQ3MZ9TPXRA');
+    const codeB = await sha256Hex('WW2345ABCDEFGH');
+    const h = await activationEmailHash(codeA, 'family@example.com');
+    expect(h).toMatch(/^[0-9a-f]{64}$/);
+    expect(await activationEmailHash(codeA, '  FAMILY@example.com ')).toBe(h);
+    expect(await activationEmailHash(codeB, 'family@example.com')).not.toBe(h);
+    expect(await activationEmailHash(codeA, 'other@example.com')).not.toBe(h);
+    expect(await activationEmailHash(codeA, 'nope')).toBeNull();
+    expect(h).not.toContain('family');
+  });
+
+  it('makes 43-character base64url tokens that never repeat', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 500; i++) {
+      const t = generateConfirmToken();
+      expect(isConfirmToken(t)).toBe(true);
+      seen.add(t);
+    }
+    expect(seen.size).toBe(500);
+    expect(isConfirmToken('short')).toBe(false);
+    expect(isConfirmToken('+'.repeat(43))).toBe(false);
+    expect(generateConfirmToken((n) => new Uint8Array(n).fill(255))).toBe('_'.repeat(42) + '8');
+  });
+});
+
+describe('defaultRedeemBy', () => {
+  it('is the issue date plus 12 calendar months', () => {
+    expect(defaultRedeemBy(new Date('2026-12-10T03:00:00.000Z')).toISOString()).toBe('2027-12-10T03:00:00.000Z');
+    expect(defaultRedeemBy(new Date('2028-02-29T10:00:00.000Z')).toISOString()).toBe('2029-02-28T10:00:00.000Z');
+    expect(defaultRedeemBy(new Date('2026-12-31T23:59:59.000Z')).toISOString()).toBe('2027-12-31T23:59:59.000Z');
+  });
+});
+
+describe('decideStart and decideConfirm (reference for the SQL)', () => {
+  const now = new Date('2027-01-15T14:30:00.000Z');
+  const code = { email_hash: 'h', redeemed_at: null, revoked_at: null, redeem_by: null };
+  const base = { emailHash: 'h', userId: 'u1', open: null, activeUntil: null, hasActiveLicense: false, now };
+
+  it('checks in order: unknown, email, used, revoked, expired, held, licensed, too soon', () => {
+    expect(decideStart({ ...base, code: null }).status).toBe('unknown');
+    expect(decideStart({ ...base, code: { ...code, redeemed_at: 'x' }, emailHash: 'zz' }).status).toBe('email_mismatch');
+    expect(decideStart({ ...base, code: { ...code, redeemed_at: 'x' } }).status).toBe('used');
+    expect(decideStart({ ...base, code: { ...code, revoked_at: 'x' } }).status).toBe('revoked');
+    expect(decideStart({ ...base, code: { ...code, redeem_by: '2027-01-15T14:30:00.000Z' } }).status).toBe('expired');
+    const open = { user_id: 'u2', created_at: '2027-01-15T14:00:00.000Z', expires_at: '2027-01-16T14:00:00.000Z', used_at: null, cancelled_at: null };
+    expect(decideStart({ ...base, code, open }).status).toBe('in_progress');
+    expect(decideStart({ ...base, code, open: { ...open, expires_at: '2027-01-15T14:30:00.000Z' } }).status).toBe('pending');
+    expect(decideStart({ ...base, code, hasActiveLicense: true, activeUntil: 'z' })).toEqual({ status: 'already_active', expires_at: 'z' });
+    expect(decideStart({ ...base, code, open: { ...open, user_id: 'u1', created_at: '2027-01-15T14:29:30.000Z' } }).status).toBe('rate_limited');
+    expect(decideStart({ ...base, code })).toEqual({ status: 'pending', expires_at: '2027-01-16T14:30:00.000Z' });
+  });
+
+  it('confirm: invalid, used, expired or replaced, then the code checks, then 12 months', () => {
+    const conf = { user_id: 'u1', created_at: '2027-01-15T14:00:00.000Z', expires_at: '2027-01-16T14:00:00.000Z', used_at: null, cancelled_at: null };
+    const args = { confirmation: conf, code, activeUntil: null, hasActiveLicense: false, now };
+    expect(decideConfirm({ ...args, confirmation: null }).status).toBe('link_invalid');
+    expect(decideConfirm({ ...args, confirmation: { ...conf, used_at: 'x' } }).status).toBe('link_used');
+    expect(decideConfirm({ ...args, confirmation: { ...conf, cancelled_at: 'x' } }).status).toBe('link_expired');
+    expect(decideConfirm({ ...args, confirmation: { ...conf, expires_at: '2027-01-15T14:30:00.000Z' } }).status).toBe('link_expired');
+    expect(decideConfirm({ ...args, code: { ...code, redeemed_at: 'x' } }).status).toBe('used');
+    expect(decideConfirm({ ...args, code: { ...code, revoked_at: 'x' } }).status).toBe('revoked');
+    expect(decideConfirm({ ...args, code: { ...code, redeem_by: '2027-01-15T14:00:00.000Z' } }).status).toBe('expired');
+    expect(decideConfirm({ ...args, hasActiveLicense: true }).status).toBe('already_active');
+    expect(decideConfirm(args)).toEqual({ status: 'redeemed', expires_at: '2028-01-15T14:30:00.000Z' });
   });
 });
