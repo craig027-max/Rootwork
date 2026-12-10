@@ -5,7 +5,7 @@
  * number, amounts, card brand, last 4). The parent dashboard prints that row.
  * The labeled sample in receiptSample.ts stays off every screen.
  *
- * There is no monthly plan. The item is the annual single-student subscription.
+ * There is no monthly plan. The item is the prepaid one-year Single Scholar license (no auto-renew).
  * Seller lines are the company name and the support address — never a mailing
  * address or an EIN.
  */

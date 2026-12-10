@@ -13,7 +13,7 @@ export const SINGLE_SCHOLAR = {
   currency: 'usd',
   termYears: 1,
   displayPrice: '$49 / year',
-  item: 'Wondral Words — 1-year single-student educational software subscription',
+  item: 'Wondral Words — Single Scholar one-year license, no auto-renew',
 } as const;
 
 /** True when a retrieved Stripe Price is the Single Scholar charge. */

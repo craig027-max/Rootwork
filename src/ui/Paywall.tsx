@@ -303,6 +303,9 @@ export function Paywall() {
         <Button variant="ghost" disabled={checking} onClick={alreadyBought}>
           {checking ? 'Checking this account…' : 'Already bought?'}
         </Button>
+        <Button variant="ghost" onClick={() => setView('redeem')}>
+          Have a code?
+        </Button>
         <Button variant="ghost" onClick={() => setView('grownups')}>
           Parent account
         </Button>

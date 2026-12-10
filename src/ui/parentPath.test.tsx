@@ -163,6 +163,7 @@ describe('first launch reaches the plan', () => {
     expect(buttons.map((button) => button.textContent)).toEqual([
       'Sign in',
       'Already bought?',
+      'Have a code?',
       'Parent account',
       'Back to learning',
     ]);

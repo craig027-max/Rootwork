@@ -40,7 +40,7 @@ export function AuthScreen() {
     const s = useWondralStore.getState();
     // Home would drop a Go Premium or Already bought? request. The profile
     // load continues it. A paid return stays put until the grant is read.
-    if (s.pendingUpgrade || s.pendingRestore) return;
+    if (s.pendingUpgrade || s.pendingRestore || s.pendingRedeemCode) return;
     if (
       s.checkoutNotice === 'needs-sign-in' ||
       s.checkoutNotice === 'unlocking' ||

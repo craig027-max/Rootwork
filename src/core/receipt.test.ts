@@ -30,7 +30,7 @@ describe('receipt from a checkout record', () => {
     expect(text).toContain(SELLER_BRAND);
     expect(text).not.toMatch(/rootwork/i);
     expect(SINGLE_STUDENT_ANNUAL_ITEM).toBe(
-      'Wondral Words — 1-year single-student educational software subscription',
+      'Wondral Words — Single Scholar one-year license, no auto-renew',
     );
     expect(text).toContain('Receipt RW-1001');
     expect(text).toContain(`Item ${SINGLE_STUDENT_ANNUAL_ITEM}`);

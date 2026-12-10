@@ -7,6 +7,7 @@ describe('viewForPath', () => {
     expect(viewForPath('/privacy')).toBe('privacy');
     expect(viewForPath('/terms')).toBe('terms');
     expect(viewForPath('/support')).toBe('support');
+    expect(viewForPath('/redeem')).toBe('redeem');
   });
 
   it('tolerates trailing slashes (Cloudflare Pages can serve either)', () => {
@@ -25,7 +26,7 @@ describe('viewForPath', () => {
 
 describe('pathForView', () => {
   it('is the inverse of viewForPath for routed views', () => {
-    for (const view of ['privacy', 'terms', 'support'] as AppView[]) {
+    for (const view of ['privacy', 'terms', 'support', 'redeem'] as AppView[]) {
       expect(viewForPath(pathForView(view)!)).toBe(view);
     }
   });

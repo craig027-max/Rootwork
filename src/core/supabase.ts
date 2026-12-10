@@ -64,7 +64,8 @@ export type Entitlement = {
   tier: EntitlementTier;
   seats: number;
   status: EntitlementStatus;
-  source: 'stripe' | 'pep' | 'manual';
+  /** 'code' = a prepaid activation code (see docs/activation-codes.md). */
+  source: 'stripe' | 'pep' | 'manual' | 'code';
   stripe_customer_id: string | null;
   stripe_payment_intent_id: string | null;
   granted_at: string;

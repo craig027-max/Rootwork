@@ -53,6 +53,9 @@ export function Grownups() {
         <Button variant="ghost" onClick={() => setView('report')}>
           Progress report
         </Button>
+        <Button variant="ghost" onClick={() => setView('redeem')}>
+          Have a code?
+        </Button>
       </div>
       <p className="ww-muted ww-legal-links">
         <LegalLink page="privacy">Privacy</LegalLink>

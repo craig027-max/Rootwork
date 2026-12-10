@@ -17,6 +17,7 @@ const GROWNUP_VIEWS: ReadonlySet<AppView> = new Set([
   'privacy',
   'terms',
   'support',
+  'redeem',
 ]);
 
 /**
@@ -31,6 +32,7 @@ const GATED_VIEWS: ReadonlySet<AppView> = new Set([
   'paywall',
   'dashboard',
   'report',
+  'redeem',
 ]);
 
 export function isGrownupArea(view: AppView): boolean {

@@ -205,7 +205,7 @@ describe('create-checkout-session: session creation', () => {
           metadata: { parent_id: 'parent_1', tier: 'single' },
           statement_descriptor_suffix: 'WONDRAL WORDS',
           description:
-            'Wondral Words — 1-year single-student educational software subscription',
+            'Wondral Words — Single Scholar one-year license, no auto-renew',
         },
       }),
     );
