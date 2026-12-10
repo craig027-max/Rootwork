@@ -8,6 +8,7 @@ import {
   pollEntitlementUnlock,
   refreshEntitlementOnce,
 } from '../core/checkout';
+import { consumeConfirmLink } from '../core/redeem';
 import { isEntitlementActive } from '../core/entitlement';
 import { needsParentGate, PARENT_GATE_MS } from '../core/parentGate';
 import { Home } from '../ui/Home';
@@ -174,6 +175,15 @@ export function App() {
     setView('dashboard');
     void ret.unlocked.then((ok) => applyUnlockResult(ok));
   }, [setCheckoutNotice, setView]);
+
+  // An emailed activation link (/redeem?confirm=...): keep the token in memory,
+  // strip it from the address bar, and open /redeem (behind the grown-up check).
+  useEffect(() => {
+    const token = consumeConfirmLink();
+    if (!token) return;
+    useWondralStore.getState().setConfirmToken(token);
+    setView('redeem');
+  }, [setView]);
 
   function retryUnlock() {
     setCheckoutNotice('unlocking');

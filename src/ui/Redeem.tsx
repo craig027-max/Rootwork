@@ -1,35 +1,66 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useWondralStore } from '../app/store';
 import { useOnline } from '../app/hooks';
 import { getEntitlement } from '../core/entitlement';
-import { redeemActivationCode, redeemMessage } from '../core/redeem';
+import { confirmActivation, redeemMessage, startActivation } from '../core/redeem';
 import type { RedeemResult } from '../core/activationCode';
 import { Button } from './components/Button';
-
-type Shown = RedeemResult | null;
 
 /**
  * Grown-up page for a prepaid activation code (MyScholarShop / Step Up).
  * Behind the parent gate like the plan, and linked only from the grown-up
- * area. No price, no checkout. A signed-out grown-up can type the code first;
- * it is kept through sign-in and consent.
+ * area. No price, no checkout. Two steps (email-plus consent):
+ *   1. type the code and the order's email  -> "Check your email"
+ *   2. open the emailed link (/redeem?confirm=...) -> the seat is granted
+ * A signed-out grown-up can type both first; they are kept through sign-in and
+ * consent. Opening the link needs no sign-in: the seat goes to the account
+ * that did step 1.
  */
 export function Redeem() {
   const authStatus = useWondralStore((s) => s.authStatus);
   const authUser = useWondralStore((s) => s.authUser);
   const setView = useWondralStore((s) => s.setView);
+  const confirmToken = useWondralStore((s) => s.confirmToken);
   const online = useOnline();
   const [code, setCode] = useState(() => useWondralStore.getState().pendingRedeemCode ?? '');
+  const [email, setEmail] = useState(() => useWondralStore.getState().pendingRedeemEmail ?? '');
   const [busy, setBusy] = useState(false);
-  const [shown, setShown] = useState<Shown>(null);
+  const [shown, setShown] = useState<RedeemResult | null>(null);
+  const [sentTo, setSentTo] = useState('');
+  const [confirming, setConfirming] = useState(false);
   const signedIn = authStatus === 'authenticated' && Boolean(authUser && !authUser.isAnonymous);
   const needsSignIn = !signedIn && authStatus !== 'loading';
+
+  // An emailed link was opened: use it once, right away, signed in or not.
+  const usedToken = useRef<string | null>(null);
+  useEffect(() => {
+    if (!confirmToken || usedToken.current === confirmToken) return;
+    usedToken.current = confirmToken;
+    const token = confirmToken;
+    useWondralStore.getState().setConfirmToken(null);
+    setConfirming(true);
+    void confirmActivation(token).then(async (result) => {
+      setShown(result);
+      setConfirming(false);
+      if (result.status === 'redeemed' || result.status === 'already_active') {
+        const store = useWondralStore.getState();
+        const parentId = store.authUser && !store.authUser.isAnonymous ? store.authUser.id : null;
+        if (parentId) {
+          try {
+            store.setEntitlement(await getEntitlement(parentId));
+          } catch {
+            // The license is saved server-side; the next load picks it up.
+          }
+        }
+      }
+    });
+  }, [confirmToken]);
 
   function goSignIn(mode: 'sign-in' | 'sign-up') {
     const store = useWondralStore.getState();
     store.clearPendingUpgrade();
     store.clearPendingRestore();
-    store.holdRedeem(code);
+    store.holdRedeem(code, email);
     store.openAuth(mode);
   }
 
@@ -40,41 +71,34 @@ export function Redeem() {
       goSignIn('sign-in');
       return;
     }
-    if (!code.trim()) return;
+    if (!code.trim() || !email.trim()) return;
     setBusy(true);
     setShown(null);
     try {
-      const result = await redeemActivationCode(code);
+      const result = await startActivation(code, email);
       const store = useWondralStore.getState();
       if (result.status === 'unauthenticated') {
-        store.holdRedeem(code);
+        store.holdRedeem(code, email);
         setShown(result);
         return;
       }
       if (result.status === 'consent_required') {
-        store.holdRedeem(code);
+        store.holdRedeem(code, email);
         store.setView('consent');
         return;
       }
       store.clearPendingRedeem();
+      if (result.status === 'pending') setSentTo(email.trim().toLowerCase());
       setShown(result);
-      if (result.status === 'redeemed' || result.status === 'already_active') {
-        const parentId = store.authUser?.id;
-        if (parentId) {
-          try {
-            store.setEntitlement(await getEntitlement(parentId));
-          } catch {
-            // The license is saved server-side; the next load picks it up.
-          }
-        }
-      }
     } finally {
       setBusy(false);
     }
   }
 
   const showSignIn = needsSignIn || shown?.status === 'unauthenticated';
+  const pending = shown?.status === 'pending';
   const done = shown?.status === 'redeemed';
+  const message = shown ? redeemMessage(shown, sentTo) : null;
 
   return (
     <div className="ww-stack ww-form ww-redeem" data-screen="redeem" style={{ maxWidth: 560, margin: '0 auto' }}>
@@ -82,11 +106,18 @@ export function Redeem() {
         <p className="ww-eyebrow">For grown-ups</p>
         <h1 className="text-gradient-hero">Have a code?</h1>
         <p className="ww-muted">
-          Enter the activation code from your order email. It unlocks Single Scholar for one year.
+          Enter the activation code from your order email and the email address on that order. We’ll send a
+          link to confirm it’s you. It unlocks Single Scholar for one year.
         </p>
       </div>
 
-      {done ? null : (
+      {confirming ? (
+        <p className="ww-notice" role="status" data-state="confirming">
+          Confirming your code…
+        </p>
+      ) : null}
+
+      {done || pending ? null : (
         <form className="ww-stack" onSubmit={(e) => void submit(e)} data-screen="redeem-form">
           <label className="ww-gate-label" htmlFor="ww-redeem-code">
             Activation code
@@ -104,10 +135,28 @@ export function Redeem() {
             maxLength={64}
             disabled={busy}
           />
+          <label className="ww-gate-label" htmlFor="ww-redeem-email">
+            Email on the order
+          </label>
+          <input
+            id="ww-redeem-email"
+            className="ww-input"
+            type="email"
+            inputMode="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value.slice(0, 254))}
+            placeholder="you@example.com"
+            autoComplete="email"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={254}
+            disabled={busy}
+          />
           {showSignIn ? (
             <div className="ww-stack" data-state="sign-in-needed">
               <p className="ww-notice" role="status">
-                Sign in or create a grown-up account to use this code. We’ll keep the code you typed.
+                Sign in or create a grown-up account to use this code. We’ll keep what you typed.
               </p>
               <div className="ww-row" style={{ flexWrap: 'wrap' }}>
                 <Button type="button" onClick={() => goSignIn('sign-in')}>
@@ -121,24 +170,48 @@ export function Redeem() {
           ) : (
             <Button
               type="submit"
-              disabled={busy || !online || authStatus === 'loading' || !code.trim()}
+              disabled={busy || !online || authStatus === 'loading' || !code.trim() || !email.trim()}
               aria-busy={busy}
             >
-              {busy ? 'Checking code…' : 'Use code'}
+              {busy ? 'Checking…' : 'Email me a link'}
             </Button>
           )}
         </form>
       )}
 
-      <RedeemMessage result={shown} />
+      <RedeemMessage result={shown} text={message} />
+
+      {done ? (
+        <p className="ww-muted" data-state="confirmed-note">
+          The seat is on the account that entered the code. If you aren’t signed in to it on this device, sign in
+          to it to start learning.
+        </p>
+      ) : null}
+
+      {pending ? (
+        <div className="ww-row" style={{ flexWrap: 'wrap' }} data-state="check-email">
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setShown(null);
+            }}
+          >
+            Use a different email or send again
+          </Button>
+        </div>
+      ) : null}
 
       <div className="ww-row" style={{ flexWrap: 'wrap' }}>
         {done || shown?.status === 'already_active' ? (
-          <Button onClick={() => setView('dashboard')}>Go to dashboard</Button>
+          <Button onClick={() => setView(signedIn ? 'dashboard' : 'grownups')}>
+            {signedIn ? 'Go to dashboard' : 'Parent account'}
+          </Button>
         ) : null}
-        <Button variant="ghost" onClick={() => setView('grownups')}>
-          Parent account
-        </Button>
+        {done || shown?.status === 'already_active' ? null : (
+          <Button variant="ghost" onClick={() => setView('grownups')}>
+            Parent account
+          </Button>
+        )}
         <Button variant="ghost" onClick={() => setView('home')}>
           Back to learning
         </Button>
@@ -147,17 +220,15 @@ export function Redeem() {
   );
 }
 
-function RedeemMessage({ result }: { result: Shown }) {
-  if (!result) return null;
-  const msg = redeemMessage(result);
-  if (!msg) return null;
+function RedeemMessage({ result, text }: { result: RedeemResult | null; text: { text: string; error: boolean } | null }) {
+  if (!result || !text) return null;
   return (
     <p
-      className={`ww-notice${msg.error ? ' is-error' : ''}`}
-      role={msg.error ? 'alert' : 'status'}
+      className={`ww-notice${text.error ? ' is-error' : ''}`}
+      role={text.error ? 'alert' : 'status'}
       data-redeem-status={result.status}
     >
-      {msg.text}
+      {text.text}
     </p>
   );
 }
