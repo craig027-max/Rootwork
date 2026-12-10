@@ -15,7 +15,7 @@ export function TermsOfService() {
     <article className="ww-legal">
       <p className="ww-eyebrow">Wondral Words · Legal</p>
       <h1 className="text-gradient-hero">Terms of Service</h1>
-      <p className="ww-legal-date">Effective July 3, 2026</p>
+      <p className="ww-legal-date">Effective December 9, 2026</p>
 
       <section>
         <h2>The short version</h2>
@@ -23,6 +23,7 @@ export function TermsOfService() {
           <li>A parent or guardian (18+) creates the account; kids learn under a student profile.</li>
           <li>Premium is a one-time payment for one year of access for one student. It ends automatically. There is no renewal.</li>
           <li>Try the free starter set first. Paid plans are nonrefundable.</li>
+          <li>A prepaid activation code can unlock Premium for one year from the day it is activated, with no renewal. Each code works once, and once redeemed it cannot be transferred.</li>
         </ul>
       </section>
 
@@ -54,6 +55,18 @@ export function TermsOfService() {
           Access lasts one year from purchase and then ends automatically. There is no renewal.
           Payments are processed by Stripe on Stripe's own site. Your purchase also serves as
           verifiable parental consent under COPPA (see the <LegalLink page="privacy" />).
+        </p>
+      </section>
+
+      <section>
+        <h2>Prepaid activation codes</h2>
+        <p>
+          Premium can also be unlocked with a prepaid activation code. Redeeming a code unlocks
+          one year of Single Scholar for one student, with no payment on our site. The year starts
+          on the day the code is activated and then ends automatically. There is no renewal. Each
+          code can be used only once, and once a code is redeemed it cannot be transferred to
+          another account. Questions about activation codes:{' '}
+          <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>.
         </p>
       </section>
 

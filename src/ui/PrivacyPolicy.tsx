@@ -16,7 +16,7 @@ export function PrivacyPolicy() {
     <article className="ww-legal">
       <p className="ww-eyebrow">Wondral Words · Legal</p>
       <h1 className="text-gradient-hero">Privacy Policy</h1>
-      <p className="ww-legal-date">Effective July 3, 2026</p>
+      <p className="ww-legal-date">Effective December 9, 2026</p>
 
       <section>
         <h2>The short version</h2>
@@ -44,6 +44,7 @@ export function PrivacyPolicy() {
           <li><strong>Email and password</strong> — to sign in. Passwords are stored hashed by our authentication provider (Supabase); we never see them in plain text.</li>
           <li><strong>Consent records</strong> — when and how you gave parental consent, including a Stripe payment reference kept as evidence of verified consent.</li>
           <li><strong>Purchase status</strong> — which plan you bought, how many student profiles it covers, and when access ends. Payment itself happens on Stripe's site; we never receive or store card numbers.</li>
+          <li>If you redeem an activation code, we store a one-way hash of the code (never the code itself), the order it came from, when it was redeemed, and which grown-up account redeemed it. To prevent abuse, we briefly keep a record of failed code attempts, including your account ID and a one-way hash of your IP address.</li>
         </ul>
       </section>
 
