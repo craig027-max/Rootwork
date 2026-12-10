@@ -15,7 +15,7 @@ export function TermsOfService() {
     <article className="ww-legal">
       <p className="ww-eyebrow">Wondral Words · Legal</p>
       <h1 className="text-gradient-hero">Terms of Service</h1>
-      <p className="ww-legal-date">Effective July 3, 2026</p>
+      <p className="ww-legal-date">Effective December 9, 2026</p>
 
       <section>
         <h2>The short version</h2>
@@ -23,6 +23,7 @@ export function TermsOfService() {
           <li>A parent or guardian (18+) creates the account; kids learn under a student profile.</li>
           <li>Premium is a one-time payment for one year of access for one student. It ends automatically. There is no renewal.</li>
           <li>Try the free starter set first. Paid plans are nonrefundable.</li>
+          <li>A prepaid activation code can unlock Premium for one year from the day it is activated, with no renewal. Each code works once, and once redeemed it cannot be transferred.</li>
         </ul>
       </section>
 
@@ -30,7 +31,7 @@ export function TermsOfService() {
         <h2>The service</h2>
         <p>
           Wondral Words (words.wondral.app) is an interactive word-roots learning app operated by
-          Thompson Education Apps LLC. By creating an account or making a purchase you agree to
+          Thompson Education Apps LLC. By creating an account, making a purchase, or redeeming an activation code you agree to
           these terms and to our <LegalLink page="privacy" />.
         </p>
       </section>
@@ -51,9 +52,22 @@ export function TermsOfService() {
           The free starter set works with or without an account. Premium is a <strong>one-time
           annual purchase</strong>: Single Scholar ($49/year, one student). The price is shown
           before you pay and may change for future purchases, never for one you've already made.
-          Access lasts one year from purchase and then ends automatically. There is no renewal.
-          Payments are processed by Stripe on Stripe's own site. Your purchase also serves as
-          verifiable parental consent under COPPA (see the <LegalLink page="privacy" />).
+          For direct purchases, access lasts one year from purchase and then ends automatically. There is no renewal.
+          Payments are processed by Stripe on Stripe's own site. For direct buys, your purchase also serves as
+          verifiable parental consent under COPPA; for activation codes, email-plus confirmation does (see the <LegalLink page="privacy" />).
+        </p>
+      </section>
+
+      <section>
+        <h2>Prepaid activation codes</h2>
+        <p>
+          Premium can also be unlocked with a prepaid activation code. Redeeming a code unlocks
+          one year of Single Scholar for one student, with no payment on our site. The year starts
+          on the day the code is activated and then ends automatically. There is no renewal. Each
+          code can be used only once, and once a code is redeemed it cannot be transferred to
+          another account. An unredeemed code expires 12 months after it is issued. Questions
+          about activation codes:{' '}
+          <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>.
         </p>
       </section>
 
@@ -67,6 +81,11 @@ export function TermsOfService() {
             <strong>One year, then it ends.</strong> A purchase is a one-time payment for one year
             of access for one student. Access runs through the end of that year and then ends
             automatically. There is no renewal.
+          </li>
+          <li>
+            <strong>Activation codes.</strong> An unredeemed activation code bought through
+            MyScholarShop can be refunded through MyScholarShop's credit-memo process. A redeemed
+            code is nonrefundable, the same as direct buys.
           </li>
           <li>
             <strong>Questions.</strong> Email{' '}
