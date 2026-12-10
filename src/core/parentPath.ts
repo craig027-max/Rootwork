@@ -58,6 +58,8 @@ export function gateContinueLine(view: AppView): string {
       return 'Answer this to continue to the account.';
     case 'consent':
       return 'Answer this to continue.';
+    case 'redeem':
+      return 'Answer this to continue to your activation code.';
     default:
       return 'Answer this to continue. It keeps account and payment screens for a grown-up.';
   }

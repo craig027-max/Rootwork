@@ -195,6 +195,7 @@ describe('Go Premium returns to the plan', () => {
     const buttons = [...(paywall?.querySelectorAll('button') ?? [])];
     expect(buttons.map((button) => button.textContent)).toEqual([
       'Already bought?',
+      'Have a code?',
       'Parent account',
       'Back to learning',
     ]);

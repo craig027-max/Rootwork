@@ -26,6 +26,7 @@ import { ProgressReport } from '../ui/ProgressReport';
 import { PrivacyPolicy } from '../ui/PrivacyPolicy';
 import { TermsOfService } from '../ui/TermsOfService';
 import { Support } from '../ui/Support';
+import { Redeem } from '../ui/Redeem';
 import { Celebration } from '../ui/Celebration';
 import { BuildStamp } from '../ui/BuildStamp';
 import { ForGrownupsDoor } from '../ui/ForGrownups';
@@ -128,6 +129,8 @@ function Screen({ view }: { view: AppView }) {
       return <TermsOfService />;
     case 'support':
       return <Support />;
+    case 'redeem':
+      return <Redeem />;
     case 'home':
     default:
       return <Home />;

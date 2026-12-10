@@ -118,6 +118,8 @@ async function loadProfileIntoStore(userId?: string): Promise<void> {
         store.setEntitlement(null);
         console.warn('[entitlement] load failed (treating as none)', err);
       }
+      // A code typed before sign-in goes back to /redeem.
+      if (store.resumePendingRedeem()) return;
       // Go Premium continues to consent or the plan instead of the dashboard.
       if (store.resumePendingUpgrade()) return;
       routeParentLanding(students);
@@ -125,6 +127,7 @@ async function loadProfileIntoStore(userId?: string): Promise<void> {
     }
 
     store.setEntitlement(null);
+    if (useWondralStore.getState().resumePendingRedeem()) return;
     if (useWondralStore.getState().resumePendingUpgrade()) return;
 
     // A real (non-anonymous) account that hasn't completed onboarding needs to be
@@ -175,6 +178,7 @@ function routeParentLanding(students: StudentProfile[]): void {
     store.view === 'privacy' ||
     store.view === 'terms' ||
     store.view === 'support' ||
+    store.view === 'redeem' ||
     store.view === 'report' // a later profile load must not close the report
   )
     return;

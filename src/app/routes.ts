@@ -11,6 +11,7 @@ const PATH_TO_VIEW: Record<string, AppView> = {
   '/privacy': 'privacy',
   '/terms': 'terms',
   '/support': 'support',
+  '/redeem': 'redeem',
 };
 
 /** The view a given pathname deep-links to, or null for "not a routed path". */
@@ -23,6 +24,7 @@ export function pathForView(view: AppView): string | null {
   if (view === 'privacy') return '/privacy';
   if (view === 'terms') return '/terms';
   if (view === 'support') return '/support';
+  if (view === 'redeem') return '/redeem';
   return null;
 }
 
