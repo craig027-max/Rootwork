@@ -98,9 +98,13 @@ Do these in order. A test-mode card purchase now works with the flags still off.
    - [x] Code and a screen test at a phone (390×844 and 375×667), a tablet portrait (834×1112), and a tablet landscape (1194×834). Checkout flags stay unset. No Stripe call.
    - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
 
+17. **Lock to the full set.** A kid who hits a locked root, a locked Root Rush level, or a locked lesson sees Ask a grown-up. That card still has no price, no buy button, and no account form. Keep playing goes back. I’m a grown-up opens the same price-free full set as For grown-ups. The full set says how many starter roots stay free and how many the full set opens, counted from the catalog. Continue still hits the grown-up check before the plan. With the checkout flags off, the plan still says purchases aren’t open and shows no buy button. A paid account goes to the learners, still behind that check. Both buttons on the lock card stay at least 44px. Grown-up gates stay. Both checkout flags stay unset.
+   - [x] Code and a screen test. Checkout flags stay unset. No Stripe call. The Dec 6 test charge was not refunded.
+   - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
+
 ## Still only Craig
 
-Checkout stays off. The test-mode price, the webhook, the Pages secrets, the Supabase migrations, one Visa 4242 purchase, and the local purchase screen smoke (step 15) are in place. The plan’s next tap fits a phone and a sideways tablet (step 16). The smoke did not call Stripe and did not change that purchase. These are not:
+Checkout stays off. The test-mode price, the webhook, the Pages secrets, the Supabase migrations, one Visa 4242 purchase, and the local purchase screen smoke (step 15) are in place. The plan’s next tap fits a phone and a sideways tablet (step 16). A lock now opens the price-free full set, and the check still hides the price (step 17). The smoke did not call Stripe and did not change that purchase. These are not:
 
 - Finish the live Stripe account under Thompson Education Apps LLC (step 1). The sandbox used here is not that legal entity. Do not create a live price.
 - Set the shortened statement descriptor to `WW` (step 3). Until then a card line is `WONDRAL WO* WONDRAL WO`, not `WW*WONDRAL WORDS`.

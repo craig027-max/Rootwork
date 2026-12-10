@@ -4135,7 +4135,14 @@ button.ww-schip:focus-visible {
   font-size: 1.05rem;
   line-height: 1.45;
 }
-.ww-ask .btn {
+.ww-ask-actions {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 20rem);
+}
+.ww-ask .btn,
+.ww-ask-actions .btn {
+  width: 100%;
   min-height: 44px;
   min-width: 44px;
 }

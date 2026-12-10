@@ -122,7 +122,12 @@ describe('a kid cannot open an account or a purchase while playing', () => {
     expect(ask).toBeTruthy();
     expect(ask?.textContent).toContain('Ask a grown-up');
     expect(ask?.textContent).toContain('Keep playing');
+    expect(ask?.textContent).toContain("I'm a grown-up");
+    expect(ask?.textContent).toContain('open the full set');
     expect(ask?.textContent).not.toMatch(/\$|Choose|Sign in|Create account|Go Premium|mailto/);
+    const askButtons = [...(ask?.querySelectorAll('button') ?? [])];
+    expect(askButtons.map((button) => button.textContent)).toEqual(['Keep playing', "I'm a grown-up"]);
+    for (const button of askButtons) expect(button.className).not.toContain('btn-sm');
     expect(ask?.querySelector('a')).toBeNull();
   });
 });

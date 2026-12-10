@@ -1,12 +1,27 @@
 import { useEffect, useRef } from 'react';
+import { useWondralStore } from '../app/store';
+import { isEntitlementActive } from '../core/entitlement';
+import {
+  LOCK_GROWNUP_BUTTON,
+  LOCK_KEEP_BUTTON,
+  LOCK_KID_LINE,
+  grownupFromLock,
+} from '../core/lockHandoff';
 import { Button } from './components/Button';
 
 /**
- * What a kid sees after tapping something locked. One short note and a way
- * back. No price, no purchase, no account form, no outbound link.
+ * What a kid sees after tapping something locked. Keep playing goes back.
+ * I’m a grown-up opens the price-free full set (or the learners, if this
+ * account already paid). The math check still sits in front of the plan.
+ * No price, no purchase, no account form, no outbound link.
  */
 export function AskGrownup({ onBack }: { onBack: () => void }) {
   const cardRef = useRef<HTMLDivElement>(null);
+
+  function openFullSet() {
+    const store = useWondralStore.getState();
+    store.setView(grownupFromLock(isEntitlementActive(store.entitlement)));
+  }
 
   useEffect(() => {
     cardRef.current?.querySelector('button')?.focus();
@@ -33,10 +48,15 @@ export function AskGrownup({ onBack }: { onBack: () => void }) {
     >
       <div className="ww-ask-card" ref={cardRef}>
         <h1 id="ww-ask-title">Ask a grown-up</h1>
-        <p>This one is locked. A grown-up can open it for you.</p>
-        <Button type="button" onClick={onBack}>
-          Keep playing
-        </Button>
+        <p>{LOCK_KID_LINE}</p>
+        <div className="ww-ask-actions">
+          <Button type="button" data-action="keep-playing" onClick={onBack}>
+            {LOCK_KEEP_BUTTON}
+          </Button>
+          <Button type="button" variant="ghost" data-action="grownup" onClick={openFullSet}>
+            {LOCK_GROWNUP_BUTTON}
+          </Button>
+        </div>
       </div>
     </div>
   );
