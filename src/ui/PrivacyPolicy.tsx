@@ -44,7 +44,8 @@ export function PrivacyPolicy() {
           <li><strong>Email and password</strong> — to sign in. Passwords are stored hashed by our authentication provider (Supabase); we never see them in plain text.</li>
           <li><strong>Consent records</strong> — when and how you gave parental consent, including a Stripe payment reference kept as evidence of verified consent.</li>
           <li><strong>Purchase status</strong> — which plan you bought, how many student profiles it covers, and when access ends. Payment itself happens on Stripe's site; we never receive or store card numbers.</li>
-          <li>If you redeem an activation code, we store a one-way hash of the code (never the code itself), the order it came from, when it was redeemed, and which grown-up account redeemed it. To prevent abuse, we briefly keep a record of failed code attempts, including your account ID and a one-way hash of your IP address.</li>
+          <li>If you redeem an activation code, we store a one-way hash of the code (never the code itself), the order it came from, when it was redeemed, and which grown-up account redeemed it. To prevent abuse, we keep a record of failed code attempts for 7 days, including your account ID and a one-way hash of your IP address.</li>
+          <li><strong>Code orders</strong> — we receive the family's email address from MyScholarShop / Step Up for Students to deliver and confirm the code.</li>
         </ul>
       </section>
 
@@ -88,7 +89,10 @@ export function PrivacyPolicy() {
           Online Privacy Protection Act (COPPA) applies. A child cannot create an account: a parent
           or guardian creates it, sees a direct notice of exactly what we store about the student
           (the list above), and gives consent. Completing your purchase through Stripe is our
-          verifiable parental consent method — the payment record is kept as consent evidence.
+          verifiable parental consent method for direct buys — the payment record is kept as
+          consent evidence. For activation-code redemptions, our verifiable parental consent
+          method is email-plus confirmation: we send a confirmation to the email on the order;
+          access starts only after you confirm.
         </p>
         <p>
           As the parent, you can review your student's information, correct it, delete it, or revoke

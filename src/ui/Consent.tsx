@@ -68,7 +68,9 @@ export function Consent() {
         word roots and quizzes they’ve completed — never their real name, email, photo, or location.
         We don’t show ads or use tracking, and we never sell or share your family’s information.
         Completing a purchase through Stripe is how we verify that consent comes from you, the
-        parent (the payment record is kept as consent evidence). You can review or delete your
+        parent, for direct buys (the payment record is kept as consent evidence). For
+        activation-code redemptions, we use email-plus confirmation: we send a confirmation to
+        the email on the order; access starts only after you confirm. You can review or delete your
         student’s information, or revoke consent, anytime from the parent dashboard or by emailing{' '}
         <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>.
       </div>

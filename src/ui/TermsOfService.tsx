@@ -31,7 +31,7 @@ export function TermsOfService() {
         <h2>The service</h2>
         <p>
           Wondral Words (words.wondral.app) is an interactive word-roots learning app operated by
-          Thompson Education Apps LLC. By creating an account or making a purchase you agree to
+          Thompson Education Apps LLC. By creating an account, making a purchase, or redeeming an activation code you agree to
           these terms and to our <LegalLink page="privacy" />.
         </p>
       </section>
@@ -52,7 +52,7 @@ export function TermsOfService() {
           The free starter set works with or without an account. Premium is a <strong>one-time
           annual purchase</strong>: Single Scholar ($49/year, one student). The price is shown
           before you pay and may change for future purchases, never for one you've already made.
-          Access lasts one year from purchase and then ends automatically. There is no renewal.
+          For direct purchases, access lasts one year from purchase and then ends automatically. There is no renewal.
           Payments are processed by Stripe on Stripe's own site. Your purchase also serves as
           verifiable parental consent under COPPA (see the <LegalLink page="privacy" />).
         </p>
@@ -65,7 +65,8 @@ export function TermsOfService() {
           one year of Single Scholar for one student, with no payment on our site. The year starts
           on the day the code is activated and then ends automatically. There is no renewal. Each
           code can be used only once, and once a code is redeemed it cannot be transferred to
-          another account. Questions about activation codes:{' '}
+          another account. An unredeemed code expires 12 months after it is issued. Questions
+          about activation codes:{' '}
           <a href="mailto:support@thompsoneducationapps.com">support@thompsoneducationapps.com</a>.
         </p>
       </section>
@@ -80,6 +81,11 @@ export function TermsOfService() {
             <strong>One year, then it ends.</strong> A purchase is a one-time payment for one year
             of access for one student. Access runs through the end of that year and then ends
             automatically. There is no renewal.
+          </li>
+          <li>
+            <strong>Activation codes.</strong> An unredeemed activation code bought through
+            MyScholarShop can be refunded through MyScholarShop's credit-memo process. A redeemed
+            code is nonrefundable, the same as direct buys.
           </li>
           <li>
             <strong>Questions.</strong> Email{' '}
