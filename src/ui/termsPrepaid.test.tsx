@@ -46,6 +46,7 @@ describe('Terms wording for prepaid activation codes', () => {
     expect(text).toContain('An unredeemed code expires 12 months after it is issued.');
     expect(text).toContain("An unredeemed activation code bought through MyScholarShop can be refunded through MyScholarShop's credit-memo process. A redeemed code is nonrefundable, the same as direct buys.");
     expect(text).toContain('By creating an account, making a purchase, or redeeming an activation code you agree to');
+    expect(text).toContain('For direct buys, your purchase also serves as verifiable parental consent under COPPA; for activation codes, email-plus confirmation does');
     expect(text.toLowerCase()).not.toContain('subscription');
     expect(text.toLowerCase()).not.toContain('auto-renew');
   });

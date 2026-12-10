@@ -53,8 +53,8 @@ export function TermsOfService() {
           annual purchase</strong>: Single Scholar ($49/year, one student). The price is shown
           before you pay and may change for future purchases, never for one you've already made.
           For direct purchases, access lasts one year from purchase and then ends automatically. There is no renewal.
-          Payments are processed by Stripe on Stripe's own site. Your purchase also serves as
-          verifiable parental consent under COPPA (see the <LegalLink page="privacy" />).
+          Payments are processed by Stripe on Stripe's own site. For direct buys, your purchase also serves as
+          verifiable parental consent under COPPA; for activation codes, email-plus confirmation does (see the <LegalLink page="privacy" />).
         </p>
       </section>
 
