@@ -125,6 +125,8 @@ describe('first launch reaches the plan', () => {
     const offer = document.querySelector('[data-screen="scholar-offer"]');
     expect(useWondralStore.getState().view).toBe('offer');
     expect(offer?.textContent).toContain('The full set');
+    expect(offer?.textContent).toContain('starter roots stay free');
+    expect(offer?.textContent).toContain('The full set opens the other');
     expect(offer?.textContent).toContain('The full Root Rush quiz');
     expect(offer?.textContent).toContain('One student');
     expect(offer?.textContent).toContain('A grown-up check is next');

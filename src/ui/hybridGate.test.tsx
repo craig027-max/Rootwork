@@ -164,6 +164,76 @@ describe('hybrid gate: kids ask, grown-ups pass a check', () => {
     expect(useWondralStore.getState().view).toBe('home');
   });
 
+  it('opens the full set from a lock, and the check still hides the price', async () => {
+    useWondralStore.setState({
+      completedRoots: starterDone,
+      stats: { ...EMPTY_STATS, runs: 1 },
+    });
+    await show();
+    const builder = [...document.querySelectorAll('.ww-garden-bed')].find((row) =>
+      (row.textContent ?? '').includes('Builder'),
+    );
+    await click(builder ?? null);
+    const unlock = [...document.querySelectorAll('button')].find((button) =>
+      (button.textContent ?? '').includes('Ask a grown-up'),
+    );
+    await click(unlock ?? null);
+
+    const ask = screen('ask-grownup');
+    expect(ask.textContent).toContain('open the full set');
+    expectNoStore(ask);
+    expect(ask.querySelector('input')).toBeNull();
+    const askButtons = [...ask.querySelectorAll('button')];
+    expect(askButtons.map((button) => button.textContent)).toEqual(['Keep playing', "I'm a grown-up"]);
+    for (const button of askButtons) expect(button.className).not.toContain('btn-sm');
+
+    await click(ask.querySelector('[data-action="grownup"]'));
+    expect(document.querySelector('[data-screen="ask-grownup"]')).toBeNull();
+    expect(useWondralStore.getState().view).toBe('offer');
+    expect(useWondralStore.getState().parentGateAt).toBeNull();
+    const offer = screen('scholar-offer');
+    expect(offer.textContent).toContain('starter roots stay free');
+    expect(offer.textContent).toContain('The full set opens the other');
+    expectNoStore(offer);
+
+    await click([...offer.querySelectorAll('button')].find((b) => b.textContent === 'Continue') ?? null);
+    const gate = screen('parent-gate');
+    expect(gate.textContent).toContain('continue to the plan');
+    expectNoStore(gate);
+    expect(document.body.textContent).not.toContain('$49');
+  });
+
+  it('opens the full set from a locked lesson, where For grown-ups is hidden', async () => {
+    useWondralStore.setState({ currentRootId: rootId(paid), view: 'deck' });
+    await show();
+    const ask = screen('ask-grownup');
+    expectNoStore(ask);
+    expect(document.body.textContent).not.toContain('For grown-ups');
+    await click(ask.querySelector('[data-action="grownup"]'));
+    expect(useWondralStore.getState().view).toBe('offer');
+    expect(document.querySelector('[data-screen="ask-grownup"]')).toBeNull();
+    expect(screen('scholar-offer').textContent).toContain('starter roots stay free');
+    expect(document.body.textContent).not.toContain('$49');
+    expect(document.body.textContent).not.toContain('Choose');
+  });
+
+  it('sends a paid account from the lock to the learners, behind the check', async () => {
+    useWondralStore.setState({
+      entitlement: entitlement(),
+      askOpen: true,
+    });
+    await show();
+    const ask = screen('ask-grownup');
+    expectNoStore(ask);
+    await click(ask.querySelector('[data-action="grownup"]'));
+    expect(useWondralStore.getState().view).toBe('dashboard');
+    expect(useWondralStore.getState().parentGateAt).toBeNull();
+    const gate = screen('parent-gate');
+    expect(gate.textContent).toContain('continue to your learners');
+    expect(document.body.textContent).not.toContain('$49');
+    expect(document.body.textContent).not.toContain('Single Scholar');
+  });
+
   it('opens Ask a grown-up from a dimmed Browse root', async () => {
     useWondralStore.setState({
       completedRoots: starterDone,
@@ -194,7 +264,19 @@ describe('hybrid gate: kids ask, grown-ups pass a check', () => {
     const ask = screen('ask-grownup');
     expectNoStore(ask);
     expect(ask.querySelector('a')).toBeNull();
-    await click(ask.querySelector('button'));
+    expect(ask.textContent).toContain("I'm a grown-up");
+    await click(ask.querySelector('[data-action="grownup"]'));
+    expect(useWondralStore.getState().view).toBe('offer');
+    expect(document.querySelector('[data-screen="ask-grownup"]')).toBeNull();
+    expect(screen('scholar-offer').textContent).toContain('starter roots stay free');
+    expect(document.body.textContent).not.toContain('$49');
+
+    await act(async () => {
+      useWondralStore.setState({ view: 'quiz', askOpen: false });
+    });
+    await show();
+    await click(document.querySelector('button.q-chip.locked'));
+    await click(screen('ask-grownup').querySelector('button'));
     expect(document.querySelector('[data-screen="ask-grownup"]')).toBeNull();
     expect(useWondralStore.getState().view).toBe('quiz');
     expect(document.querySelector('.q-rush')).toBeTruthy();
