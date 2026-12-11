@@ -426,6 +426,11 @@ import { acu } from './sceneAcu';
 import { lig } from './sceneLig';
 import { nod } from './sceneNod';
 import { mont } from './sceneMont';
+import { insul } from './sceneInsul';
+import { sylv } from './sceneSylv';
+import { agr } from './sceneAgr';
+import { glac } from './sceneGlac';
+import { gel } from './sceneGel';
 import {
   back,
   beside,
@@ -1398,6 +1403,11 @@ export const SCENES: Record<string, SceneFn> = {
   lig,
   nod,
   mont,
+  insul,
+  sylv,
+  agr,
+  glac,
+  gel,
   dna,
   globe,
   light,
@@ -1853,6 +1863,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   lig: '🎁',
   nod: '🧵',
   mont: '🏔️',
+  insul: '🏝️',
+  sylv: '🌲',
+  agr: '🌾',
+  glac: '🧊',
+  gel: '🍨',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

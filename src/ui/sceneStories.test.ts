@@ -154,6 +154,11 @@ const STORIES = [
   { root: 'Lig', key: 'lig', words: ['Ligament', 'Ligature', 'Oblige'], banned: /\bties?|\bbinding\b/, particlesAt: 2.6, minDots: 8 },
   { root: 'Nod', key: 'nod', words: ['Node', 'Nodule', 'Nodal'], banned: /\bknots?|\btangle\b/, particlesAt: 2.6, minDots: 8 },
   { root: 'Mont', key: 'mont', words: ['Vermont', 'Montana', 'Piedmont'], banned: /\bmountains?|\bpeaks?\b/, particlesAt: 2.8, minDots: 4 },
+  { root: 'Insul', key: 'insul', words: ['Peninsula', 'Insulate', 'Insulin'], banned: /\bislands?\b|\bisles?\b/, particlesAt: 2.4, minDots: 8 },
+  { root: 'Sylv', key: 'sylv', words: ['Sylvan', 'Pennsylvania', 'Transylvania'], banned: /\bwoods?\b|\bforests?\b/, particlesAt: 2.6, minDots: 8 },
+  { root: 'Agr', key: 'agr', words: ['Agriculture', 'Agrarian', 'Agronomy'], banned: /\bfields?\b|\bacres?\b/, particlesAt: 1.0, minDots: 8 },
+  { root: 'Glac', key: 'glac', words: ['Glacier', 'Glacial', 'Glaciology'], banned: /\bice\b|\bicicles?\b/, particlesAt: 3.4, minDots: 10 },
+  { root: 'Gel', key: 'gel', words: ['Gelato', 'Gelatin', 'Gel'], banned: /\bfreez|\bfrost|\bfrozen\b/, particlesAt: 2.0, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

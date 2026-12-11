@@ -130,6 +130,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Lig: 'lig',
   Nod: 'nod',
   Mont: 'mont',
+  Insul: 'insul',
+  Sylv: 'sylv',
+  Agr: 'agr',
+  Glac: 'glac',
+  Gel: 'gel',
 
   // motion leftovers
   Ject: 'throw',
