@@ -110,7 +110,10 @@ export function Scene({
 
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [active]);
+    // `scene` is a dependency so opening another root restarts its story from t=0
+    // (and redraws the still frame under reduced motion); pal and reveal are read
+    // from refs on each frame.
+  }, [active, scene]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }
