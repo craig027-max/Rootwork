@@ -74,6 +74,11 @@ const STORIES = [
   { root: 'Contra', key: 'contra', words: ['Contradict', 'Contrary', 'Contrast'], banned: /\bagainst\b/, particlesAt: 1.3, minDots: 8 },
   { root: 'Fract', key: 'fract', words: ['Fraction', 'Fracture', 'Infraction'], banned: /\bbreak\b/, particlesAt: 2.7, minDots: 10 },
   { root: 'Sect', key: 'sect', words: ['Section', 'Dissect', 'Intersect'], banned: /\bcut\b/, particlesAt: 2.3, minDots: 8 },
+  { root: 'Quad', key: 'quad', words: ['Quadrilateral', 'Quadruped', 'Quadruple'], banned: /\bfour\b|4/, particlesAt: 3.3, minDots: 4 },
+  { root: 'Pent', key: 'pent', words: ['Pentagon', 'Pentathlon', 'Pentameter'], banned: /\bfive\b|5/, particlesAt: 2.0, minDots: 8 },
+  { root: 'Hex', key: 'hex', words: ['Hexagon', 'Hexapod', 'Hexameter'], banned: /\bsix\b|6/, particlesAt: 2.0, minDots: 8 },
+  { root: 'Sept', key: 'sept', words: ['September', 'Septet', 'Septuple'], banned: /\bseven\b|7/, particlesAt: 1.0, minDots: 12 },
+  { root: 'Oct', key: 'oct', words: ['Octagon', 'Octopus', 'October'], banned: /\beight\b|8/, particlesAt: 3.6, minDots: 12 },
 ] as const;
 
 for (const s of STORIES) {
