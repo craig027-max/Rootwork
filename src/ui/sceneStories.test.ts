@@ -159,6 +159,11 @@ const STORIES = [
   { root: 'Agr', key: 'agr', words: ['Agriculture', 'Agrarian', 'Agronomy'], banned: /\bfields?\b|\bacres?\b/, particlesAt: 1.0, minDots: 8 },
   { root: 'Glac', key: 'glac', words: ['Glacier', 'Glacial', 'Glaciology'], banned: /\bice\b|\bicicles?\b/, particlesAt: 3.4, minDots: 10 },
   { root: 'Gel', key: 'gel', words: ['Gelato', 'Gelatin', 'Gel'], banned: /\bfreez|\bfrost|\bfrozen\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Cav', key: 'cav', words: ['Cave', 'Cavity', 'Concave'], banned: /\bhollow\b|\bempty\b/, particlesAt: 3.4, minDots: 8 },
+  { root: 'Riv', key: 'riv', words: ['Rival', 'Rivulet', 'Derive'], banned: /\bbrooks?\b|\bcreeks?\b/, particlesAt: 1.2, minDots: 8 },
+  { root: 'Und', key: 'und', words: ['Undulate', 'Inundate', 'Abundant'], banned: /\bwaves?\b|\bswell\b/, particlesAt: 2.9, minDots: 10 },
+  { root: 'Plan', key: 'plan', words: ['Plane', 'Planar', 'Planisphere'], banned: /\bflat\b|\bsmooth\b/, particlesAt: 2.0, minDots: 8 },
+  { root: 'Scend', key: 'scend', words: ['Ascend', 'Descend', 'Transcend'], banned: /\bclimb|\bclamber/, particlesAt: 2.0, minDots: 8 },
 ] as const;
 
 for (const s of STORIES) {
