@@ -249,6 +249,11 @@ const STORIES = [
   { root: 'Spect', key: 'spect', words: ['Spectator', 'Inspect', 'Spectacle'], banned: /\bsee\b|\blook\b|\bwatch\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Aud', key: 'aud', words: ['Audio', 'Audience', 'Audible'], banned: /\bhear\b|\blisten/, particlesAt: 2.6, minDots: 10 },
   { root: 'Vis', key: 'vis', words: ['Video', 'Visible', 'Vision'], banned: /\bsee\b|\bvid\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Ject', key: 'ject', words: ['Eject', 'Inject', 'Reject'], banned: /\bthrow\b/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Tract', key: 'tract', words: ['Tractor', 'Attract', 'Extract'], banned: /\bpull\b|\bdrag\b/, particlesAt: 2.8, minDots: 10 },
+  { root: 'Scrib', key: 'scrib', words: ['Describe', 'Manuscript', 'Scribble'], banned: /\bwrite\b|\bscript\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Terr', key: 'terr', words: ['Territory', 'Terrain', 'Terrace'], banned: /\bearth\b|\bland\b|\bground\b/, particlesAt: 1.2, minDots: 10 },
+  { root: 'Mar', key: 'mar', words: ['Marine', 'Submarine', 'Mariner'], banned: /\bsea\b|\bocean\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
