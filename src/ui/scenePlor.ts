@@ -81,8 +81,8 @@ export const plor: SceneFn = (x, W, H, t, pal, opts) => {
   x.fillRect(kx - H * 0.07, floor - H * 0.16, H * 0.05, H * 0.16);
   x.fillRect(kx + H * 0.02, floor - H * 0.16, H * 0.05, H * 0.16);
   x.save();
-  x.translate(kx, floor - H * 0.5);
-  face(x, H * 0.24, 'rgb(250,200,150)', tt > 1.4 && comfort < 0.5 ? -1 : 1, 0);
+  x.translate(kx, floor - H * 0.46);
+  face(x, H * 0.2, 'rgb(250,200,150)', tt > 1.4 && comfort < 0.5 ? -1 : 1, 0);
   x.restore();
   // the cone, the scoop wobbles and falls
   const cnx = kx + H * 0.16;
@@ -106,8 +106,8 @@ export const plor: SceneFn = (x, W, H, t, pal, opts) => {
     x.fillRect(fx - H * 0.07, floor - H * 0.16, H * 0.05, H * 0.16);
     x.fillRect(fx + H * 0.02, floor - H * 0.16, H * 0.05, H * 0.16);
     x.save();
-    x.translate(fx, floor - H * 0.5);
-    face(x, H * 0.24, 'rgb(200,150,110)', 1, 0);
+    x.translate(fx, floor - H * 0.46);
+    face(x, H * 0.2, 'rgb(200,150,110)', 1, 0);
     x.restore();
     const gx = lerp(fx - H * 0.16, kx + H * 0.3, comfort);
     x.fillStyle = 'rgb(220,170,100)';
@@ -125,7 +125,7 @@ export const plor: SceneFn = (x, W, H, t, pal, opts) => {
     if (u < 0 || u > 1) continue;
     const side = i % 2 ? 1 : -1;
     const tx = kx + side * H * (0.06 + u * 0.08 + rnd(i, 2) * 0.04);
-    const ty = floor - H * 0.52 + u * H * 0.3 + rnd(i, 3) * H * 0.04;
+    const ty = floor - H * 0.48 + u * H * 0.28 + rnd(i, 3) * H * 0.04;
     disc(x, tx, ty, dot(S), 'rgba(120,190,250,' + (1 - u * 0.6).toFixed(3) + ')');
   }
 
