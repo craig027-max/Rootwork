@@ -1,11 +1,20 @@
 /* Shared canvas helpers for the parametric scene engine. */
 
+/** Optional per-draw hints. Scenes that draw nothing special ignore them. */
+export interface SceneOpts {
+  /** Draw one calm frame (prefers-reduced-motion). */
+  still?: boolean;
+  /** The kid has played this root, so a scene may name its derived words. */
+  reveal?: boolean;
+}
+
 export type SceneFn = (
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
   t: number,
   pal: string[],
+  opts?: SceneOpts,
 ) => void;
 
 export const TAU = 6.2831853;

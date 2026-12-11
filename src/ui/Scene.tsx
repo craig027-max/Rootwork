@@ -17,11 +17,14 @@ export function Scene({
   scene,
   pal,
   active = true,
+  reveal = false,
   className,
 }: {
   scene: string;
   pal: [string, string];
   active?: boolean;
+  /** Lesson played: a scene may show its derived words. Default hidden. */
+  reveal?: boolean;
   className?: string;
 }): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -31,9 +34,11 @@ export function Scene({
   // effect (not during render) so React's rules-of-refs stay satisfied.
   const sceneRef = useRef(scene);
   const palRef = useRef(pal);
+  const revealRef = useRef(reveal);
   useEffect(() => {
     sceneRef.current = scene;
     palRef.current = pal;
+    revealRef.current = reveal;
   });
 
   // Sizing: track CSS pixel size; ResizeObserver drives DPR-scaled canvas.
@@ -85,7 +90,10 @@ export function Scene({
     function draw(t: number): void {
       const { w, h } = sizeRef.current;
       context.clearRect(0, 0, w, h);
-      SCENES[sceneRef.current]?.(context, w, h, t, palRef.current);
+      SCENES[sceneRef.current]?.(context, w, h, t, palRef.current, {
+        still: reduced,
+        reveal: revealRef.current,
+      });
     }
 
     function frame(now: number): void {
@@ -102,7 +110,10 @@ export function Scene({
 
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [active]);
+    // `scene` is a dependency so opening another root restarts its story from t=0
+    // (and redraws the still frame under reduced motion); pal and reveal are read
+    // from refs on each frame.
+  }, [active, scene]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }
