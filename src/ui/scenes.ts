@@ -381,6 +381,11 @@ import { pod } from './scenePod';
 import { dom } from './sceneDom';
 import { famil } from './sceneFamil';
 import { frater } from './sceneFrater';
+import { sen } from './sceneSen';
+import { juven } from './sceneJuven';
+import { ami } from './sceneAmi';
+import { pac } from './scenePac';
+import { doc } from './sceneDoc';
 import {
   back,
   beside,
@@ -1308,6 +1313,11 @@ export const SCENES: Record<string, SceneFn> = {
   dom,
   famil,
   frater,
+  sen,
+  juven,
+  ami,
+  pac,
+  doc,
   dna,
   globe,
   light,
@@ -1718,6 +1728,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   dom: '🏡',
   famil: '👪',
   frater: '👬',
+  sen: '👴',
+  juven: '🐣',
+  ami: '☂️',
+  pac: '🕊️',
+  doc: '🧑‍🏫',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

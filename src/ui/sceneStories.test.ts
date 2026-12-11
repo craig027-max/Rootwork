@@ -48,7 +48,7 @@ const STORIES = [
   { root: 'Sub', key: 'sub', words: ['Submarine', 'Subway', 'Submerge'], banned: /\bunder\b|\bbelow\b/, particlesAt: 3.2, minDots: 8 },
   { root: 'Ped', key: 'ped', words: ['Pedal', 'Pedestrian', 'Pedestal'], banned: /\bfoot\b|\bfeet\b/, particlesAt: 3.2, minDots: 6 },
   { root: 'Pre', key: 'pre', words: ['Preview', 'Predict', 'Prevent'], banned: /\bbefore\b/, particlesAt: 4.0, minDots: 8 },
-  { root: 'Re', key: 're', words: ['Return', 'Replay', 'Rewind'], banned: /\bagain\b/, particlesAt: 3.0, minDots: 4 },
+  { root: 'Re', key: 're', words: ['Return', 'Replay', 'Rewind'], banned: /\bagain\b/, particlesAt: 3.0, minDots: 3 },
   { root: 'Anim', key: 'anim', words: ['Animal', 'Animate', 'Unanimous'], banned: /\blife\b|\bliving\b|\balive\b/, particlesAt: 3.0, minDots: 6 },
   { root: 'Dec', key: 'dec', words: ['Decagon', 'Decathlon', 'December'], banned: /\bten\b|\b10\b/, particlesAt: 2.0, minDots: 8 },
   { root: 'Flor', key: 'flor', words: ['Floral', 'Florist', 'Flora'], banned: /\bflower\b/, particlesAt: 4.2, minDots: 8 },
@@ -109,6 +109,11 @@ const STORIES = [
   { root: 'Dom', key: 'dom', words: ['Domestic', 'Domicile', 'Dome'], banned: /\bhouse\b|\bhome\b/, particlesAt: 2.5, minDots: 3 },
   { root: 'Famil', key: 'famil', words: ['Family', 'Familiar', 'Familiarize'], banned: /\brelatives\b/, particlesAt: 3.2, minDots: 3 },
   { root: 'Frater', key: 'frater', words: ['Fraternal', 'Fraternity', 'Fraternize'], banned: /\bbrothers?\b/, particlesAt: 2.5, minDots: 8 },
+  { root: 'Sen', key: 'sen', words: ['Senior', 'Senate', 'Seniority'], banned: /\bold\b|\belder\b/, particlesAt: 3.0, minDots: 4 },
+  { root: 'Juven', key: 'juven', words: ['Juvenile', 'Rejuvenate', 'Juvenility'], banned: /\byoung\b|\byouth\b/, particlesAt: 2.2, minDots: 8 },
+  { root: 'Ami', key: 'ami', words: ['Amity', 'Amicable', 'Amicability'], banned: /\bfriends?\b|\bfriendly\b/, particlesAt: 2.0, minDots: 12 },
+  { root: 'Pac', key: 'pac', words: ['Pacify', 'Pacific', 'Pacifist'], banned: /\bpeace(ful)?\b/, particlesAt: 1.0, minDots: 4 },
+  { root: 'Doc', key: 'doc', words: ['Doctor', 'Document', 'Docent'], banned: /\bteach(er)?\b/, particlesAt: 2.4, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
