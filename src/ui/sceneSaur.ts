@@ -100,9 +100,9 @@ export const saur: SceneFn = (x, W, H, t, pal, opts) => {
   // the giant strides in
   const walk = smooth((tt - 1.1) / 2.2);
   if (walk > 0.001) {
-    const s = H * 0.62;
+    const s = H * 0.56;
     const px = lerp(-s * 0.6, W * 0.45, walk);
-    const neck = smooth((tt - 3.3) / 0.5);
+    const neck = 0.4 * smooth((tt - 3.3) / 0.5);
     beast(x, px, gY + shake, s, tt * 6 * (walk < 1 ? 1 : 0), neck, true, 'rgb(' + col + ')');
     // breath puffs as it lifts its head
     const u = tt - 3.5;
