@@ -194,6 +194,11 @@ const STORIES = [
   { root: 'Cur', key: 'cur', words: ['Curious', 'Secure', 'Curator'], banned: /\bcare\b|\bconcern/, particlesAt: 1.8, minDots: 10 },
   { root: 'Culp', key: 'culp', words: ['Culprit', 'Culpable', 'Exculpate'], banned: /\bblame|\bguilt/, particlesAt: 2.0, minDots: 12 },
   { root: 'Don', key: 'don', words: ['Donate', 'Donor', 'Pardon'], banned: /\bgive|\bgift/, particlesAt: 3.1, minDots: 10 },
+  { root: 'Merc', key: 'merc', words: ['Merchant', 'Commerce', 'Commercial'], banned: /\btrade|\bbarter/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Numer', key: 'numer', words: ['Numerous', 'Enumerate', 'Innumerable'], banned: /\bnumber\b|\btotal\b/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Part', key: 'part', words: ['Partial', 'Particle', 'Partner'], banned: /\bshare|\bquota/, particlesAt: 2.2, minDots: 10 },
+  { root: 'Vac', key: 'vac', words: ['Vacuum', 'Vacuous', 'Evacuate'], banned: /\bvoid\b|\bblank\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Mut', key: 'mut', words: ['Mutate', 'Commute', 'Mutual'], banned: /\bshift|\bmutation/, particlesAt: 3.0, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

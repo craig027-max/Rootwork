@@ -466,6 +466,11 @@ import { labor } from './sceneLabor';
 import { cur } from './sceneCur';
 import { culp } from './sceneCulp';
 import { don } from './sceneDon';
+import { merc } from './sceneMerc';
+import { numer } from './sceneNumer';
+import { part } from './scenePart';
+import { vac } from './sceneVac';
+import { mut } from './sceneMut';
 import {
   back,
   beside,
@@ -1478,6 +1483,11 @@ export const SCENES: Record<string, SceneFn> = {
   cur,
   culp,
   don,
+  merc,
+  numer,
+  part,
+  vac,
+  mut,
   dna,
   globe,
   light,
@@ -1973,6 +1983,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   cur: '🪴',
   culp: '🍪',
   don: '🎁',
+  merc: '🛒',
+  numer: '🔢',
+  part: '🥧',
+  vac: '🫙',
+  mut: '🦋',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
