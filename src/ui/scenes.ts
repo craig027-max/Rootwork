@@ -566,6 +566,11 @@ import { se } from './sceneSe';
 import { dia } from './sceneDia';
 import { peri } from './scenePeri';
 import { tend } from './sceneTend';
+import { fus } from './sceneFus';
+import { cis } from './sceneCis';
+import { her } from './sceneHer';
+import { cresc } from './sceneCresc';
+import { fug } from './sceneFug';
 import {
   back,
   beside,
@@ -1678,6 +1683,11 @@ export const SCENES: Record<string, SceneFn> = {
   dia,
   peri,
   tend,
+  fus,
+  cis,
+  her,
+  cresc,
+  fug,
   dna,
   globe,
   light,
@@ -2273,6 +2283,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   dia: '🪷',
   peri: '🎠',
   tend: '🐱',
+  fus: '🍵',
+  cis: '🪚',
+  her: '🩹',
+  cresc: '🎃',
+  fug: '🐁',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
