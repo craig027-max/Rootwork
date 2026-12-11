@@ -496,6 +496,11 @@ import { simil } from './sceneSimil';
 import { scal } from './sceneScal';
 import { clav } from './sceneClav';
 import { foli } from './sceneFoli';
+import { umbra } from './sceneUmbra';
+import { anPre } from './sceneAn';
+import { abPre } from './sceneAb';
+import { adPre } from './sceneAd';
+import { dePre } from './sceneDe';
 import {
   back,
   beside,
@@ -1538,6 +1543,11 @@ export const SCENES: Record<string, SceneFn> = {
   scal,
   clav,
   foli,
+  umbra,
+  anPre,
+  abPre,
+  adPre,
+  dePre,
   dna,
   globe,
   light,
@@ -2063,6 +2073,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   scal: '🪜',
   clav: '🗝️',
   foli: '🌿',
+  umbra: '⛱️',
+  anPre: '🔳',
+  abPre: '🎈',
+  adPre: '🧲',
+  dePre: '🛷',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
