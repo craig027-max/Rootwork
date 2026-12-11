@@ -174,6 +174,11 @@ const STORIES = [
   { root: 'Flect', key: 'flect', words: ['Reflect', 'Deflect', 'Inflect'], banned: /\bbend|\bflex/, particlesAt: 2.4, minDots: 10 },
   { root: 'Puls', key: 'puls', words: ['Pulse', 'Impulse', 'Propulsion'], banned: /\bdrive|\burge\b/, particlesAt: 3.0, minDots: 10 },
   { root: 'Press', key: 'press', words: ['Express', 'Pressure', 'Compress'], banned: /\bsqueez/, particlesAt: 2.6, minDots: 8 },
+  { root: 'Sed', key: 'sed', words: ['Sedentary', 'Sediment', 'Sedate'], banned: /\bsit|\bseat/, particlesAt: 2.7, minDots: 10 },
+  { root: 'Cub', key: 'cub', words: ['Incubate', 'Incubator', 'Cubicle'], banned: /\blie\b|\blying\b|\brepose/, particlesAt: 3.1, minDots: 10 },
+  { root: 'Clin', key: 'clin', words: ['Recline', 'Decline', 'Clinic'], banned: /\blean|\bslant/, particlesAt: 2.8, minDots: 10 },
+  { root: 'Aug', key: 'aug', words: ['Augment', 'Augmentation', 'Auction'], banned: /\bgrow/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Long', key: 'long', words: ['Elongate', 'Longitude', 'Prolong'], banned: /\blength/, particlesAt: 2.4, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
