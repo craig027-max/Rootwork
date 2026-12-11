@@ -55,6 +55,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Hex: 'hex',
   Sept: 'sept',
   Oct: 'oct',
+  Mill: 'mill',
+  Gon: 'gon',
+  Later: 'later',
+  Rect: 'rect',
+  Prim: 'prim',
 
   // motion leftovers
   Ject: 'throw',
