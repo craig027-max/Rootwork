@@ -341,6 +341,11 @@ import { sup } from './sceneSuper';
 import { semi } from './sceneSemi';
 import { anti } from './sceneAnti';
 import { form } from './sceneForm';
+import { fort } from './sceneFort';
+import { circum } from './sceneCircum';
+import { contra } from './sceneContra';
+import { fract } from './sceneFract';
+import { sect } from './sceneSect';
 import {
   back,
   beside,
@@ -1228,6 +1233,11 @@ export const SCENES: Record<string, SceneFn> = {
   semi,
   anti,
   form,
+  fort,
+  circum,
+  contra,
+  fract,
+  sect,
   dna,
   globe,
   light,
@@ -1598,6 +1608,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   semi: '🌗',
   anti: '🛡️',
   form: '⭐',
+  fort: '🏰',
+  circum: '⭕',
+  contra: '↔️',
+  fract: '🧊',
+  sect: '🍊',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
