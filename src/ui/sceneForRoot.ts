@@ -80,6 +80,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Dent: 'dent',
   Brachi: 'brachi',
   Gastr: 'gastr',
+  Pulmo: 'pulmo',
+  Pod: 'pod',
+  Dom: 'dom',
+  Famil: 'famil',
+  Frater: 'frater',
 
   // motion leftovers
   Ject: 'throw',

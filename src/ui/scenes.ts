@@ -376,6 +376,11 @@ import { cerebr } from './sceneCerebr';
 import { dent } from './sceneDent';
 import { brachi } from './sceneBrachi';
 import { gastr } from './sceneGastr';
+import { pulmo } from './scenePulmo';
+import { pod } from './scenePod';
+import { dom } from './sceneDom';
+import { famil } from './sceneFamil';
+import { frater } from './sceneFrater';
 import {
   back,
   beside,
@@ -1298,6 +1303,11 @@ export const SCENES: Record<string, SceneFn> = {
   dent,
   brachi,
   gastr,
+  pulmo,
+  pod,
+  dom,
+  famil,
+  frater,
   dna,
   globe,
   light,
@@ -1703,6 +1713,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   dent: '🦷',
   brachi: '💪',
   gastr: '🍽️',
+  pulmo: '🫁',
+  pod: '🦶',
+  dom: '🏡',
+  famil: '👪',
+  frater: '👬',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
