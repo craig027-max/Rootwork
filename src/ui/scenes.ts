@@ -346,6 +346,11 @@ import { circum } from './sceneCircum';
 import { contra } from './sceneContra';
 import { fract } from './sceneFract';
 import { sect } from './sceneSect';
+import { quad } from './sceneQuad';
+import { pent } from './scenePent';
+import { hex } from './sceneHex';
+import { sept } from './sceneSept';
+import { oct } from './sceneOct';
 import {
   back,
   beside,
@@ -1238,6 +1243,11 @@ export const SCENES: Record<string, SceneFn> = {
   contra,
   fract,
   sect,
+  quad,
+  pent,
+  hex,
+  sept,
+  oct,
   dna,
   globe,
   light,
@@ -1613,6 +1623,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   contra: '↔️',
   fract: '🧊',
   sect: '🍊',
+  quad: '🐕',
+  pent: '⭐',
+  hex: '🐝',
+  sept: '🌈',
+  oct: '🐙',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
