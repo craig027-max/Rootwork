@@ -351,6 +351,11 @@ import { pent } from './scenePent';
 import { hex } from './sceneHex';
 import { sept } from './sceneSept';
 import { oct } from './sceneOct';
+import { mill } from './sceneMill';
+import { gon } from './sceneGon';
+import { later } from './sceneLater';
+import { rect } from './sceneRect';
+import { prim } from './scenePrim';
 import {
   back,
   beside,
@@ -1248,6 +1253,11 @@ export const SCENES: Record<string, SceneFn> = {
   hex,
   sept,
   oct,
+  mill,
+  gon,
+  later,
+  rect,
+  prim,
   dna,
   globe,
   light,
@@ -1628,6 +1638,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   hex: '🐝',
   sept: '🌈',
   oct: '🐙',
+  mill: '🌌',
+  gon: '📐',
+  later: '🦀',
+  rect: '📏',
+  prim: '🥇',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

@@ -79,6 +79,11 @@ const STORIES = [
   { root: 'Hex', key: 'hex', words: ['Hexagon', 'Hexapod', 'Hexameter'], banned: /\bsix\b|6/, particlesAt: 2.0, minDots: 8 },
   { root: 'Sept', key: 'sept', words: ['September', 'Septet', 'Septuple'], banned: /\bseven\b|7/, particlesAt: 1.0, minDots: 12 },
   { root: 'Oct', key: 'oct', words: ['Octagon', 'Octopus', 'October'], banned: /\beight\b|8/, particlesAt: 3.6, minDots: 12 },
+  { root: 'Mill', key: 'mill', words: ['Millennium', 'Millipede', 'Millimeter'], banned: /\bthousand\b|1000/, particlesAt: 2.2, minDots: 40 },
+  { root: 'Gon', key: 'gon', words: ['Polygon', 'Pentagon', 'Hexagon'], banned: /\bangle\b/, particlesAt: 2.5, minDots: 6 },
+  { root: 'Later', key: 'later', words: ['Lateral', 'Equilateral', 'Bilateral'], banned: /\bside\b/, particlesAt: 2.4, minDots: 6 },
+  { root: 'Rect', key: 'rect', words: ['Rectangle', 'Erect', 'Rectify'], banned: /\bstraight\b/, particlesAt: 2.3, minDots: 6 },
+  { root: 'Prim', key: 'prim', words: ['Primary', 'Primer', 'Primitive'], banned: /\bfirst\b/, particlesAt: 2.3, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
