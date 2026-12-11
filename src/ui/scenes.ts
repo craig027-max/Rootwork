@@ -511,6 +511,11 @@ import { enPre } from './sceneEn';
 import { overPre } from './sceneOver';
 import { forePre } from './sceneFore';
 import { midPre } from './sceneMid';
+import { underPre } from './sceneUnder';
+import { ablePre } from './sceneAble';
+import { ousPre } from './sceneOus';
+import { lessPre } from './sceneLess';
+import { autoPre } from './sceneAuto';
 import {
   back,
   beside,
@@ -1568,6 +1573,11 @@ export const SCENES: Record<string, SceneFn> = {
   overPre,
   forePre,
   midPre,
+  underPre,
+  ablePre,
+  ousPre,
+  lessPre,
+  autoPre,
   dna,
   globe,
   light,
@@ -2108,6 +2118,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   overPre: '🥤',
   forePre: '🔭',
   midPre: '🪢',
+  underPre: '⚓',
+  ablePre: '🛩️',
+  ousPre: '🍿',
+  lessPre: '🌬️',
+  autoPre: '🚗',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
