@@ -546,6 +546,11 @@ import { pos } from './scenePos';
 import { sci } from './sceneSci';
 import { sign } from './sceneSign';
 import { migr } from './sceneMigr';
+import { patr } from './scenePatr';
+import { cap } from './sceneCap';
+import { junct } from './sceneJunct';
+import { loc } from './sceneLoc';
+import { mater } from './sceneMater';
 import {
   back,
   beside,
@@ -1638,6 +1643,11 @@ export const SCENES: Record<string, SceneFn> = {
   sci,
   sign,
   migr,
+  patr,
+  cap,
+  junct,
+  loc,
+  mater,
   dna,
   globe,
   light,
@@ -2213,6 +2223,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   sci: '🧪',
   sign: '🪧',
   migr: '🪿',
+  patr: '👨‍👧',
+  cap: '🥅',
+  junct: '🚃',
+  loc: '🧳',
+  mater: '🪺',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

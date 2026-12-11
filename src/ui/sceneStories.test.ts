@@ -274,6 +274,11 @@ const STORIES = [
   { root: 'Sci', key: 'sci', words: ['Science', 'Conscious', 'Omniscient'], banned: /\bknow\b|\bunderstand\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Sign', key: 'sign', words: ['Signal', 'Signature', 'Significant'], banned: /\bmark\b|\btoken\b/, particlesAt: 1.6, minDots: 10 },
   { root: 'Migr', key: 'migr', words: ['Migrate', 'Immigrant', 'Emigrate'], banned: /\bmove\b|\bwander\b/, particlesAt: 1.5, minDots: 10 },
+  { root: 'Patr', key: 'patr', words: ['Paternal', 'Patriot', 'Patriarch'], banned: /\bfather\b|\bfatherland\b/, particlesAt: 3.4, minDots: 10 },
+  { root: 'Cap', key: 'cap', words: ['Capture', 'Concept', 'Receive'], banned: /\btake\b|\bseize\b/, particlesAt: 1.5, minDots: 10 },
+  { root: 'Junct', key: 'junct', words: ['Junction', 'Conjunction', 'Juncture'], banned: /\bjoin\b|\bconnect\b/, particlesAt: 1.6, minDots: 10 },
+  { root: 'Loc', key: 'loc', words: ['Location', 'Local', 'Relocate'], banned: /\bplace\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Mater', key: 'mater', words: ['Maternal', 'Maternity', 'Matriarch'], banned: /\bmother\b|\bmotherly\b/, particlesAt: 2.5, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

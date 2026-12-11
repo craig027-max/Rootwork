@@ -250,6 +250,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Sci: 'sci',
   Sign: 'sign',
   Migr: 'migr',
+  Patr: 'patr',
+  Cap: 'cap',
+  Junct: 'junct',
+  Loc: 'loc',
+  Mater: 'mater',
 
   // motion leftovers
   Ven: 'arrive',
@@ -278,8 +283,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Sanct: 'holy',
 
   // people leftovers
-  Patr: 'father',
-  Mater: 'mother',
   Anthro: 'human',
   Dem: 'crowd',
   Civ: 'citizen',
