@@ -516,6 +516,11 @@ import { ablePre } from './sceneAble';
 import { ousPre } from './sceneOus';
 import { lessPre } from './sceneLess';
 import { autoPre } from './sceneAuto';
+import { astro } from './sceneAstro';
+import { chrono } from './sceneChrono';
+import { spect } from './sceneSpect';
+import { aud } from './sceneAud';
+import { vis } from './sceneVis';
 import {
   back,
   beside,
@@ -1578,6 +1583,11 @@ export const SCENES: Record<string, SceneFn> = {
   ousPre,
   lessPre,
   autoPre,
+  astro,
+  chrono,
+  spect,
+  aud,
+  vis,
   dna,
   globe,
   light,
@@ -2123,6 +2133,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   ousPre: '🍿',
   lessPre: '🌬️',
   autoPre: '🚗',
+  astro: '🪐',
+  chrono: '⌛',
+  spect: '🎟️',
+  aud: '📻',
+  vis: '👓',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
