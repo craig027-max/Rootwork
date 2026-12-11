@@ -59,7 +59,9 @@ export const dendr: SceneFn = (x, W, H, t, pal, opts) => {
   const still = opts?.still === true;
   const tt = still ? 6.4 : t % 7.2;
   const S = storyScale(H);
-  const col = pal[0] ?? '120,180,90';
+  // leaves read as leaves whatever the card palette is
+  const col = '110,200,100';
+  void pal;
   x.fillStyle = 'rgb(10,12,10)';
   x.fillRect(0, 0, W, H);
   const gY = H * 0.92;

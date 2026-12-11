@@ -8,19 +8,34 @@ import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
 
 function fish(x: CanvasRenderingContext2D, px: number, py: number, s: number, open: number, fill: string): void {
   x.fillStyle = fill;
+  // tail and fins
   x.beginPath();
-  x.moveTo(px - s * 0.4, py);
-  x.lineTo(px - s * 0.75, py - s * 0.3);
-  x.lineTo(px - s * 0.75, py + s * 0.3);
+  x.moveTo(px - s * 0.45, py);
+  x.lineTo(px - s * 0.8, py - s * 0.28);
+  x.lineTo(px - s * 0.72, py);
+  x.lineTo(px - s * 0.8, py + s * 0.28);
   x.fill();
-  const m = open * 0.6;
   x.beginPath();
-  x.moveTo(px, py);
-  x.arc(px, py, s * 0.45, m, TAU - m);
+  x.moveTo(px - s * 0.1, py - s * 0.22);
+  x.lineTo(px - s * 0.25, py - s * 0.42);
+  x.lineTo(px + s * 0.1, py - s * 0.24);
+  x.fill();
+  // long oval body with stripes
+  x.beginPath();
+  x.ellipse(px, py, s * 0.5, s * 0.28, 0, 0, TAU);
+  x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.35)';
+  for (const sx of [-0.2, 0.0]) x.fillRect(px + sx * s, py - s * 0.24, s * 0.07, s * 0.48);
+  // small mouth that opens and shuts at the nose
+  x.fillStyle = 'rgb(6,16,30)';
+  x.beginPath();
+  x.moveTo(px + s * 0.52, py);
+  x.lineTo(px + s * 0.34, py - s * 0.12 * open);
+  x.lineTo(px + s * 0.34, py + s * 0.12 * open);
   x.closePath();
   x.fill();
-  disc(x, px + s * 0.12, py - s * 0.2, s * 0.07, 'rgb(255,255,255)');
-  disc(x, px + s * 0.14, py - s * 0.2, s * 0.035, 'rgb(20,20,30)');
+  disc(x, px + s * 0.28, py - s * 0.09, s * 0.06, 'rgb(255,255,255)');
+  disc(x, px + s * 0.29, py - s * 0.09, s * 0.03, 'rgb(20,20,30)');
 }
 
 function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
@@ -50,7 +65,7 @@ export const vor: SceneFn = (x, W, H, t, pal, opts) => {
   const still = opts?.still === true;
   const tt = still ? 6.4 : t % 7.2;
   const S = storyScale(H);
-  const col = pal[0] ?? '255,150,60';
+  void pal;
   x.fillStyle = 'rgb(6,16,30)';
   x.fillRect(0, 0, W, H);
   // pellets drift down; each gets eaten when the fish reaches it
@@ -72,7 +87,7 @@ export const vor: SceneFn = (x, W, H, t, pal, opts) => {
   const chomp = Math.abs(Math.sin(tt * 12));
   const s = H * (0.42 + 0.03 * eaten);
   if (tt < 1.2) glow(x, W * 0.5, H * 0.3, H * 0.4, '240,180,90', 0.2);
-  if (swim > 0.001) fish(x, fx, fy, s, tt > 1.2 && tt < 4.0 ? chomp : 0.25, 'rgb(' + col + ')');
+  if (swim > 0.001) fish(x, fx, fy, s, tt > 1.2 && tt < 4.0 ? chomp : 0.25, 'rgb(90,170,240)');
   // a few crumbs after each gulp: separate specks
   for (let i = 0; i < eaten; i++) {
     const at = 1.2 + 2.6 * ((i + 0.5) / N);
