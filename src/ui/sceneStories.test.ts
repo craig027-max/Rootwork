@@ -184,6 +184,11 @@ const STORIES = [
   { root: 'Tard', key: 'tard', words: ['Tardy', 'Tardigrade', 'Tardiness'], banned: /\bslow|\bsluggish/, particlesAt: 3.4, minDots: 10 },
   { root: 'Grav', key: 'grav', words: ['Aggravate', 'Aggravation', 'Grievous'], banned: /\bheavy|\bburden/, particlesAt: 2.6, minDots: 10 },
   { root: 'Journ', key: 'journ', words: ['Journal', 'Journey', 'Adjourn'], banned: /\bday|\bdaily/, particlesAt: 4.0, minDots: 10 },
+  { root: 'Dur', key: 'dur', words: ['Durable', 'Endure', 'Duration'], banned: /\blasting|\benduring/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Termin', key: 'termin', words: ['Terminal', 'Determine', 'Terminus'], banned: /\bborder|\bedge/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Plen', key: 'plen', words: ['Replenish', 'Plentiful', 'Plenary'], banned: /\bfull\b|\bplenty\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Matur', key: 'matur', words: ['Mature', 'Immature', 'Premature'], banned: /\bripe/, particlesAt: 3.2, minDots: 10 },
+  { root: 'Merid', key: 'merid', words: ['Meridian', 'Antemeridian', 'Meridiem'], banned: /\bnoon\b|\bmidday/, particlesAt: 3.4, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
