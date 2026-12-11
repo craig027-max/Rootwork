@@ -259,6 +259,11 @@ const STORIES = [
   { root: 'Ann', key: 'ann', words: ['Annual', 'Anniversary', 'Millennium'], banned: /\byears?\b|\byearly\b/, particlesAt: 1.0, minDots: 10 },
   { root: 'Voc', key: 'voc', words: ['Vocal', 'Vocabulary', 'Provoke'], banned: /\bvoice\b|\bcall\b/, particlesAt: 1.6, minDots: 10 },
   { root: 'Sent', key: 'sent', words: ['Sensitive', 'Sentiment', 'Consent'], banned: /\bfeel\b|\bsense\b/, particlesAt: 3.6, minDots: 10 },
+  { root: 'Mort', key: 'mort', words: ['Mortal', 'Immortal', 'Mortuary'], banned: /\bdeath\b|\bdie\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Vit', key: 'vit', words: ['Vital', 'Vitamin', 'Revitalize'], banned: /\blife\b|\bliving\b/, particlesAt: 1.6, minDots: 10 },
+  { root: 'Greg', key: 'greg', words: ['Congregate', 'Gregarious', 'Segregate'], banned: /\bflock\b|\bherd\b|\bcrowd\b/, particlesAt: 1.6, minDots: 10 },
+  { root: 'Flu', key: 'flu', words: ['Fluid', 'Fluent', 'Influence'], banned: /\bflow\b|\bstream\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Cogn', key: 'cogn', words: ['Recognize', 'Cognitive', 'Incognito'], banned: /\bknow\b|\blearn\b/, particlesAt: 3.4, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

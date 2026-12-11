@@ -235,6 +235,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Ann: 'ann',
   Voc: 'voc',
   Sent: 'sent',
+  Mort: 'mort',
+  Vit: 'vit',
+  Greg: 'greg',
+  Flu: 'flu',
+  Cogn: 'cogn',
 
   // motion leftovers
   Miss: 'send',
@@ -247,7 +252,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Phobia: 'fear',
   Mania: 'craze',
   Soph: 'wisdom',
-  Cogn: 'know',
   Sci: 'know',
   Psych: 'psyche',
   Neuro: 'nerve',
@@ -267,7 +271,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Sanct: 'holy',
 
   // people leftovers
-  Greg: 'together',
   Patr: 'father',
   Mater: 'mother',
   Anthro: 'human',
@@ -275,7 +278,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Civ: 'citizen',
 
   // dna leftovers
-  Vit: 'alive',
   Gen: 'birth',
   Zoo: 'beast',
   Nat: 'born',
