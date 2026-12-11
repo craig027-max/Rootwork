@@ -265,6 +265,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Ob: 'ob',
   Syn: 'syn',
   Intra: 'intra',
+  Retro: 'retro',
+  Se: 'se',
+  Dia: 'dia',
+  Peri: 'peri',
+  Tend: 'tend',
 
   // motion leftovers
   Ven: 'arrive',
