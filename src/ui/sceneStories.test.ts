@@ -144,6 +144,11 @@ const STORIES = [
   { root: 'Tex', key: 'tex', words: ['Textile', 'Texture', 'Context'], banned: /\bweave|\bwoven\b/, particlesAt: 2.4, minDots: 3 },
   { root: 'Fil', key: 'fil', words: ['Filament', 'Filigree', 'Profile'], banned: /\bthread|\bstrand\b/, particlesAt: 4.2, minDots: 12 },
   { root: 'Lin', key: 'lin', words: ['Linen', 'Linseed', 'Linnet'], banned: /\bflax(en)?\b/, particlesAt: 2, minDots: 6 },
+  { root: 'Vest', key: 'vest', words: ['Vestment', 'Vest', 'Invest'], banned: /\bclothing|\bgarments?\b/, particlesAt: 2.6, minDots: 3 },
+  { root: 'Plic', key: 'plic', words: ['Explicit', 'Implicit', 'Complicate'], banned: /\bfold|\bcrease\b/, particlesAt: 3.2, minDots: 6 },
+  { root: 'Cinct', key: 'cinct', words: ['Cincture', 'Precinct', 'Succinct'], banned: /\bbelt|\bgirdle\b/, particlesAt: 2.9, minDots: 8 },
+  { root: 'Strict', key: 'strict', words: ['Restrict', 'Strict', 'Constrict'], banned: /\btight|\btaut\b/, particlesAt: 2.3, minDots: 8 },
+  { root: 'Tect', key: 'tect', words: ['Protect', 'Detect', 'Detective'], banned: /\bcover|\blid\b/, particlesAt: 0.8, minDots: 12 },
 ] as const;
 
 for (const s of STORIES) {
