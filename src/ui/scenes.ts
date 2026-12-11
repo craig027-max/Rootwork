@@ -441,6 +441,11 @@ import { curr } from './sceneCurr';
 import { ambul } from './sceneAmbul';
 import { sult } from './sceneSult';
 import { cad } from './sceneCad';
+import { laps } from './sceneLaps';
+import { err } from './sceneErr';
+import { flect } from './sceneFlect';
+import { puls } from './scenePuls';
+import { press } from './scenePress';
 import {
   back,
   beside,
@@ -1428,6 +1433,11 @@ export const SCENES: Record<string, SceneFn> = {
   ambul,
   sult,
   cad,
+  laps,
+  err,
+  flect,
+  puls,
+  press,
   dna,
   globe,
   light,
@@ -1898,6 +1908,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   ambul: '🚶',
   sult: '🐸',
   cad: '🍂',
+  laps: '🐧',
+  err: '🦆',
+  flect: '🪞',
+  puls: '🚀',
+  press: '🍊',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

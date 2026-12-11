@@ -169,6 +169,11 @@ const STORIES = [
   { root: 'Ambul', key: 'ambul', words: ['Ambulance', 'Ambulatory', 'Perambulate'], banned: /\bwalk|\bstroll/, particlesAt: 3.0, minDots: 10 },
   { root: 'Sult', key: 'sult', words: ['Result', 'Consult', 'Insult'], banned: /\bleap|\bhop\b/, particlesAt: 3.2, minDots: 10 },
   { root: 'Cad', key: 'cad', words: ['Cascade', 'Cadence', 'Accident'], banned: /\bfall|\btumble/, particlesAt: 3.0, minDots: 12 },
+  { root: 'Laps', key: 'laps', words: ['Lapse', 'Collapse', 'Elapse'], banned: /\bslip|\bslide/, particlesAt: 2.8, minDots: 10 },
+  { root: 'Err', key: 'err', words: ['Error', 'Erratic', 'Erroneous'], banned: /\bstray|\broam/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Flect', key: 'flect', words: ['Reflect', 'Deflect', 'Inflect'], banned: /\bbend|\bflex/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Puls', key: 'puls', words: ['Pulse', 'Impulse', 'Propulsion'], banned: /\bdrive|\burge\b/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Press', key: 'press', words: ['Express', 'Pressure', 'Compress'], banned: /\bsqueez/, particlesAt: 2.6, minDots: 8 },
 ] as const;
 
 for (const s of STORIES) {
