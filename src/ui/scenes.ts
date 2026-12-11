@@ -396,6 +396,11 @@ import { hipp } from './sceneHipp';
 import { porc } from './scenePorc';
 import { capr } from './sceneCapr';
 import { taur } from './sceneTaur';
+import { api } from './sceneApi';
+import { pisc } from './scenePisc';
+import { urs } from './sceneUrs';
+import { leon } from './sceneLeon';
+import { ovi } from './sceneOvi';
 import {
   back,
   beside,
@@ -1338,6 +1343,11 @@ export const SCENES: Record<string, SceneFn> = {
   porc,
   capr,
   taur,
+  api,
+  pisc,
+  urs,
+  leon,
+  ovi,
   dna,
   globe,
   light,
@@ -1763,6 +1773,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   porc: '🐖',
   capr: '🐐',
   taur: '🐂',
+  api: '🌼',
+  pisc: '🐠',
+  urs: '🐻',
+  leon: '🦁',
+  ovi: '🥚',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

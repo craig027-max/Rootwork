@@ -124,6 +124,11 @@ const STORIES = [
   { root: 'Porc', key: 'porc', words: ['Porcine', 'Porcupine', 'Porcelain'], banned: /\bpig|\bswine\b/, particlesAt: 2.6, minDots: 8 },
   { root: 'Capr', key: 'capr', words: ['Caprine', 'Capricorn', 'Capricious'], banned: /\bgoats?\b/, particlesAt: 2.0, minDots: 4 },
   { root: 'Taur', key: 'taur', words: ['Taurus', 'Taurean', 'Minotaur'], banned: /\bbulls?\b/, particlesAt: 1.6, minDots: 5 },
+  { root: 'Api', key: 'api', words: ['Apiary', 'Apian', 'Apiculture'], banned: /\bbees?\b/, particlesAt: 1.5, minDots: 4 },
+  { root: 'Pisc', key: 'pisc', words: ['Pisces', 'Piscine', 'Piscivore'], banned: /\bfish(es)?\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Urs', key: 'urs', words: ['Ursine', 'Ursa', 'Ursus'], banned: /\bbears?\b/, particlesAt: 2.0, minDots: 12 },
+  { root: 'Leon', key: 'leon', words: ['Leo', 'Leonine', 'Chameleon'], banned: /\blions?\b/, particlesAt: 2.6, minDots: 6 },
+  { root: 'Ovi', key: 'ovi', words: ['Oviparous', 'Oviduct', 'Oviform'], banned: /\beggs?\b/, particlesAt: 1.9, minDots: 6 },
 ] as const;
 
 for (const s of STORIES) {
