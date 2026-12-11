@@ -19,6 +19,9 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Phon: 'phon',
   Dict: 'dict',
   Struct: 'struct',
+  Uni: 'uni',
+  Bi: 'bi',
+  Tri: 'tri',
 
   // motion leftovers
   Mot: 'motion',
