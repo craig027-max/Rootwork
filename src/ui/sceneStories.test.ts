@@ -199,6 +199,11 @@ const STORIES = [
   { root: 'Part', key: 'part', words: ['Partial', 'Particle', 'Partner'], banned: /\bshare|\bquota/, particlesAt: 2.2, minDots: 10 },
   { root: 'Vac', key: 'vac', words: ['Vacuum', 'Vacuous', 'Evacuate'], banned: /\bvoid\b|\bblank\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Mut', key: 'mut', words: ['Mutate', 'Commute', 'Mutual'], banned: /\bshift|\bmutation/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Clar', key: 'clar', words: ['Clarify', 'Declare', 'Clarity'], banned: /\bclear|\bsheer/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Clam', key: 'clam', words: ['Exclaim', 'Proclaim', 'Clamor'], banned: /\bshout|\boutcry/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Liber', key: 'liber', words: ['Liberty', 'Liberate', 'Liberal'], banned: /\bfranchise|\bfreedom/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Serv', key: 'serv', words: ['Servant', 'Service', 'Deserve'], banned: /\bduty\b|\bserves?\b/, particlesAt: 3.4, minDots: 10 },
+  { root: 'Reg', key: 'reg', words: ['Regal', 'Regulate', 'Regime'], banned: /\bcrown|\bthrone/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

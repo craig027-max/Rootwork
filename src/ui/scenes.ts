@@ -471,6 +471,11 @@ import { numer } from './sceneNumer';
 import { part } from './scenePart';
 import { vac } from './sceneVac';
 import { mut } from './sceneMut';
+import { clar } from './sceneClar';
+import { clam } from './sceneClam';
+import { liber } from './sceneLiber';
+import { serv } from './sceneServ';
+import { reg } from './sceneReg';
 import {
   back,
   beside,
@@ -1488,6 +1493,11 @@ export const SCENES: Record<string, SceneFn> = {
   part,
   vac,
   mut,
+  clar,
+  clam,
+  liber,
+  serv,
+  reg,
   dna,
   globe,
   light,
@@ -1988,6 +1998,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   part: '🥧',
   vac: '🫙',
   mut: '🦋',
+  clar: '🪟',
+  clam: '📣',
+  liber: '🕊️',
+  serv: '🍽️',
+  reg: '👑',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
