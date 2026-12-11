@@ -92,7 +92,7 @@ export const celebr: SceneFn = (x, W, H, t, pal, opts) => {
   const hop = smooth((tt - 0.5) / 0.8);
   const kx = lerp(W * 0.15, px, hop);
   const kf = lerp(floor, ptop, hop) - Math.sin(hop * Math.PI) * H * 0.1;
-  const s = H * 0.42;
+  const s = H * 0.36;
   kid(x, kx, kf, s, 'rgb(120,180,240)', smooth((tt - 2.2) / 0.4));
   // the medal lowers on
   const md = easeBack((tt - 1.9) / 0.5);
