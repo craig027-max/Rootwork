@@ -13,7 +13,7 @@ describe('sceneForRoot', () => {
 
   it('splits free-set Anim off Bio’s dna scene', () => {
     expect(sceneForRoot({ root: 'Anim', scene: 'dna' })).toBe('alive');
-    expect(sceneForRoot({ root: 'Bio', scene: 'dna' })).toBe('dna');
+    expect(sceneForRoot({ root: 'Bio', scene: 'dna' })).toBe('bio');
   });
 
   it('splits Phobia, Mania, and Soph off the shared mind scene', () => {

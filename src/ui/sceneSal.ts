@@ -6,26 +6,10 @@
    passes opts.reveal (the lesson was played). Reduced motion draws one calm frame. */
 
 import { TAU, disc, glow, p0, rr, type SceneFn } from './sceneUtil';
+import { clamp01, easeBack, easeOut, lerp, loopVeil, payoff, rnd, smooth, star, storyScale } from './sceneStory';
 
 const PERIOD = 7.2;
 const STILL_T = 6.4;
-
-const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
-const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
-const smooth = (v: number): number => {
-  const k = clamp01(v);
-  return k * k * (3 - 2 * k);
-};
-const easeOut = (v: number): number => 1 - Math.pow(1 - clamp01(v), 3);
-const easeBack = (v: number): number => {
-  const k = clamp01(v);
-  const c = 1.9;
-  return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2);
-};
-const rnd = (i: number, k: number): number => {
-  const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
-  return s - Math.floor(s);
-};
 
 /* ---- grains: separate, randomly aimed, bouncing, piling ---- */
 const GRAIN_COUNT = 72;
@@ -71,27 +55,6 @@ const CUBES: Cube[] = [
   { u: 0.5, by: 0.84, s: 10, t0: 3.45 },
   { u: 0.26, by: 0.97, s: 23, t0: 2.6 },
 ];
-
-function star(x: CanvasRenderingContext2D, px: number, py: number, L: number, a: number): void {
-  if (a <= 0.01) return;
-  x.fillStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
-  const w = L * 0.14;
-  x.beginPath();
-  x.moveTo(px - L, py);
-  x.lineTo(px, py - w);
-  x.lineTo(px + L, py);
-  x.lineTo(px, py + w);
-  x.closePath();
-  x.fill();
-  x.beginPath();
-  x.moveTo(px, py - L);
-  x.lineTo(px + w, py);
-  x.lineTo(px, py + L);
-  x.lineTo(px - w, py);
-  x.closePath();
-  x.fill();
-  glow(x, px, py, L * 0.8, '255,255,255', a * 0.35);
-}
 
 function cube(
   x: CanvasRenderingContext2D,
@@ -204,7 +167,7 @@ const LABELS = ['Salad', 'Salsa', 'Salary'];
 export const salt: SceneFn = (x, W, H, t, pal, opts) => {
   const still = opts?.still === true;
   const tt = still ? STILL_T : t % PERIOD;
-  const S = Math.min(1.8, Math.max(0.65, H / 135));
+  const S = storyScale(H);
   const gY = H * 0.74;
   const floorY = H * 0.93;
 
@@ -447,57 +410,17 @@ export const salt: SceneFn = (x, W, H, t, pal, opts) => {
   }
 
   /* payoff: three pictograms pop in, then snap together with a sparkle */
-  const R = Math.min(0.075 * W, 0.17 * H);
-  const snap = smooth((tt - 5.65) / 0.3);
-  const over = 1 + 0.12 * Math.sin(clamp01((tt - 5.65) / 0.45) * Math.PI) * (tt > 5.65 ? 1 : 0);
-  const cxMid = W * 0.34;
-  const cy = H * 0.2;
-  for (let i = 0; i < 3; i++) {
-    const pop = easeBack((tt - (4.4 + i * 0.35)) / 0.45);
-    if (pop <= 0.01) continue;
-    const spreadX = cxMid + (i - 1) * W * 0.21;
-    const tightX = cxMid + (i - 1) * R * 2.15;
-    const bx = lerp(spreadX, tightX, snap);
-    x.save();
-    x.translate(bx, cy);
-    x.scale(pop * over, pop * over);
-    glow(x, 0, 0, R * 1.9, '255,255,255', 0.22);
-    disc(x, 0, 0, R * 1.08, 'rgba(10,28,40,0.78)');
-    x.strokeStyle = 'rgba(255,255,255,0.85)';
-    x.lineWidth = Math.max(1.2, R * 0.08);
-    x.beginPath();
-    x.arc(0, 0, R * 1.08, 0, TAU);
-    x.stroke();
-    pictogram(x, i, R * 0.9);
-    x.restore();
-    if (opts?.reveal === true && pop > 0.6) {
-      x.fillStyle = 'rgba(255,255,255,' + Math.min(1, pop).toFixed(2) + ')';
-      x.font = '800 ' + Math.max(9, Math.round(11 * S)) + 'px system-ui, sans-serif';
-      x.textAlign = 'center';
-      x.textBaseline = 'top';
-      x.fillText(LABELS[i] ?? '', bx, cy + R * 1.2);
-    }
-  }
-  // sparkle burst where the three snap together
-  const burst = (tt - 5.95) / 0.7;
-  if (burst > 0 && burst < 1.2) {
-    for (let k = 0; k < 14; k++) {
-      const a = rnd(k, 61) * TAU;
-      const dist = (R * 0.6 + rnd(k, 62) * R * 2.4) * easeOut(burst);
-      const jx = cxMid + (k % 2 === 0 ? -1 : 1) * R * 1.07 * (k % 4 < 2 ? 1 : 0);
-      star(x, jx + Math.cos(a) * dist, cy + Math.sin(a) * dist, (3 + rnd(k, 63) * 4) * S, (1 - clamp01(burst)) * 0.95);
-    }
-  }
-  if (tt > 6.15) {
-    const f = Math.pow(Math.max(0, Math.sin((tt - 6.15) * 7)), 6);
-    star(x, cxMid - R * 1.1, cy - R * 0.9, 8 * S, f);
-    star(x, cxMid + R * 1.1, cy + R * 0.6, 6 * S, Math.pow(Math.max(0, Math.sin((tt - 6.3) * 7)), 6));
-  }
+  payoff(x, tt, {
+    cx: W * 0.34,
+    cy: H * 0.2,
+    R: Math.min(0.075 * W, 0.17 * H),
+    S,
+    spread: W * 0.21,
+    t0: 4.4,
+    draw: pictogram,
+    labels: LABELS,
+    reveal: opts?.reveal === true,
+  });
 
-  /* loop seam: fade in from dark at the start, out at the end */
-  const veil = still ? 0 : Math.max(1 - clamp01(tt / 0.35), clamp01((tt - (PERIOD - 0.4)) / 0.4));
-  if (veil > 0.01) {
-    x.fillStyle = 'rgba(7,6,15,' + veil.toFixed(3) + ')';
-    x.fillRect(0, 0, W, H);
-  }
+  loopVeil(x, W, H, tt, PERIOD, still);
 };

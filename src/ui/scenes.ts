@@ -301,6 +301,9 @@ import {
   numb,
 } from './sceneAssign';
 import { salt } from './sceneSal';
+import { bio } from './sceneBio';
+import { aqua } from './sceneAqua';
+import { photo } from './scenePhoto';
 import {
   back,
   beside,
@@ -1148,6 +1151,9 @@ function people(x: CanvasRenderingContext2D, W: number, H: number, t: number, pa
 }
 
 export const SCENES: Record<string, SceneFn> = {
+  bio,
+  aqua,
+  photo,
   dna,
   globe,
   light,
@@ -1478,6 +1484,9 @@ export const SCENES: Record<string, SceneFn> = {
 
 /** Emoji used on the deck strip + scene caption, keyed by scene name. */
 export const SCENE_EMOJI: Record<string, string> = {
+  bio: '🌱',
+  aqua: '🐠',
+  photo: '📷',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
