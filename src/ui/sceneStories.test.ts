@@ -204,6 +204,11 @@ const STORIES = [
   { root: 'Liber', key: 'liber', words: ['Liberty', 'Liberate', 'Liberal'], banned: /\bfranchise|\bfreedom/, particlesAt: 3.0, minDots: 10 },
   { root: 'Serv', key: 'serv', words: ['Servant', 'Service', 'Deserve'], banned: /\bduty\b|\bserves?\b/, particlesAt: 3.4, minDots: 10 },
   { root: 'Reg', key: 'reg', words: ['Regal', 'Regulate', 'Regime'], banned: /\bcrown|\bthrone/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Sat', key: 'sat', words: ['Satisfy', 'Satiate', 'Insatiable'], banned: /\benough|\bample/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Grat', key: 'grat', words: ['Grateful', 'Gratitude', 'Congratulate'], banned: /\bthanks?\b|\bcheers/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Vol', key: 'vol', words: ['Volunteer', 'Voluntary', 'Volition'], banned: /\bwish|\bcraving/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Tim', key: 'tim', words: ['Timid', 'Intimidate', 'Timorous'], banned: /\balarm|\bunease/, particlesAt: 2.5, minDots: 10 },
+  { root: 'Ira', key: 'ira', words: ['Irate', 'Irascible', 'Irascibility'], banned: /\bwrath|\brage\b/, particlesAt: 2.8, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
