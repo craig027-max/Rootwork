@@ -27,11 +27,11 @@ describe('sceneForRoot', () => {
     expect(sceneForRoot({ root: 'In-', scene: 'not' })).toBe('inPre');
     expect(sceneForRoot({ root: 'Un', scene: 'not' })).toBe('unPre');
     expect(sceneForRoot({ root: 'Non', scene: 'not' })).toBe('nonPre');
-    expect(sceneForRoot({ root: 'Ante', scene: 'before' })).toBe('prior');
-    expect(sceneForRoot({ root: 'Fore', scene: 'before' })).toBe('ahead');
-    expect(sceneForRoot({ root: 'Over', scene: 'lift' })).toBe('excess');
+    expect(sceneForRoot({ root: 'Ante', scene: 'before' })).toBe('antePre');
+    expect(sceneForRoot({ root: 'Fore', scene: 'before' })).toBe('forePre');
+    expect(sceneForRoot({ root: 'Over', scene: 'lift' })).toBe('overPre');
     expect(sceneForRoot({ root: 'Under', scene: 'under' })).toBe('beneath');
-    expect(sceneForRoot({ root: 'Mid', scene: 'middle' })).toBe('halfway');
+    expect(sceneForRoot({ root: 'Mid', scene: 'middle' })).toBe('midPre');
     expect(sceneForRoot({ root: 'Ous', scene: 'full' })).toBe('laden');
   });
 
