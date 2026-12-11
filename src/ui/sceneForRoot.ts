@@ -215,6 +215,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Over: 'overPre',
   Fore: 'forePre',
   Mid: 'midPre',
+  Under: 'underPre',
+  Able: 'ablePre',
+  Ous: 'ousPre',
+  Less: 'lessPre',
+  Auto: 'autoPre',
 
   // motion leftovers
   Ject: 'throw',
@@ -276,9 +281,7 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Caco: 'harsh',
 
   // Not & Toward affix set — shared catalog keys need distinct pictures.
-  // Story scenes now cover the Not & Toward affixes (see above); Under and Ous keep their keys below until upgraded.
-  Under: 'beneath',
-  Ous: 'laden',
+  // Story scenes now cover every Not & Toward affix (see above).
 };
 
 /** Resolve the canvas scene key for a catalog root. */

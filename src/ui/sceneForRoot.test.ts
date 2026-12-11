@@ -30,9 +30,9 @@ describe('sceneForRoot', () => {
     expect(sceneForRoot({ root: 'Ante', scene: 'before' })).toBe('antePre');
     expect(sceneForRoot({ root: 'Fore', scene: 'before' })).toBe('forePre');
     expect(sceneForRoot({ root: 'Over', scene: 'lift' })).toBe('overPre');
-    expect(sceneForRoot({ root: 'Under', scene: 'under' })).toBe('beneath');
+    expect(sceneForRoot({ root: 'Under', scene: 'under' })).toBe('underPre');
     expect(sceneForRoot({ root: 'Mid', scene: 'middle' })).toBe('midPre');
-    expect(sceneForRoot({ root: 'Ous', scene: 'full' })).toBe('laden');
+    expect(sceneForRoot({ root: 'Ous', scene: 'full' })).toBe('ousPre');
   });
 
   it('resolves every override to a registered scene with an emoji', () => {

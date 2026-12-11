@@ -239,6 +239,11 @@ const STORIES = [
   { root: 'Over', key: 'overPre', words: ['Overdo', 'Overflow', 'Overload'], banned: /\btoo much|\babove\b/, particlesAt: 2.8, minDots: 10 },
   { root: 'Fore', key: 'forePre', words: ['Forecast', 'Foresee', 'Foreword'], banned: /\bbefore\b|\bahead\b/, particlesAt: 3.0, minDots: 10 },
   { root: 'Mid', key: 'midPre', words: ['Midpoint', 'Midway', 'Midnight'], banned: /\bmiddle\b|\bhalfway/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Under', key: 'underPre', words: ['Underwater', 'Underground', 'Underline'], banned: /\bbelow\b|\bbeneath\b/, particlesAt: 4.0, minDots: 10 },
+  { root: 'Able', key: 'ablePre', words: ['Readable', 'Breakable', 'Flexible'], banned: /\bcan be\b|\bpossible\b/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Ous', key: 'ousPre', words: ['Joyous', 'Famous', 'Dangerous'], banned: /\bfull of\b|\bhaving\b/, particlesAt: 2.5, minDots: 10 },
+  { root: 'Less', key: 'lessPre', words: ['Fearless', 'Endless', 'Spotless'], banned: /\bwithout\b|\blacking\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Auto', key: 'autoPre', words: ['Automatic', 'Autograph', 'Automobile'], banned: /\bself\b/, particlesAt: 2.4, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
