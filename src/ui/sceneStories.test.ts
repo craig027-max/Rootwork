@@ -279,6 +279,11 @@ const STORIES = [
   { root: 'Junct', key: 'junct', words: ['Junction', 'Conjunction', 'Juncture'], banned: /\bjoin\b|\bconnect\b/, particlesAt: 1.6, minDots: 10 },
   { root: 'Loc', key: 'loc', words: ['Location', 'Local', 'Relocate'], banned: /\bplace\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Mater', key: 'mater', words: ['Maternal', 'Maternity', 'Matriarch'], banned: /\bmother\b|\bmotherly\b/, particlesAt: 2.5, minDots: 10 },
+  { root: 'Jud', key: 'jud', words: ['Judge', 'Judicial', 'Prejudice'], banned: /\bdecide\b/, particlesAt: 3.6, minDots: 10 },
+  { root: 'Metr', key: 'metr', words: ['Metric', 'Thermometer', 'Diameter'], banned: /\bmeasure\b|\bsize\b/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Mono', key: 'mono', words: ['Monologue', 'Monolith', 'Monotone'], banned: /\bsingle\b|\balone\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Gram', key: 'gram', words: ['Telegram', 'Diagram', 'Grammar'], banned: /\bwritten\b|\brecord\b/, particlesAt: 1.5, minDots: 10 },
+  { root: 'Naut', key: 'naut', words: ['Astronaut', 'Nautical', 'Aeronautics'], banned: /\bsailor\b|\bship\b/, particlesAt: 2.4, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
