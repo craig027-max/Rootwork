@@ -386,6 +386,11 @@ import { juven } from './sceneJuven';
 import { ami } from './sceneAmi';
 import { pac } from './scenePac';
 import { doc } from './sceneDoc';
+import { schol } from './sceneSchol';
+import { via } from './sceneVia';
+import { medi } from './sceneMedi';
+import { san } from './sceneSan';
+import { can } from './sceneCan';
 import {
   back,
   beside,
@@ -1318,6 +1323,11 @@ export const SCENES: Record<string, SceneFn> = {
   ami,
   pac,
   doc,
+  schol,
+  via,
+  medi,
+  san,
+  can,
   dna,
   globe,
   light,
@@ -1733,6 +1743,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   ami: '☂️',
   pac: '🕊️',
   doc: '🧑‍🏫',
+  schol: '🏫',
+  via: '🛣️',
+  medi: '⚖️',
+  san: '🌷',
+  can: '🐶',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
