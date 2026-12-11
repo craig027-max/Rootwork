@@ -1,0 +1,109 @@
+/* Mel (honey) — a ~7s story scene: a golden glint in the dark becomes a grooved dipper lifting out
+   of a jar; thick separate golden drops fall from it one at a time, each landing with a glow,
+   until the jar brims and shines; then three pictograms (mellifluous, Melissa, melliferous) snap
+   together. No words unless opts.reveal; reduced motion is one calm frame. */
+
+import { TAU, disc, glow, rr, type SceneFn } from './sceneUtil';
+import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
+
+const dot = (S: number): number => Math.min(3, Math.max(2.4, 2 * S));
+
+function jar(x: CanvasRenderingContext2D, px: number, py: number, s: number, fill: number): void {
+  x.fillStyle = 'rgba(230,240,255,0.2)';
+  rr(x, px - s * 0.35, py - s * 0.75, s * 0.7, s * 0.75, s * 0.15);
+  x.fill();
+  x.fillStyle = 'rgb(240,170,40)';
+  rr(x, px - s * 0.33, py - s * 0.73 * fill, s * 0.66, s * 0.73 * fill, s * 0.13);
+  x.fill();
+  x.fillStyle = 'rgb(200,140,70)';
+  x.fillRect(px - s * 0.3, py - s * 0.85, s * 0.6, s * 0.1);
+}
+
+function dipper(x: CanvasRenderingContext2D, px: number, py: number, s: number): void {
+  x.strokeStyle = 'rgb(200,150,90)';
+  x.lineWidth = Math.max(2, s * 0.06);
+  x.beginPath();
+  x.moveTo(px, py);
+  x.lineTo(px + s * 0.6, py - s * 0.35);
+  x.stroke();
+  x.fillStyle = 'rgb(220,170,100)';
+  for (let k = 0; k < 4; k++) {
+    x.beginPath();
+    x.ellipse(px - s * 0.02 + k * s * 0.03, py + s * 0.05 - k * s * 0.04, s * 0.12, s * 0.05, -0.85, 0, TAU);
+    x.fill();
+  }
+}
+
+function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
+  if (kind === 0) {
+    x.fillStyle = 'rgb(250,200,80)';
+    disc(x, -R * 0.2, R * 0.3, R * 0.16, 'rgb(250,200,80)');
+    x.fillRect(-R * 0.08, -R * 0.45, R * 0.08, R * 0.75);
+    x.beginPath();
+    x.moveTo(0, -R * 0.45);
+    x.quadraticCurveTo(R * 0.35, -R * 0.3, R * 0.3, R * 0.0);
+    x.quadraticCurveTo(R * 0.2, -R * 0.2, 0, -R * 0.25);
+    x.fill();
+  } else if (kind === 1) {
+    x.fillStyle = 'rgba(220,240,255,0.8)';
+    x.beginPath();
+    x.ellipse(-R * 0.05, -R * 0.3, R * 0.2, R * 0.12, -0.4, 0, TAU);
+    x.fill();
+    x.fillStyle = 'rgb(255,200,40)';
+    x.beginPath();
+    x.ellipse(0, R * 0.05, R * 0.38, R * 0.25, 0, 0, TAU);
+    x.fill();
+    x.fillStyle = 'rgb(40,30,20)';
+    x.fillRect(-R * 0.12, -R * 0.18, R * 0.09, R * 0.45);
+    x.fillRect(R * 0.1, -R * 0.18, R * 0.09, R * 0.45);
+  } else {
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * TAU;
+      disc(x, Math.cos(a) * R * 0.28, Math.sin(a) * R * 0.28 - R * 0.05, R * 0.2, 'rgb(250,130,170)');
+    }
+    disc(x, 0, -R * 0.05, R * 0.16, 'rgb(255,220,90)');
+    disc(x, 0, R * 0.45, R * 0.09, 'rgb(240,170,40)');
+  }
+}
+
+const LABELS = ['Mellifluous', 'Melissa', 'Melliferous'];
+
+export const mel: SceneFn = (x, W, H, t, pal, opts) => {
+  const still = opts?.still === true;
+  const tt = still ? 6.4 : t % 7.2;
+  const S = storyScale(H);
+  void pal;
+  x.fillStyle = 'rgb(18,12,8)';
+  x.fillRect(0, 0, W, H);
+  const gy = H * 0.95;
+  const jx = W * 0.5;
+  const s = H * 0.62;
+  const fill = lerp(0.25, 0.85, smooth((tt - 1.2) / 2.4));
+  const lift = smooth((tt - 0.4) / 0.6);
+  const dx = jx - s * 0.02;
+  const dy = lerp(gy - s * 0.5, gy - s * 0.98, lift);
+  if (tt < 0.8) glow(x, jx, gy - s * 0.6, s * 0.5, '255,190,80', 0.5);
+  jar(x, jx, gy, s, fill);
+  dipper(x, dx, dy, s);
+  // drops: separate golden drops falling one at a time, each a dot
+  for (let i = 0; i < 18; i++) {
+    const st = 1.0 + i * 0.15;
+    const u = (tt - st) / 0.45;
+    if (u < 0 || u > 1.3) continue;
+    const top = dy + s * 0.08;
+    const bot = gy - s * 0.73 * fill;
+    if (u <= 1) disc(x, dx + (rnd(i, 1) - 0.5) * 3, lerp(top, bot, u * u), dot(S), 'rgb(250,180,50)');
+    else glow(x, dx, bot, s * 0.15, '255,200,90', 0.6 * (1.3 - u) / 0.3);
+  }
+  const shine = smooth((tt - 3.6) / 0.4);
+  if (shine > 0.01) {
+    glow(x, jx, gy - s * 0.4, s * 0.7, '255,200,90', 0.35 * shine);
+    for (let k = 0; k < 3; k++) {
+      const tw = Math.max(0, Math.sin((tt - 3.6 - k * 0.25) * 3));
+      disc(x, jx + (k - 1) * s * 0.25, gy - s * (0.3 + (k % 2) * 0.25), (2 + 3 * tw) * S, 'rgba(255,250,220,' + (shine * tw).toFixed(3) + ')');
+    }
+  }
+
+  payoff(x, tt, { cx: W * 0.5, cy: H * 0.17, R: Math.min(0.075 * W, 0.15 * H), S, spread: W * 0.3, t0: 4.4, draw: pictogram, labels: LABELS, reveal: opts?.reveal === true });
+  loopVeil(x, W, H, tt, 7.2, still);
+};
