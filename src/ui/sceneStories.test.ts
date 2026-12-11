@@ -129,6 +129,11 @@ const STORIES = [
   { root: 'Urs', key: 'urs', words: ['Ursine', 'Ursa', 'Ursus'], banned: /\bbears?\b/, particlesAt: 2.0, minDots: 12 },
   { root: 'Leon', key: 'leon', words: ['Leo', 'Leonine', 'Chameleon'], banned: /\blions?\b/, particlesAt: 2.6, minDots: 6 },
   { root: 'Ovi', key: 'ovi', words: ['Oviparous', 'Oviduct', 'Oviform'], banned: /\beggs?\b/, particlesAt: 1.9, minDots: 6 },
+  { root: 'Corn', key: 'corn', words: ['Unicorn', 'Cornucopia', 'Capricorn'], banned: /\bhorns?\b/, particlesAt: 1.9, minDots: 3 },
+  { root: 'Lact', key: 'lact', words: ['Lactose', 'Lactation', 'Lacteal'], banned: /\bmilky?\b/, particlesAt: 1.6, minDots: 4 },
+  { root: 'Fruct', key: 'fruct', words: ['Fructose', 'Fructify', 'Fructivorous'], banned: /\bfruits?\b/, particlesAt: 2.6, minDots: 4 },
+  { root: 'Gran', key: 'gran', words: ['Granola', 'Granary', 'Pomegranate'], banned: /\bgrains?\b/, particlesAt: 2.4, minDots: 6 },
+  { root: 'Mel', key: 'mel', words: ['Mellifluous', 'Melissa', 'Melliferous'], banned: /\bhoneys?\b/, particlesAt: 2, minDots: 2 },
 ] as const;
 
 for (const s of STORIES) {

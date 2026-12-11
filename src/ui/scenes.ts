@@ -401,6 +401,11 @@ import { pisc } from './scenePisc';
 import { urs } from './sceneUrs';
 import { leon } from './sceneLeon';
 import { ovi } from './sceneOvi';
+import { corn } from './sceneCorn';
+import { lact } from './sceneLact';
+import { fruct } from './sceneFruct';
+import { gran } from './sceneGran';
+import { mel } from './sceneMel';
 import {
   back,
   beside,
@@ -1348,6 +1353,11 @@ export const SCENES: Record<string, SceneFn> = {
   urs,
   leon,
   ovi,
+  corn,
+  lact,
+  fruct,
+  gran,
+  mel,
   dna,
   globe,
   light,
@@ -1778,6 +1788,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   urs: '🐻',
   leon: '🦁',
   ovi: '🥚',
+  corn: '📯',
+  lact: '🥛',
+  fruct: '🍎',
+  gran: '🌾',
+  mel: '🍯',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
