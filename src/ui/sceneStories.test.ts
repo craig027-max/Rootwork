@@ -94,6 +94,11 @@ const STORIES = [
   { root: 'Noct', key: 'noct', words: ['Nocturnal', 'Nocturne', 'Noctilucent'], banned: /\bnight\b/, particlesAt: 3.9, minDots: 8 },
   { root: 'Nimb', key: 'nimb', words: ['Nimbus', 'Cumulonimbus', 'Nimbostratus'], banned: /\bcloud\b/, particlesAt: 1.5, minDots: 6 },
   { root: 'Alb', key: 'alb', words: ['Albino', 'Albumen', 'Albedo'], banned: /\bwhite\b/, particlesAt: 2.5, minDots: 14 },
+  { root: 'Seism', key: 'seism', words: ['Seismic', 'Seismograph', 'Seismology'], banned: /\bquake\b/, particlesAt: 2.0, minDots: 8 },
+  { root: 'Ocul', key: 'ocul', words: ['Ocular', 'Binoculars', 'Oculist'], banned: /\beye\b/, particlesAt: 3.6, minDots: 4 },
+  { root: 'Aur', key: 'aur', words: ['Aural', 'Auricle', 'Binaural'], banned: /\bear\b/, particlesAt: 2.0, minDots: 12 },
+  { root: 'Lingu', key: 'lingu', words: ['Linguist', 'Bilingual', 'Multilingual'], banned: /\btongue\b/, particlesAt: 3.0, minDots: 4 },
+  { root: 'Gust', key: 'gust', words: ['Gusto', 'Disgust', 'Gustatory'], banned: /\btaste\b/, particlesAt: 2.3, minDots: 8 },
 ] as const;
 
 for (const s of STORIES) {
