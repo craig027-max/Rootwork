@@ -204,7 +204,7 @@ const LABELS = ['Salad', 'Salsa', 'Salary'];
 export const salt: SceneFn = (x, W, H, t, pal, opts) => {
   const still = opts?.still === true;
   const tt = still ? STILL_T : t % PERIOD;
-  const S = Math.min(1.8, Math.max(0.6, H / 180));
+  const S = Math.min(1.8, Math.max(0.65, H / 135));
   const gY = H * 0.74;
   const floorY = H * 0.93;
 
@@ -232,11 +232,11 @@ export const salt: SceneFn = (x, W, H, t, pal, opts) => {
   /* flats: wet and dark, then white */
   const whiten = smooth((tt - 2.2) / 1.6);
   const flat = x.createLinearGradient(0, gY, 0, H);
-  const wr = Math.round(lerp(52, 196, whiten));
-  const wg = Math.round(lerp(88, 218, whiten));
-  const wb = Math.round(lerp(98, 226, whiten));
+  const wr = Math.round(lerp(52, 232, whiten));
+  const wg = Math.round(lerp(88, 244, whiten));
+  const wb = Math.round(lerp(98, 248, whiten));
   flat.addColorStop(0, 'rgb(' + wr + ',' + wg + ',' + wb + ')');
-  flat.addColorStop(1, 'rgb(' + Math.round(wr * 0.8) + ',' + Math.round(wg * 0.86) + ',' + Math.round(wb * 0.9) + ')');
+  flat.addColorStop(1, 'rgb(' + Math.round(wr * 0.88) + ',' + Math.round(wg * 0.92) + ',' + Math.round(wb * 0.95) + ')');
   x.fillStyle = flat;
   x.fillRect(0, gY, W, H - gY);
   if (whiten > 0.05) {
@@ -410,7 +410,7 @@ export const salt: SceneFn = (x, W, H, t, pal, opts) => {
       py = surface(xr, g) - gr.r * 0.4 * S;
       flying = false;
     }
-    disc(x, px, py, Math.max(1.1, rad), 'rgba(255,255,255,0.97)');
+    disc(x, px, py, Math.max(1.3, rad), 'rgba(255,255,255,0.97)');
     if (flying && gr.twinkle > 0.7) {
       const f = Math.pow(Math.max(0, Math.sin(tt * 18 + gr.twinkle * 40)), 8);
       star(x, px, py, rad * 3.2, f * 0.9);
