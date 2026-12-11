@@ -2074,7 +2074,7 @@ export const SCENE_EMOJI: Record<string, string> = {
   clav: '🗝️',
   foli: '🌿',
   umbra: '⛱️',
-  anPre: '🎈',
+  anPre: '🔳',
   abPre: '🎈',
   adPre: '🧲',
   dePre: '🛷',

@@ -23,7 +23,7 @@ describe('sceneForRoot', () => {
   });
 
   it('splits Not & Toward affixes that share catalog scenes', () => {
-    expect(sceneForRoot({ root: 'An-', scene: 'not' })).toBe('not');
+    expect(sceneForRoot({ root: 'An-', scene: 'not' })).toBe('anPre');
     expect(sceneForRoot({ root: 'In-', scene: 'not' })).toBe('negate');
     expect(sceneForRoot({ root: 'Un', scene: 'not' })).toBe('undo');
     expect(sceneForRoot({ root: 'Non', scene: 'not' })).toBe('deny');
