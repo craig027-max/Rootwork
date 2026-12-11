@@ -209,6 +209,11 @@ const STORIES = [
   { root: 'Vol', key: 'vol', words: ['Volunteer', 'Voluntary', 'Volition'], banned: /\bwish|\bcraving/, particlesAt: 2.4, minDots: 10 },
   { root: 'Tim', key: 'tim', words: ['Timid', 'Intimidate', 'Timorous'], banned: /\balarm|\bunease/, particlesAt: 2.5, minDots: 10 },
   { root: 'Ira', key: 'ira', words: ['Irate', 'Irascible', 'Irascibility'], banned: /\bwrath|\brage\b/, particlesAt: 2.8, minDots: 10 },
+  { root: 'Celebr', key: 'celebr', words: ['Celebrate', 'Celebrity', 'Celebration'], banned: /\bhonou?r|\brenown/, particlesAt: 2.8, minDots: 10 },
+  { root: 'Prob', key: 'prob', words: ['Prove', 'Probable', 'Approve'], banned: /\bproof\b|\bproven\b/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Leg', key: 'leg', words: ['Legal', 'Legislate', 'Legitimate'], banned: /\bstatute|\bcodex|\blaw\b/, particlesAt: 2.3, minDots: 10 },
+  { root: 'Ord', key: 'ord', words: ['Ordinal', 'Coordinate', 'Inordinate'], banned: /\brank|\blineup/, particlesAt: 3.3, minDots: 10 },
+  { root: 'Narr', key: 'narr', words: ['Narrative', 'Narrator', 'Narration'], banned: /\btale\b|\brecount/, particlesAt: 2.5, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

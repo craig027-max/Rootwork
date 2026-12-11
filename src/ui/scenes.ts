@@ -481,6 +481,11 @@ import { grat } from './sceneGrat';
 import { vol } from './sceneVol';
 import { tim } from './sceneTim';
 import { ira } from './sceneIra';
+import { celebr } from './sceneCelebr';
+import { prob } from './sceneProb';
+import { leg } from './sceneLeg';
+import { ord } from './sceneOrd';
+import { narr } from './sceneNarr';
 import {
   back,
   beside,
@@ -1508,6 +1513,11 @@ export const SCENES: Record<string, SceneFn> = {
   vol,
   tim,
   ira,
+  celebr,
+  prob,
+  leg,
+  ord,
+  narr,
   dna,
   globe,
   light,
@@ -2018,6 +2028,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   vol: '🌼',
   tim: '🐭',
   ira: '🫖',
+  celebr: '🏅',
+  prob: '🔍',
+  leg: '📜',
+  ord: '📶',
+  narr: '📖',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
