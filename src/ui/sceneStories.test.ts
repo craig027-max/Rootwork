@@ -114,6 +114,11 @@ const STORIES = [
   { root: 'Ami', key: 'ami', words: ['Amity', 'Amicable', 'Amicability'], banned: /\bfriends?\b|\bfriendly\b/, particlesAt: 2.0, minDots: 12 },
   { root: 'Pac', key: 'pac', words: ['Pacify', 'Pacific', 'Pacifist'], banned: /\bpeace(ful)?\b/, particlesAt: 1.0, minDots: 4 },
   { root: 'Doc', key: 'doc', words: ['Doctor', 'Document', 'Docent'], banned: /\bteach(er)?\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Schol', key: 'schol', words: ['Scholar', 'Scholastic', 'Scholarship'], banned: /\bschool(ing)?\b/, particlesAt: 0.9, minDots: 4 },
+  { root: 'Via', key: 'via', words: ['Viaduct', 'Deviate', 'Trivial'], banned: /\broad\b|\broute\b/, particlesAt: 2.6, minDots: 4 },
+  { root: 'Medi', key: 'medi', words: ['Medium', 'Median', 'Mediterranean'], banned: /\bmiddle\b|\bcenter\b/, particlesAt: 3.2, minDots: 8 },
+  { root: 'San', key: 'san', words: ['Sane', 'Sanitary', 'Insane'], banned: /\bhealthy?\b/, particlesAt: 1.4, minDots: 4 },
+  { root: 'Can', key: 'can', words: ['Canine', 'Canid', 'Canary'], banned: /\bdog\b|\bhound\b/, particlesAt: 2.8, minDots: 3 },
 ] as const;
 
 for (const s of STORIES) {
