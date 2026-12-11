@@ -110,6 +110,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Fruct: 'fruct',
   Gran: 'gran',
   Mel: 'mel',
+  Ole: 'ole',
+  Sacchar: 'sacchar',
+  Flam: 'flam',
+  Fum: 'fum',
+  Cand: 'cand',
 
   // motion leftovers
   Ject: 'throw',
