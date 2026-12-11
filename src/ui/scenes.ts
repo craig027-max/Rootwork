@@ -446,6 +446,11 @@ import { err } from './sceneErr';
 import { flect } from './sceneFlect';
 import { puls } from './scenePuls';
 import { press } from './scenePress';
+import { sed } from './sceneSed';
+import { cub } from './sceneCub';
+import { clin } from './sceneClin';
+import { aug } from './sceneAug';
+import { long } from './sceneLong';
 import {
   back,
   beside,
@@ -1438,6 +1443,11 @@ export const SCENES: Record<string, SceneFn> = {
   flect,
   puls,
   press,
+  sed,
+  cub,
+  clin,
+  aug,
+  long,
   dna,
   globe,
   light,
@@ -1913,6 +1923,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   flect: '🪞',
   puls: '🚀',
   press: '🍊',
+  sed: '🪑',
+  cub: '🐣',
+  clin: '🌻',
+  aug: '🌱',
+  long: '🐕',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
