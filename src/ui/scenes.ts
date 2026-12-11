@@ -331,6 +331,11 @@ import { cent } from './sceneCent';
 import { rupt } from './sceneRupt';
 import { manu } from './sceneManu';
 import { equ } from './sceneEqu';
+import { min } from './sceneMin';
+import { dis } from './sceneDis';
+import { mis } from './sceneMis';
+import { co } from './sceneCo';
+import { mot } from './sceneMot';
 import {
   back,
   beside,
@@ -1208,6 +1213,11 @@ export const SCENES: Record<string, SceneFn> = {
   rupt,
   manu,
   equ,
+  min,
+  dis,
+  mis,
+  co,
+  mot,
   dna,
   globe,
   light,
@@ -1568,6 +1578,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   rupt: '🌋',
   manu: '✋',
   equ: '⚖️',
+  min: '🔍',
+  dis: '🔌',
+  mis: '🎯',
+  co: '🤝',
+  mot: '🏎️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

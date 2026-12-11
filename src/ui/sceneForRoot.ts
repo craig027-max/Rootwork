@@ -35,9 +35,13 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Rupt: 'rupt',
   Manu: 'manu',
   Equ: 'equ',
+  Min: 'min',
+  Dis: 'dis',
+  Mis: 'mis',
+  Co: 'co',
+  Mot: 'mot',
 
   // motion leftovers
-  Mot: 'motion',
   Ject: 'throw',
   Miss: 'send',
   Migr: 'migrate',
@@ -71,7 +75,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Sanct: 'holy',
 
   // people leftovers
-  Co: 'together',
   Greg: 'together',
   Patr: 'father',
   Mater: 'mother',
@@ -86,7 +89,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Nat: 'born',
 
   // scale leftovers
-  Min: 'tiny',
   Micro: 'tiny',
   Magn: 'huge',
   Macro: 'huge',
@@ -94,7 +96,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Metr: 'measure',
 
   // wrong leftovers
-  Mis: 'wrong',
   Mal: 'bad',
   Dys: 'bad',
   Pseudo: 'false',

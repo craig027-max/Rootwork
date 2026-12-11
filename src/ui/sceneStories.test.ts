@@ -59,6 +59,11 @@ const STORIES = [
   { root: 'Rupt', key: 'rupt', words: ['Erupt', 'Interrupt', 'Rupture'], banned: /\bbreak\b/, particlesAt: 3.0, minDots: 10 },
   { root: 'Manu', key: 'manu', words: ['Manual', 'Manufacture', 'Manicure'], banned: /\bhand\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Equ', key: 'equ', words: ['Equal', 'Equator', 'Equation'], banned: /\bsame\b|\bbalance\b/, particlesAt: 3.45, minDots: 4 },
+  { root: 'Min', key: 'min', words: ['Minimum', 'Miniature', 'Minor'], banned: /\bsmall\b|\btiny\b/, particlesAt: 1.75, minDots: 6 },
+  { root: 'Dis', key: 'dis', words: ['Disappear', 'Disagree', 'Disconnect'], banned: /\bapart\b/, particlesAt: 2.0, minDots: 12 },
+  { root: 'Mis', key: 'mis', words: ['Mistake', 'Misspell', 'Misbehave'], banned: /\bwrong\b/, particlesAt: 2.4, minDots: 6 },
+  { root: 'Co', key: 'co', words: ['Cooperate', 'Coexist', 'Coworker'], banned: /\btogether\b/, particlesAt: 3.3, minDots: 6 },
+  { root: 'Mot', key: 'mot', words: ['Motion', 'Motor', 'Promote'], banned: /\bmove\b/, particlesAt: 2.5, minDots: 4 },
 ] as const;
 
 for (const s of STORIES) {
