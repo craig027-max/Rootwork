@@ -321,6 +321,11 @@ import { subScene } from './sceneSub';
 import { ped } from './scenePed';
 import { pre } from './scenePre';
 import { re } from './sceneRe';
+import { anim } from './sceneAnim';
+import { dec } from './sceneDec';
+import { flor } from './sceneFlor';
+import { avi } from './sceneAvi';
+import { digit } from './sceneDigit';
 import {
   back,
   beside,
@@ -1188,6 +1193,11 @@ export const SCENES: Record<string, SceneFn> = {
   ped,
   pre,
   re,
+  anim,
+  dec,
+  flor,
+  avi,
+  digit,
   dna,
   globe,
   light,
@@ -1538,6 +1548,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   ped: '👣',
   pre: '⏰',
   re: '🔄',
+  anim: '🐣',
+  dec: '🔟',
+  flor: '🌸',
+  avi: '🪶',
+  digit: '👆',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

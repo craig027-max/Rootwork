@@ -49,6 +49,11 @@ const STORIES = [
   { root: 'Ped', key: 'ped', words: ['Pedal', 'Pedestrian', 'Pedestal'], banned: /\bfoot\b|\bfeet\b/, particlesAt: 3.2, minDots: 6 },
   { root: 'Pre', key: 'pre', words: ['Preview', 'Predict', 'Prevent'], banned: /\bbefore\b/, particlesAt: 4.0, minDots: 8 },
   { root: 'Re', key: 're', words: ['Return', 'Replay', 'Rewind'], banned: /\bagain\b/, particlesAt: 3.0, minDots: 4 },
+  { root: 'Anim', key: 'anim', words: ['Animal', 'Animate', 'Unanimous'], banned: /\blife\b|\bliving\b|\balive\b/, particlesAt: 3.0, minDots: 6 },
+  { root: 'Dec', key: 'dec', words: ['Decagon', 'Decathlon', 'December'], banned: /\bten\b|\b10\b/, particlesAt: 2.0, minDots: 8 },
+  { root: 'Flor', key: 'flor', words: ['Floral', 'Florist', 'Flora'], banned: /\bflower\b/, particlesAt: 4.2, minDots: 8 },
+  { root: 'Avi', key: 'avi', words: ['Aviary', 'Avian', 'Aviation'], banned: /\bbird\b/, particlesAt: 3.0, minDots: 3 },
+  { root: 'Digit', key: 'digit', words: ['Digital', 'Digitize', 'Digitate'], banned: /\bfinger\b|\btoe\b/, particlesAt: 3.6, minDots: 6 },
 ] as const;
 
 for (const s of STORIES) {
