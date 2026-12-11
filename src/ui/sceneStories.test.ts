@@ -264,6 +264,11 @@ const STORIES = [
   { root: 'Greg', key: 'greg', words: ['Congregate', 'Gregarious', 'Segregate'], banned: /\bflock\b|\bherd\b|\bcrowd\b/, particlesAt: 1.6, minDots: 10 },
   { root: 'Flu', key: 'flu', words: ['Fluid', 'Fluent', 'Influence'], banned: /\bflow\b|\bstream\b/, particlesAt: 2.0, minDots: 10 },
   { root: 'Cogn', key: 'cogn', words: ['Recognize', 'Cognitive', 'Incognito'], banned: /\bknow\b|\blearn\b/, particlesAt: 3.4, minDots: 10 },
+  { root: 'Aero', key: 'aero', words: ['Aerial', 'Aerodynamic', 'Aerobics'], banned: /\bair\b|\bsky\b|\bgas\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Carn', key: 'carn', words: ['Carnivore', 'Carnival', 'Reincarnate'], banned: /\bflesh\b|\bmeat\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Plac', key: 'plac', words: ['Placid', 'Placate', 'Complacent'], banned: /\bcalm\b|\bplease\b/, particlesAt: 3.6, minDots: 10 },
+  { root: 'Duc', key: 'duc', words: ['Conduct', 'Produce', 'Educate'], banned: /\blead\b|\bguide\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Fac', key: 'fac', words: ['Factory', 'Manufacture', 'Faculty'], banned: /\bmake\b|\bfact\b/, particlesAt: 1.8, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
