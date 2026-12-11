@@ -7,6 +7,10 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Port: 'carry',
   Trans: 'across',
   Anim: 'alive',
+  // Story scenes (Sal pattern): each free-set root gets its own 7s scene.
+  Bio: 'bio',
+  Aqua: 'aqua',
+  Photo: 'photo',
 
   // motion leftovers
   Mot: 'motion',
