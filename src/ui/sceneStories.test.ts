@@ -84,6 +84,11 @@ const STORIES = [
   { root: 'Later', key: 'later', words: ['Lateral', 'Equilateral', 'Bilateral'], banned: /\bside\b/, particlesAt: 2.4, minDots: 6 },
   { root: 'Rect', key: 'rect', words: ['Rectangle', 'Erect', 'Rectify'], banned: /\bstraight\b/, particlesAt: 2.3, minDots: 6 },
   { root: 'Prim', key: 'prim', words: ['Primary', 'Primer', 'Primitive'], banned: /\bfirst\b/, particlesAt: 2.3, minDots: 10 },
+  { root: 'Post', key: 'post', words: ['Postpone', 'Postscript', 'Postwar'], banned: /\bafter\b/, particlesAt: 1.2, minDots: 12 },
+  { root: 'Herb', key: 'herb', words: ['Herbivore', 'Herbal', 'Herbarium'], banned: /\bplant\b/, particlesAt: 3.8, minDots: 6 },
+  { root: 'Chlor', key: 'chlor', words: ['Chlorophyll', 'Chloroplast', 'Chlorine'], banned: /\bgreen\b/, particlesAt: 3.9, minDots: 4 },
+  { root: 'Dendr', key: 'dendr', words: ['Philodendron', 'Rhododendron', 'Dendrite'], banned: /\btree\b/, particlesAt: 3.6, minDots: 16 },
+  { root: 'Vor', key: 'vor', words: ['Carnivore', 'Herbivore', 'Omnivore'], banned: /\beat\b/, particlesAt: 1.6, minDots: 6 },
 ] as const;
 
 for (const s of STORIES) {
