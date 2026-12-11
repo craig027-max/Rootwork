@@ -65,6 +65,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Chlor: 'chlor',
   Dendr: 'dendr',
   Vor: 'vor',
+  Saur: 'saur',
+  Luna: 'luna',
+  Noct: 'noct',
+  Nimb: 'nimb',
+  Alb: 'alb',
 
   // motion leftovers
   Ject: 'throw',

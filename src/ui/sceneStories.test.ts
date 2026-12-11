@@ -89,6 +89,11 @@ const STORIES = [
   { root: 'Chlor', key: 'chlor', words: ['Chlorophyll', 'Chloroplast', 'Chlorine'], banned: /\bgreen\b/, particlesAt: 3.9, minDots: 4 },
   { root: 'Dendr', key: 'dendr', words: ['Philodendron', 'Rhododendron', 'Dendrite'], banned: /\btree\b/, particlesAt: 3.6, minDots: 16 },
   { root: 'Vor', key: 'vor', words: ['Carnivore', 'Herbivore', 'Omnivore'], banned: /\beat\b/, particlesAt: 1.6, minDots: 6 },
+  { root: 'Saur', key: 'saur', words: ['Dinosaur', 'Stegosaurus', 'Pterosaur'], banned: /\blizard\b/, particlesAt: 0.7, minDots: 8 },
+  { root: 'Luna', key: 'luna', words: ['Lunar', 'Lunate', 'Lunation'], banned: /\bmoon\b/, particlesAt: 2.5, minDots: 12 },
+  { root: 'Noct', key: 'noct', words: ['Nocturnal', 'Nocturne', 'Noctilucent'], banned: /\bnight\b/, particlesAt: 3.9, minDots: 8 },
+  { root: 'Nimb', key: 'nimb', words: ['Nimbus', 'Cumulonimbus', 'Nimbostratus'], banned: /\bcloud\b/, particlesAt: 1.5, minDots: 6 },
+  { root: 'Alb', key: 'alb', words: ['Albino', 'Albumen', 'Albedo'], banned: /\bwhite\b/, particlesAt: 2.5, minDots: 14 },
 ] as const;
 
 for (const s of STORIES) {
