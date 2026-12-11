@@ -119,6 +119,11 @@ const STORIES = [
   { root: 'Medi', key: 'medi', words: ['Medium', 'Median', 'Mediterranean'], banned: /\bmiddle\b|\bcenter\b/, particlesAt: 3.2, minDots: 8 },
   { root: 'San', key: 'san', words: ['Sane', 'Sanitary', 'Insane'], banned: /\bhealthy?\b/, particlesAt: 1.4, minDots: 4 },
   { root: 'Can', key: 'can', words: ['Canine', 'Canid', 'Canary'], banned: /\bdog\b|\bhound\b/, particlesAt: 2.8, minDots: 3 },
+  { root: 'Fel', key: 'fel', words: ['Feline', 'Felid', 'Felis'], banned: /\bcats?\b/, particlesAt: 1.9, minDots: 4 },
+  { root: 'Hipp', key: 'hipp', words: ['Hippopotamus', 'Hippocampus', 'Hippodrome'], banned: /\bhorses?\b/, particlesAt: 2.5, minDots: 4 },
+  { root: 'Porc', key: 'porc', words: ['Porcine', 'Porcupine', 'Porcelain'], banned: /\bpig|\bswine\b/, particlesAt: 2.6, minDots: 8 },
+  { root: 'Capr', key: 'capr', words: ['Caprine', 'Capricorn', 'Capricious'], banned: /\bgoats?\b/, particlesAt: 2.0, minDots: 4 },
+  { root: 'Taur', key: 'taur', words: ['Taurus', 'Taurean', 'Minotaur'], banned: /\bbulls?\b/, particlesAt: 1.6, minDots: 5 },
 ] as const;
 
 for (const s of STORIES) {

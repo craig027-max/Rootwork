@@ -391,6 +391,11 @@ import { via } from './sceneVia';
 import { medi } from './sceneMedi';
 import { san } from './sceneSan';
 import { can } from './sceneCan';
+import { fel } from './sceneFel';
+import { hipp } from './sceneHipp';
+import { porc } from './scenePorc';
+import { capr } from './sceneCapr';
+import { taur } from './sceneTaur';
 import {
   back,
   beside,
@@ -1328,6 +1333,11 @@ export const SCENES: Record<string, SceneFn> = {
   medi,
   san,
   can,
+  fel,
+  hipp,
+  porc,
+  capr,
+  taur,
   dna,
   globe,
   light,
@@ -1748,6 +1758,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   medi: '⚖️',
   san: '🌷',
   can: '🐶',
+  fel: '🐈',
+  hipp: '🐎',
+  porc: '🐖',
+  capr: '🐐',
+  taur: '🐂',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
