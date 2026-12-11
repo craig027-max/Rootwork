@@ -254,6 +254,11 @@ const STORIES = [
   { root: 'Scrib', key: 'scrib', words: ['Describe', 'Manuscript', 'Scribble'], banned: /\bwrite\b|\bscript\b/, particlesAt: 2.4, minDots: 10 },
   { root: 'Terr', key: 'terr', words: ['Territory', 'Terrain', 'Terrace'], banned: /\bearth\b|\bland\b|\bground\b/, particlesAt: 1.2, minDots: 10 },
   { root: 'Mar', key: 'mar', words: ['Marine', 'Submarine', 'Mariner'], banned: /\bsea\b|\bocean\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Sol', key: 'sol', words: ['Solar', 'Solstice', 'Parasol'], banned: /\bsun\b/, particlesAt: 1.5, minDots: 10 },
+  { root: 'Luc', key: 'luc', words: ['Luminous', 'Translucent', 'Illuminate'], banned: /\blight\b|\bshine\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ann', key: 'ann', words: ['Annual', 'Anniversary', 'Millennium'], banned: /\byears?\b|\byearly\b/, particlesAt: 1.0, minDots: 10 },
+  { root: 'Voc', key: 'voc', words: ['Vocal', 'Vocabulary', 'Provoke'], banned: /\bvoice\b|\bcall\b/, particlesAt: 1.6, minDots: 10 },
+  { root: 'Sent', key: 'sent', words: ['Sensitive', 'Sentiment', 'Consent'], banned: /\bfeel\b|\bsense\b/, particlesAt: 3.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

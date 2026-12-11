@@ -526,6 +526,11 @@ import { tract } from './sceneTract';
 import { scrib } from './sceneScrib';
 import { terr } from './sceneTerr';
 import { mar } from './sceneMar';
+import { sol } from './sceneSol';
+import { luc } from './sceneLuc';
+import { ann } from './sceneAnn';
+import { voc } from './sceneVoc';
+import { sent } from './sceneSent';
 import {
   back,
   beside,
@@ -1598,6 +1603,11 @@ export const SCENES: Record<string, SceneFn> = {
   scrib,
   terr,
   mar,
+  sol,
+  luc,
+  ann,
+  voc,
+  sent,
   dna,
   globe,
   light,
@@ -2153,6 +2163,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   scrib: '🖍️',
   terr: '🪏',
   mar: '🍾',
+  sol: '🌞',
+  luc: '🗼',
+  ann: '🎂',
+  voc: '📢',
+  sent: '☕',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
