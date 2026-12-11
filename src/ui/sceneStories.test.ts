@@ -224,6 +224,11 @@ const STORIES = [
   { root: 'Scal', key: 'scal', words: ['Scale', 'Escalate', 'Escalator'], banned: /\bladder|\bstile/, particlesAt: 2.0, minDots: 10 },
   { root: 'Clav', key: 'clav', words: ['Clavicle', 'Enclave', 'Conclave'], banned: /\bkey\b|\blatch/, particlesAt: 2.9, minDots: 10 },
   { root: 'Foli', key: 'foli', words: ['Foliage', 'Folio', 'Defoliate'], banned: /\bleaf\b|\bfrond/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Umbra', key: 'umbra', words: ['Umbrella', 'Adumbrate', 'Penumbra'], banned: /\bshade\b|\bshadow\b/, particlesAt: 1.6, minDots: 10 },
+  { root: 'An-', key: 'anPre', words: ['Atypical', 'Anaerobic', 'Achromatic'], banned: /\bnot\b|\blacking/, particlesAt: 3.2, minDots: 10 },
+  { root: 'Ab', key: 'abPre', words: ['Absent', 'Abnormal', 'Abduct'], banned: /\baway\b|\boff\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Ad', key: 'adPre', words: ['Advance', 'Adjacent', 'Admit'], banned: /\btoward|\bto\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'De', key: 'dePre', words: ['Demote', 'Depart', 'Detour'], banned: /\bdown\b|\baway\b/, particlesAt: 2.0, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
