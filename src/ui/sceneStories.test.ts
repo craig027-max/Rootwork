@@ -32,6 +32,7 @@ const STORIES = [
   { root: 'Bio', key: 'bio', words: ['Biology', 'Biography', 'Biodegradable'], banned: /\blife\b|\bliving\b/, particlesAt: 1.7, minDots: 12 },
   { root: 'Aqua', key: 'aqua', words: ['Aquarium', 'Aquatic', 'Aqueduct'], banned: /\bwater\b/, particlesAt: 2.2, minDots: 10 },
   { root: 'Photo', key: 'photo', words: ['Photograph', 'Photosynthesis', 'Photon'], banned: /\blight\b/, particlesAt: 2.6, minDots: 12 },
+  { root: 'Therm', key: 'therm', words: ['Thermometer', 'Thermal', 'Thermostat'], banned: /\bheat\b|\bhot\b/, particlesAt: 2.6, minDots: 12 },
 ] as const;
 
 for (const s of STORIES) {
