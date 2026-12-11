@@ -336,6 +336,11 @@ import { dis } from './sceneDis';
 import { mis } from './sceneMis';
 import { co } from './sceneCo';
 import { mot } from './sceneMot';
+import { inter } from './sceneInter';
+import { sup } from './sceneSuper';
+import { semi } from './sceneSemi';
+import { anti } from './sceneAnti';
+import { form } from './sceneForm';
 import {
   back,
   beside,
@@ -1218,6 +1223,11 @@ export const SCENES: Record<string, SceneFn> = {
   mis,
   co,
   mot,
+  inter,
+  super: sup,
+  semi,
+  anti,
+  form,
   dna,
   globe,
   light,
@@ -1583,6 +1593,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   mis: '🎯',
   co: '🤝',
   mot: '🏎️',
+  inter: '🌐',
+  super: '🦸',
+  semi: '🌗',
+  anti: '🛡️',
+  form: '⭐',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

@@ -64,6 +64,11 @@ const STORIES = [
   { root: 'Mis', key: 'mis', words: ['Mistake', 'Misspell', 'Misbehave'], banned: /\bwrong\b/, particlesAt: 2.4, minDots: 6 },
   { root: 'Co', key: 'co', words: ['Cooperate', 'Coexist', 'Coworker'], banned: /\btogether\b/, particlesAt: 3.3, minDots: 6 },
   { root: 'Mot', key: 'mot', words: ['Motion', 'Motor', 'Promote'], banned: /\bmove\b/, particlesAt: 2.5, minDots: 4 },
+  { root: 'Inter', key: 'inter', words: ['International', 'Interact', 'Interstate'], banned: /\bbetween\b/, particlesAt: 3.4, minDots: 4 },
+  { root: 'Super', key: 'super', words: ['Superhero', 'Superior', 'Supervise'], banned: /\babove\b/, particlesAt: 2.2, minDots: 8 },
+  { root: 'Semi', key: 'semi', words: ['Semicircle', 'Semifinal', 'Semicolon'], banned: /\bhalf\b/, particlesAt: 2.6, minDots: 8 },
+  { root: 'Anti', key: 'anti', words: ['Antifreeze', 'Antibiotic', 'Antidote'], banned: /\bagainst\b/, particlesAt: 2.6, minDots: 8 },
+  { root: 'Form', key: 'form', words: ['Transform', 'Reform', 'Formula'], banned: /\bshape\b/, particlesAt: 0.6, minDots: 12 },
 ] as const;
 
 for (const s of STORIES) {
