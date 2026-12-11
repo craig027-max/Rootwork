@@ -54,7 +54,9 @@ export const fract: SceneFn = (x, W, H, t, pal, opts) => {
   const still = opts?.still === true;
   const tt = still ? 6.4 : t % 7.2;
   const S = storyScale(H);
-  const col = pal[0] ?? '160,220,255';
+  // ice reads as ice whatever the card palette is
+  const col = '160,220,255';
+  void pal;
   x.fillStyle = 'rgb(10,14,22)';
   x.fillRect(0, 0, W, H);
   const cx = W * 0.5;
