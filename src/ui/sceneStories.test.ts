@@ -219,6 +219,11 @@ const STORIES = [
   { root: 'Plor', key: 'plor', words: ['Implore', 'Deplore', 'Explore'], banned: /\bweep|\bsob\b/, particlesAt: 2.0, minDots: 10 },
   { root: 'Quer', key: 'quer', words: ['Query', 'Querulous', 'Conquer'], banned: /\bsearch|\binquiry/, particlesAt: 2.0, minDots: 10 },
   { root: 'Nunci', key: 'nunci', words: ['Enunciate', 'Pronunciation', 'Nuncio'], banned: /\bmessage|\bdispatch/, particlesAt: 1.8, minDots: 10 },
+  { root: 'Salut', key: 'salut', words: ['Salute', 'Salutation', 'Salutatorian'], banned: /\bgreeting|\bhail\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Simil', key: 'simil', words: ['Similar', 'Simile', 'Assimilate'], banned: /\blikeness|\bresemblance/, particlesAt: 3.6, minDots: 10 },
+  { root: 'Scal', key: 'scal', words: ['Scale', 'Escalate', 'Escalator'], banned: /\bladder|\bstile/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Clav', key: 'clav', words: ['Clavicle', 'Enclave', 'Conclave'], banned: /\bkey\b|\blatch/, particlesAt: 2.9, minDots: 10 },
+  { root: 'Foli', key: 'foli', words: ['Foliage', 'Folio', 'Defoliate'], banned: /\bleaf\b|\bfrond/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

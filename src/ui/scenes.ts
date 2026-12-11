@@ -491,6 +491,11 @@ import { laud } from './sceneLaud';
 import { plor } from './scenePlor';
 import { quer } from './sceneQuer';
 import { nunci } from './sceneNunci';
+import { salut } from './sceneSalut';
+import { simil } from './sceneSimil';
+import { scal } from './sceneScal';
+import { clav } from './sceneClav';
+import { foli } from './sceneFoli';
 import {
   back,
   beside,
@@ -1528,6 +1533,11 @@ export const SCENES: Record<string, SceneFn> = {
   plor,
   quer,
   nunci,
+  salut,
+  simil,
+  scal,
+  clav,
+  foli,
   dna,
   globe,
   light,
@@ -2048,6 +2058,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   plor: '🍦',
   quer: '🔦',
   nunci: '🕊',
+  salut: '👋',
+  simil: '🧤',
+  scal: '🪜',
+  clav: '🗝️',
+  foli: '🌿',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
