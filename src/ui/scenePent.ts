@@ -37,16 +37,14 @@ function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
     ngon(x, 0, R * 0.05, R * 0.58, 5, -Math.PI / 2);
     x.fill();
   } else if (kind === 1) {
-    // pentathlon: five small rings in two rows
-    x.lineWidth = R * 0.07;
-    const cs = ['80,160,255', '240,240,250', '255,90,90', '255,214,90', '90,220,120'];
-    const pos: [number, number][] = [[-0.42, -0.12], [0, -0.12], [0.42, -0.12], [-0.21, 0.16], [0.21, 0.16]];
-    pos.forEach(([px, py], k) => {
-      x.strokeStyle = 'rgb(' + (cs[k] ?? '255,255,255') + ')';
-      x.beginPath();
-      x.arc(px * R, py * R, R * 0.18, 0, TAU);
-      x.stroke();
-    });
+    // pentathlon: a row of medals on ribbons, one per event
+    const cs = ['255,214,90', '200,210,230', '230,150,80', '255,214,90', '200,210,230'];
+    for (let k = 0; k < 5; k++) {
+      const px = -R * 0.56 + k * R * 0.28;
+      x.fillStyle = k % 2 ? 'rgb(80,160,255)' : 'rgb(255,90,90)';
+      x.fillRect(px - R * 0.05, -R * 0.5, R * 0.1, R * 0.4);
+      disc(x, px, R * 0.05 + (k % 2) * R * 0.12, R * 0.13, 'rgb(' + (cs[k] ?? '255,214,90') + ')');
+    }
   } else {
     // pentameter: five beats — alternating short and tall bars
     for (let k = 0; k < 5; k++) {
