@@ -361,6 +361,11 @@ import { herb } from './sceneHerb';
 import { chlor } from './sceneChlor';
 import { dendr } from './sceneDendr';
 import { vor } from './sceneVor';
+import { saur } from './sceneSaur';
+import { luna } from './sceneLuna';
+import { noct } from './sceneNoct';
+import { nimb } from './sceneNimb';
+import { alb } from './sceneAlb';
 import {
   back,
   beside,
@@ -1268,6 +1273,11 @@ export const SCENES: Record<string, SceneFn> = {
   chlor,
   dendr,
   vor,
+  saur,
+  luna,
+  noct,
+  nimb,
+  alb,
   dna,
   globe,
   light,
@@ -1658,6 +1668,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   chlor: '🍃',
   dendr: '🌳',
   vor: '🐟',
+  saur: '🦕',
+  luna: '🌔',
+  noct: '🦉',
+  nimb: '☁️',
+  alb: '❄️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
