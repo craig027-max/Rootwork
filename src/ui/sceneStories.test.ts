@@ -164,6 +164,11 @@ const STORIES = [
   { root: 'Und', key: 'und', words: ['Undulate', 'Inundate', 'Abundant'], banned: /\bwaves?\b|\bswell\b/, particlesAt: 2.9, minDots: 10 },
   { root: 'Plan', key: 'plan', words: ['Plane', 'Planar', 'Planisphere'], banned: /\bflat\b|\bsmooth\b/, particlesAt: 2.0, minDots: 8 },
   { root: 'Scend', key: 'scend', words: ['Ascend', 'Descend', 'Transcend'], banned: /\bclimb|\bclamber/, particlesAt: 2.0, minDots: 8 },
+  { root: 'Cumul', key: 'cumul', words: ['Cumulus', 'Accumulate', 'Cumulative'], banned: /\bheaps?\b|\bpiles?\b/, particlesAt: 1.2, minDots: 10 },
+  { root: 'Curr', key: 'curr', words: ['Current', 'Cursor', 'Excursion'], banned: /\bruns?\b|\brunning\b|\bcourse\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Ambul', key: 'ambul', words: ['Ambulance', 'Ambulatory', 'Perambulate'], banned: /\bwalk|\bstroll/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Sult', key: 'sult', words: ['Result', 'Consult', 'Insult'], banned: /\bleap|\bhop\b/, particlesAt: 3.2, minDots: 10 },
+  { root: 'Cad', key: 'cad', words: ['Cascade', 'Cadence', 'Accident'], banned: /\bfall|\btumble/, particlesAt: 3.0, minDots: 12 },
 ] as const;
 
 for (const s of STORIES) {

@@ -436,6 +436,11 @@ import { riv } from './sceneRiv';
 import { und } from './sceneUnd';
 import { plan } from './scenePlan';
 import { scend } from './sceneScend';
+import { cumul } from './sceneCumul';
+import { curr } from './sceneCurr';
+import { ambul } from './sceneAmbul';
+import { sult } from './sceneSult';
+import { cad } from './sceneCad';
 import {
   back,
   beside,
@@ -1418,6 +1423,11 @@ export const SCENES: Record<string, SceneFn> = {
   und,
   plan,
   scend,
+  cumul,
+  curr,
+  ambul,
+  sult,
+  cad,
   dna,
   globe,
   light,
@@ -1883,6 +1893,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   und: '🌊',
   plan: '📏',
   scend: '🧗',
+  cumul: '☁️',
+  curr: '🦊',
+  ambul: '🚶',
+  sult: '🐸',
+  cad: '🍂',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
