@@ -421,6 +421,11 @@ import { plic } from './scenePlic';
 import { cinct } from './sceneCinct';
 import { strict } from './sceneStrict';
 import { tect } from './sceneTect';
+import { punct } from './scenePunct';
+import { acu } from './sceneAcu';
+import { lig } from './sceneLig';
+import { nod } from './sceneNod';
+import { mont } from './sceneMont';
 import {
   back,
   beside,
@@ -1388,6 +1393,11 @@ export const SCENES: Record<string, SceneFn> = {
   cinct,
   strict,
   tect,
+  punct,
+  acu,
+  lig,
+  nod,
+  mont,
   dna,
   globe,
   light,
@@ -1838,6 +1848,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   cinct: '👖',
   strict: '🪢',
   tect: '🍃',
+  punct: '🎈',
+  acu: '🪡',
+  lig: '🎁',
+  nod: '🧵',
+  mont: '🏔️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
