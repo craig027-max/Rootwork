@@ -134,6 +134,11 @@ const STORIES = [
   { root: 'Fruct', key: 'fruct', words: ['Fructose', 'Fructify', 'Fructivorous'], banned: /\bfruits?\b/, particlesAt: 2.6, minDots: 4 },
   { root: 'Gran', key: 'gran', words: ['Granola', 'Granary', 'Pomegranate'], banned: /\bgrains?\b/, particlesAt: 2.4, minDots: 6 },
   { root: 'Mel', key: 'mel', words: ['Mellifluous', 'Melissa', 'Melliferous'], banned: /\bhoneys?\b/, particlesAt: 2, minDots: 2 },
+  { root: 'Ole', key: 'ole', words: ['Petroleum', 'Linoleum', 'Oleaginous'], banned: /\boils?\b/, particlesAt: 1.6, minDots: 3 },
+  { root: 'Sacchar', key: 'sacchar', words: ['Saccharide', 'Saccharin', 'Saccharine'], banned: /\bsugars?\b/, particlesAt: 2, minDots: 4 },
+  { root: 'Flam', key: 'flam', words: ['Flammable', 'Flamingo', 'Inflame'], banned: /\bflames?|\bblaze\b/, particlesAt: 0.8, minDots: 6 },
+  { root: 'Fum', key: 'fum', words: ['Fume', 'Perfume', 'Fumigate'], banned: /\bsmoke|\bsmoky\b/, particlesAt: 2, minDots: 3 },
+  { root: 'Cand', key: 'cand', words: ['Candle', 'Incandescent', 'Candidate'], banned: /\bglow(ing)?\b/, particlesAt: 0.65, minDots: 3 },
 ] as const;
 
 for (const s of STORIES) {

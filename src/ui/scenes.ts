@@ -406,6 +406,11 @@ import { lact } from './sceneLact';
 import { fruct } from './sceneFruct';
 import { gran } from './sceneGran';
 import { mel } from './sceneMel';
+import { ole } from './sceneOle';
+import { sacchar } from './sceneSacchar';
+import { flam } from './sceneFlam';
+import { fum } from './sceneFum';
+import { cand } from './sceneCand';
 import {
   back,
   beside,
@@ -1358,6 +1363,11 @@ export const SCENES: Record<string, SceneFn> = {
   fruct,
   gran,
   mel,
+  ole,
+  sacchar,
+  flam,
+  fum,
+  cand,
   dna,
   globe,
   light,
@@ -1793,6 +1803,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   fruct: '🍎',
   gran: '🌾',
   mel: '🍯',
+  ole: '🫒',
+  sacchar: '🧂',
+  flam: '🔥',
+  fum: '🚂',
+  cand: '🕯️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
