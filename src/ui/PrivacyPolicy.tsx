@@ -45,7 +45,7 @@ export function PrivacyPolicy() {
           <li><strong>Consent records</strong> — when and how you gave parental consent, including a Stripe payment reference kept as evidence of verified consent.</li>
           <li><strong>Purchase status</strong> — which plan you bought, how many student profiles it covers, and when access ends. Payment itself happens on Stripe's site; we never receive or store card numbers.</li>
           <li>If you redeem an activation code, we store a one-way hash of the code (never the code itself), the order it came from, when it was redeemed, and which grown-up account redeemed it. To prevent abuse, we keep a record of failed code attempts for 7 days, including your account ID and a one-way hash of your IP address.</li>
-          <li><strong>Code orders</strong> — we receive the family's email address from MyScholarShop / Step Up for Students to deliver and confirm the code.</li>
+          <li><strong>Code orders</strong> — we receive the family's email address from MyScholarShop / Step Up for Students to deliver and confirm the code. For each activation code, we store a one-way hash of that order email address, tied to that code.</li>
         </ul>
       </section>
 
