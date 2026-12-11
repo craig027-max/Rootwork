@@ -411,6 +411,11 @@ import { sacchar } from './sceneSacchar';
 import { flam } from './sceneFlam';
 import { fum } from './sceneFum';
 import { cand } from './sceneCand';
+import { foc } from './sceneFoc';
+import { bib } from './sceneBib';
+import { tex } from './sceneTex';
+import { fil } from './sceneFil';
+import { lin } from './sceneLin';
 import {
   back,
   beside,
@@ -1368,6 +1373,11 @@ export const SCENES: Record<string, SceneFn> = {
   flam,
   fum,
   cand,
+  foc,
+  bib,
+  tex,
+  fil,
+  lin,
   dna,
   globe,
   light,
@@ -1808,6 +1818,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   flam: '🔥',
   fum: '🚂',
   cand: '🕯️',
+  foc: '🏠',
+  bib: '🥤',
+  tex: '🧶',
+  fil: '🕸️',
+  lin: '🌸',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
