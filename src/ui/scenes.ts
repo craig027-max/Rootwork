@@ -416,6 +416,11 @@ import { bib } from './sceneBib';
 import { tex } from './sceneTex';
 import { fil } from './sceneFil';
 import { lin } from './sceneLin';
+import { vest } from './sceneVest';
+import { plic } from './scenePlic';
+import { cinct } from './sceneCinct';
+import { strict } from './sceneStrict';
+import { tect } from './sceneTect';
 import {
   back,
   beside,
@@ -1378,6 +1383,11 @@ export const SCENES: Record<string, SceneFn> = {
   tex,
   fil,
   lin,
+  vest,
+  plic,
+  cinct,
+  strict,
+  tect,
   dna,
   globe,
   light,
@@ -1823,6 +1833,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   tex: '🧶',
   fil: '🕸️',
   lin: '🌸',
+  vest: '👕',
+  plic: '📄',
+  cinct: '👖',
+  strict: '🪢',
+  tect: '🍃',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
