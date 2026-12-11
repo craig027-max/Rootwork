@@ -149,6 +149,11 @@ const STORIES = [
   { root: 'Cinct', key: 'cinct', words: ['Cincture', 'Precinct', 'Succinct'], banned: /\bbelt|\bgirdle\b/, particlesAt: 2.9, minDots: 8 },
   { root: 'Strict', key: 'strict', words: ['Restrict', 'Strict', 'Constrict'], banned: /\btight|\btaut\b/, particlesAt: 2.3, minDots: 8 },
   { root: 'Tect', key: 'tect', words: ['Protect', 'Detect', 'Detective'], banned: /\bcover|\blid\b/, particlesAt: 0.8, minDots: 12 },
+  { root: 'Punct', key: 'punct', words: ['Puncture', 'Punctual', 'Punctuation'], banned: /\bpoints?|\bdots?\b/, particlesAt: 2.6, minDots: 12 },
+  { root: 'Acu', key: 'acu', words: ['Acute', 'Acumen', 'Acupuncture'], banned: /\bneedles?\b/, particlesAt: 2, minDots: 3 },
+  { root: 'Lig', key: 'lig', words: ['Ligament', 'Ligature', 'Oblige'], banned: /\bties?|\bbinding\b/, particlesAt: 2.6, minDots: 8 },
+  { root: 'Nod', key: 'nod', words: ['Node', 'Nodule', 'Nodal'], banned: /\bknots?|\btangle\b/, particlesAt: 2.6, minDots: 8 },
+  { root: 'Mont', key: 'mont', words: ['Vermont', 'Montana', 'Piedmont'], banned: /\bmountains?|\bpeaks?\b/, particlesAt: 2.8, minDots: 4 },
 ] as const;
 
 for (const s of STORIES) {
