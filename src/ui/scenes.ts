@@ -305,6 +305,10 @@ import { bio } from './sceneBio';
 import { aqua } from './sceneAqua';
 import { photo } from './scenePhoto';
 import { therm } from './sceneTherm';
+import { geo } from './sceneGeo';
+import { tele } from './sceneTele';
+import { graph } from './sceneGraph';
+import { scope } from './sceneScope';
 import {
   back,
   beside,
@@ -1156,6 +1160,10 @@ export const SCENES: Record<string, SceneFn> = {
   aqua,
   photo,
   therm,
+  geo,
+  tele,
+  graph,
+  scope,
   dna,
   globe,
   light,
@@ -1490,6 +1498,10 @@ export const SCENE_EMOJI: Record<string, string> = {
   aqua: '🐠',
   photo: '📷',
   therm: '🌡️',
+  geo: '🌎',
+  tele: '📞',
+  graph: '✏️',
+  scope: '🔬',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

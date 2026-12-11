@@ -12,6 +12,10 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Aqua: 'aqua',
   Photo: 'photo',
   Therm: 'therm',
+  Geo: 'geo',
+  Tele: 'tele',
+  Graph: 'graph',
+  Scope: 'scope',
 
   // motion leftovers
   Mot: 'motion',
