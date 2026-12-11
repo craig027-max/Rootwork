@@ -139,6 +139,11 @@ const STORIES = [
   { root: 'Flam', key: 'flam', words: ['Flammable', 'Flamingo', 'Inflame'], banned: /\bflames?|\bblaze\b/, particlesAt: 0.8, minDots: 6 },
   { root: 'Fum', key: 'fum', words: ['Fume', 'Perfume', 'Fumigate'], banned: /\bsmoke|\bsmoky\b/, particlesAt: 2, minDots: 3 },
   { root: 'Cand', key: 'cand', words: ['Candle', 'Incandescent', 'Candidate'], banned: /\bglow(ing)?\b/, particlesAt: 0.65, minDots: 3 },
+  { root: 'Foc', key: 'foc', words: ['Focus', 'Focal', 'Focaccia'], banned: /\bhearths?\b/, particlesAt: 2.6, minDots: 3 },
+  { root: 'Bib', key: 'bib', words: ['Imbibe', 'Bib', 'Bibulous'], banned: /\bdrinks?\b/, particlesAt: 2.6, minDots: 3 },
+  { root: 'Tex', key: 'tex', words: ['Textile', 'Texture', 'Context'], banned: /\bweave|\bwoven\b/, particlesAt: 2.4, minDots: 3 },
+  { root: 'Fil', key: 'fil', words: ['Filament', 'Filigree', 'Profile'], banned: /\bthread|\bstrand\b/, particlesAt: 4.2, minDots: 12 },
+  { root: 'Lin', key: 'lin', words: ['Linen', 'Linseed', 'Linnet'], banned: /\bflax(en)?\b/, particlesAt: 2, minDots: 6 },
 ] as const;
 
 for (const s of STORIES) {
