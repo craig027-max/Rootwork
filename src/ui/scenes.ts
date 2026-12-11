@@ -556,6 +556,11 @@ import { metr } from './sceneMetr';
 import { mono } from './sceneMono';
 import { gram } from './sceneGram';
 import { naut } from './sceneNaut';
+import { dyna } from './sceneDyna';
+import { per } from './scenePer';
+import { ob } from './sceneOb';
+import { syn } from './sceneSyn';
+import { intra } from './sceneIntra';
 import {
   back,
   beside,
@@ -1658,6 +1663,11 @@ export const SCENES: Record<string, SceneFn> = {
   mono,
   gram,
   naut,
+  dyna,
+  per,
+  ob,
+  syn,
+  intra,
   dna,
   globe,
   light,
@@ -2243,6 +2253,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   mono: '🏵️',
   gram: '📠',
   naut: '🚤',
+  dyna: '🔋',
+  per: '🏉',
+  ob: '🛑',
+  syn: '🎺',
+  intra: '📦',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

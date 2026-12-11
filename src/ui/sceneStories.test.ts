@@ -284,6 +284,11 @@ const STORIES = [
   { root: 'Mono', key: 'mono', words: ['Monologue', 'Monolith', 'Monotone'], banned: /\bsingle\b|\balone\b/, particlesAt: 2.0, minDots: 10 },
   { root: 'Gram', key: 'gram', words: ['Telegram', 'Diagram', 'Grammar'], banned: /\bwritten\b|\brecord\b/, particlesAt: 1.5, minDots: 10 },
   { root: 'Naut', key: 'naut', words: ['Astronaut', 'Nautical', 'Aeronautics'], banned: /\bsailor\b|\bship\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Dyna', key: 'dyna', words: ['Dynamic', 'Dynamite', 'Dynamo'], banned: /\bpower\b|\bforce\b|\benergy\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Per', key: 'per', words: ['Permeate', 'Persist', 'Perfect'], banned: /\bthrough\b|\bthoroughly\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Ob', key: 'ob', words: ['Obstacle', 'Object', 'Obstruct'], banned: /\bagainst\b|\bin the way\b/, particlesAt: 2.3, minDots: 10 },
+  { root: 'Syn', key: 'syn', words: ['Symphony', 'Synonym', 'Synchronize'], banned: /\btogether\b/, particlesAt: 1.2, minDots: 10 },
+  { root: 'Intra', key: 'intra', words: ['Intramural', 'Intranet', 'Intravenous'], banned: /\bwithin\b|\binside\b/, particlesAt: 2.4, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
