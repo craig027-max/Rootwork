@@ -229,6 +229,11 @@ const STORIES = [
   { root: 'Ab', key: 'abPre', words: ['Absent', 'Abnormal', 'Abduct'], banned: /\baway\b|\boff\b/, particlesAt: 2.4, minDots: 10 },
   { root: 'Ad', key: 'adPre', words: ['Advance', 'Adjacent', 'Admit'], banned: /\btoward|\bto\b/, particlesAt: 2.4, minDots: 10 },
   { root: 'De', key: 'dePre', words: ['Demote', 'Depart', 'Detour'], banned: /\bdown\b|\baway\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Ex', key: 'exPre', words: ['Exit', 'Export', 'Exhale'], banned: /\bout\b|\bfrom\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'In-', key: 'inPre', words: ['Invisible', 'Incomplete', 'Incorrect'], banned: /\bnot\b|\bopposite/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Un', key: 'unPre', words: ['Unhappy', 'Unable', 'Unfair'], banned: /\bnot\b|\bopposite/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Non', key: 'nonPre', words: ['Nonfiction', 'Nonsense', 'Nonstop'], banned: /\bnot\b|\bno\b/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Pro', key: 'proPre', words: ['Propose', 'Propel', 'Prologue'], banned: /\bforward|\bforth\b/, particlesAt: 2.2, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

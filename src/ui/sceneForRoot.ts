@@ -205,6 +205,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Ab: 'abPre',
   Ad: 'adPre',
   De: 'dePre',
+  Ex: 'exPre',
+  'In-': 'inPre',
+  Un: 'unPre',
+  Non: 'nonPre',
+  Pro: 'proPre',
 
   // motion leftovers
   Ject: 'throw',
@@ -266,10 +271,7 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Caco: 'harsh',
 
   // Not & Toward affix set — shared catalog keys need distinct pictures.
-  // Story scenes now cover An-, Ab, Ad, De (see above); In-/Un/Non/... keep their keys below.
-  'In-': 'negate',
-  Un: 'undo',
-  Non: 'deny',
+  // Story scenes now cover An-, Ab, Ad, De, Ex, In-, Un, Non, Pro (see above); the rest keep their keys below.
   Ante: 'prior',
   Fore: 'ahead',
   Over: 'excess',

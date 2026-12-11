@@ -501,6 +501,11 @@ import { anPre } from './sceneAn';
 import { abPre } from './sceneAb';
 import { adPre } from './sceneAd';
 import { dePre } from './sceneDe';
+import { exPre } from './sceneEx';
+import { inPre } from './sceneIn';
+import { unPre } from './sceneUn';
+import { nonPre } from './sceneNon';
+import { proPre } from './scenePro';
 import {
   back,
   beside,
@@ -1548,6 +1553,11 @@ export const SCENES: Record<string, SceneFn> = {
   abPre,
   adPre,
   dePre,
+  exPre,
+  inPre,
+  unPre,
+  nonPre,
+  proPre,
   dna,
   globe,
   light,
@@ -2078,6 +2088,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   abPre: '🎈',
   adPre: '🧲',
   dePre: '🛷',
+  exPre: '🐣',
+  inPre: '🖼️',
+  unPre: '🤖',
+  nonPre: '🐹',
+  proPre: '🚀',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

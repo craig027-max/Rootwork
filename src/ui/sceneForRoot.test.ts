@@ -24,9 +24,9 @@ describe('sceneForRoot', () => {
 
   it('splits Not & Toward affixes that share catalog scenes', () => {
     expect(sceneForRoot({ root: 'An-', scene: 'not' })).toBe('anPre');
-    expect(sceneForRoot({ root: 'In-', scene: 'not' })).toBe('negate');
-    expect(sceneForRoot({ root: 'Un', scene: 'not' })).toBe('undo');
-    expect(sceneForRoot({ root: 'Non', scene: 'not' })).toBe('deny');
+    expect(sceneForRoot({ root: 'In-', scene: 'not' })).toBe('inPre');
+    expect(sceneForRoot({ root: 'Un', scene: 'not' })).toBe('unPre');
+    expect(sceneForRoot({ root: 'Non', scene: 'not' })).toBe('nonPre');
     expect(sceneForRoot({ root: 'Ante', scene: 'before' })).toBe('prior');
     expect(sceneForRoot({ root: 'Fore', scene: 'before' })).toBe('ahead');
     expect(sceneForRoot({ root: 'Over', scene: 'lift' })).toBe('excess');
