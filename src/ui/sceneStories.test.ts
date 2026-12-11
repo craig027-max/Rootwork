@@ -99,6 +99,11 @@ const STORIES = [
   { root: 'Aur', key: 'aur', words: ['Aural', 'Auricle', 'Binaural'], banned: /\bear\b/, particlesAt: 2.0, minDots: 12 },
   { root: 'Lingu', key: 'lingu', words: ['Linguist', 'Bilingual', 'Multilingual'], banned: /\btongue\b/, particlesAt: 3.0, minDots: 4 },
   { root: 'Gust', key: 'gust', words: ['Gusto', 'Disgust', 'Gustatory'], banned: /\btaste\b/, particlesAt: 2.3, minDots: 8 },
+  { root: 'Capit', key: 'capit', words: ['Capital', 'Capitol', 'Recapitulate'], banned: /\bhead\b/, particlesAt: 2.2, minDots: 10 },
+  { root: 'Cerebr', key: 'cerebr', words: ['Cerebral', 'Cerebrum', 'Cerebrospinal'], banned: /\bbrain\b/, particlesAt: 2.2, minDots: 3 },
+  { root: 'Dent', key: 'dent', words: ['Dentist', 'Dental', 'Trident'], banned: /\btooth\b/, particlesAt: 2.3, minDots: 6 },
+  { root: 'Brachi', key: 'brachi', words: ['Brachial', 'Brachiate', 'Brachiosaurus'], banned: /\barm\b/, particlesAt: 2.5, minDots: 4 },
+  { root: 'Gastr', key: 'gastr', words: ['Gastric', 'Gastronomy', 'Gastropod'], banned: /\bstomach\b/, particlesAt: 1.6, minDots: 4 },
 ] as const;
 
 for (const s of STORIES) {

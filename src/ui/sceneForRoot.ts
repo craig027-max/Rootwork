@@ -75,6 +75,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Aur: 'aur',
   Lingu: 'lingu',
   Gust: 'gust',
+  Capit: 'capit',
+  Cerebr: 'cerebr',
+  Dent: 'dent',
+  Brachi: 'brachi',
+  Gastr: 'gastr',
 
   // motion leftovers
   Ject: 'throw',
@@ -93,7 +98,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Psych: 'psyche',
   Neuro: 'nerve',
   Mnem: 'memory',
-  Cerebr: 'mind',
   Phren: 'mind',
   Cephal: 'head',
 

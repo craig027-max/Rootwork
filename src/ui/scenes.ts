@@ -371,6 +371,11 @@ import { ocul } from './sceneOcul';
 import { aur } from './sceneAur';
 import { lingu } from './sceneLingu';
 import { gust } from './sceneGust';
+import { capit } from './sceneCapit';
+import { cerebr } from './sceneCerebr';
+import { dent } from './sceneDent';
+import { brachi } from './sceneBrachi';
+import { gastr } from './sceneGastr';
 import {
   back,
   beside,
@@ -1288,6 +1293,11 @@ export const SCENES: Record<string, SceneFn> = {
   aur,
   lingu,
   gust,
+  capit,
+  cerebr,
+  dent,
+  brachi,
+  gastr,
   dna,
   globe,
   light,
@@ -1688,6 +1698,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   aur: '👂',
   lingu: '👅',
   gust: '🍦',
+  capit: '👑',
+  cerebr: '🧠',
+  dent: '🦷',
+  brachi: '💪',
+  gastr: '🍽️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
