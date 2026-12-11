@@ -289,6 +289,11 @@ const STORIES = [
   { root: 'Ob', key: 'ob', words: ['Obstacle', 'Object', 'Obstruct'], banned: /\bagainst\b|\bin the way\b/, particlesAt: 2.3, minDots: 10 },
   { root: 'Syn', key: 'syn', words: ['Symphony', 'Synonym', 'Synchronize'], banned: /\btogether\b/, particlesAt: 1.2, minDots: 10 },
   { root: 'Intra', key: 'intra', words: ['Intramural', 'Intranet', 'Intravenous'], banned: /\bwithin\b|\binside\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Retro', key: 'retro', words: ['Retrospect', 'Retrogress', 'Retrofire'], banned: /\bback(ward)?s?\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Se', key: 'se', words: ['Separate', 'Secret', 'Select'], banned: /\bapart|\baside|\baway\b/, particlesAt: 1.8, minDots: 10 },
+  { root: 'Dia', key: 'dia', words: ['Diameter', 'Dialogue', 'Diagram'], banned: /\bacross|\bthrough\b/, particlesAt: 2.8, minDots: 10 },
+  { root: 'Peri', key: 'peri', words: ['Periscope', 'Perimeter', 'Perigee'], banned: /\baround\b/, particlesAt: 3, minDots: 10 },
+  { root: 'Tend', key: 'tend', words: ['Extend', 'Tension', 'Attend'], banned: /\bstretch(es|ed)?|\breach\b/, particlesAt: 2, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

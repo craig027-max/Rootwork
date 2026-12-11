@@ -561,6 +561,11 @@ import { per } from './scenePer';
 import { ob } from './sceneOb';
 import { syn } from './sceneSyn';
 import { intra } from './sceneIntra';
+import { retro } from './sceneRetro';
+import { se } from './sceneSe';
+import { dia } from './sceneDia';
+import { peri } from './scenePeri';
+import { tend } from './sceneTend';
 import {
   back,
   beside,
@@ -1668,6 +1673,11 @@ export const SCENES: Record<string, SceneFn> = {
   ob,
   syn,
   intra,
+  retro,
+  se,
+  dia,
+  peri,
+  tend,
   dna,
   globe,
   light,
@@ -2258,6 +2268,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   ob: '🛑',
   syn: '🎺',
   intra: '📦',
+  retro: '🪃',
+  se: '🥠',
+  dia: '🪷',
+  peri: '🎠',
+  tend: '🐱',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
