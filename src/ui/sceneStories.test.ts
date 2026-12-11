@@ -104,6 +104,11 @@ const STORIES = [
   { root: 'Dent', key: 'dent', words: ['Dentist', 'Dental', 'Trident'], banned: /\btooth\b/, particlesAt: 2.3, minDots: 6 },
   { root: 'Brachi', key: 'brachi', words: ['Brachial', 'Brachiate', 'Brachiosaurus'], banned: /\barm\b/, particlesAt: 2.5, minDots: 4 },
   { root: 'Gastr', key: 'gastr', words: ['Gastric', 'Gastronomy', 'Gastropod'], banned: /\bstomach\b/, particlesAt: 1.6, minDots: 4 },
+  { root: 'Pulmo', key: 'pulmo', words: ['Pulmonary', 'Pulmonology', 'Cardiopulmonary'], banned: /\blungs?\b/, particlesAt: 2.2, minDots: 4 },
+  { root: 'Pod', key: 'pod', words: ['Tripod', 'Arthropod', 'Podiatrist'], banned: /\bfoot\b|\bfeet\b/, particlesAt: 1.4, minDots: 4 },
+  { root: 'Dom', key: 'dom', words: ['Domestic', 'Domicile', 'Dome'], banned: /\bhouse\b|\bhome\b/, particlesAt: 2.5, minDots: 3 },
+  { root: 'Famil', key: 'famil', words: ['Family', 'Familiar', 'Familiarize'], banned: /\brelatives\b/, particlesAt: 3.2, minDots: 3 },
+  { root: 'Frater', key: 'frater', words: ['Fraternal', 'Fraternity', 'Fraternize'], banned: /\bbrothers?\b/, particlesAt: 2.5, minDots: 8 },
 ] as const;
 
 for (const s of STORIES) {
