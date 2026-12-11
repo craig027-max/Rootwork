@@ -461,6 +461,11 @@ import { termin } from './sceneTermin';
 import { plen } from './scenePlen';
 import { matur } from './sceneMatur';
 import { merid } from './sceneMerid';
+import { val } from './sceneVal';
+import { labor } from './sceneLabor';
+import { cur } from './sceneCur';
+import { culp } from './sceneCulp';
+import { don } from './sceneDon';
 import {
   back,
   beside,
@@ -1468,6 +1473,11 @@ export const SCENES: Record<string, SceneFn> = {
   plen,
   matur,
   merid,
+  val,
+  labor,
+  cur,
+  culp,
+  don,
   dna,
   globe,
   light,
@@ -1958,6 +1968,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   plen: '🪣',
   matur: '🍅',
   merid: '☀️',
+  val: '💎',
+  labor: '🐜',
+  cur: '🪴',
+  culp: '🍪',
+  don: '🎁',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
