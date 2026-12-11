@@ -41,6 +41,9 @@ const STORIES = [
   { root: 'Port', key: 'port', words: ['Transport', 'Portable', 'Import'], banned: /\bcarry\b/, particlesAt: 2.0, minDots: 6 },
   { root: 'Dict', key: 'dict', words: ['Dictionary', 'Predict', 'Dictate'], banned: /\bspeak\b|\bsay\b/, particlesAt: 1.9, minDots: 8 },
   { root: 'Struct', key: 'struct', words: ['Structure', 'Construct', 'Instruct'], banned: /\bbuild\b/, particlesAt: 1.05, minDots: 6 },
+  { root: 'Uni', key: 'uni', words: ['Unicorn', 'Unicycle', 'Uniform'], banned: /\bone\b/, particlesAt: 0.9, minDots: 12 },
+  { root: 'Bi', key: 'bi', words: ['Bicycle', 'Binoculars', 'Bilingual'], banned: /\btwo\b/, particlesAt: 3.4, minDots: 4 },
+  { root: 'Tri', key: 'tri', words: ['Triangle', 'Tripod', 'Tricycle'], banned: /\bthree\b/, particlesAt: 3.4, minDots: 4 },
 ] as const;
 
 for (const s of STORIES) {

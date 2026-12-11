@@ -313,6 +313,9 @@ import { phon } from './scenePhon';
 import { port } from './scenePort';
 import { dict } from './sceneDict';
 import { struct } from './sceneStruct';
+import { uni } from './sceneUni';
+import { bi } from './sceneBi';
+import { tri } from './sceneTri';
 import {
   back,
   beside,
@@ -1172,6 +1175,9 @@ export const SCENES: Record<string, SceneFn> = {
   port,
   dict,
   struct,
+  uni,
+  bi,
+  tri,
   dna,
   globe,
   light,
@@ -1514,6 +1520,9 @@ export const SCENE_EMOJI: Record<string, string> = {
   port: '🚚',
   dict: '🗣️',
   struct: '🧱',
+  uni: '🦄',
+  bi: '🚲',
+  tri: '🔺',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
