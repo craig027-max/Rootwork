@@ -792,7 +792,7 @@ export function Deck() {
 
           <div className="ww-hero">
             <div className="ww-scene2">
-              <Scene scene={sceneKey} pal={p.pal} />
+              <Scene scene={sceneKey} pal={p.pal} reveal={done} />
               <span
                 className={`ww-caption${remembering ? ' is-remember' : ''}${
                   missRemember ? ' is-remember-miss' : ''

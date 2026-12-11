@@ -174,7 +174,6 @@ import {
   rule,
   school,
   self,
-  salt,
   sleep,
   smoke,
   sugar,
@@ -301,6 +300,7 @@ import {
   red,
   numb,
 } from './sceneAssign';
+import { salt } from './sceneSal';
 import {
   back,
   beside,

@@ -2105,28 +2105,6 @@ export const grain: SceneFn = (x, W, H, t, pal) => {
   });
 };
 
-/** A shaker spilling grains — salt, not snow. */
-export const salt: SceneFn = (x, W, H, t, pal) => {
-  const cx = W * 0.46;
-  const cy = H * 0.42;
-  const tip = Math.sin(t * 1.6) * 0.25;
-  x.save();
-  x.translate(cx, cy);
-  x.rotate(0.5 + tip);
-  x.fillStyle = `rgba(${p1(pal)},0.92)`;
-  rr(x, -16, -28, 32, 48, 6);
-  x.fill();
-  x.fillStyle = `rgba(${p0(pal)},0.95)`;
-  rr(x, -18, 12, 36, 10, 3);
-  x.fill();
-  x.restore();
-  for (let i = 0; i < 8; i++) {
-    const p = (t * 0.6 + i * 0.12) % 1;
-    disc(x, cx + 30 + p * 36, cy + 10 + p * 48, 1.6, `rgba(245,245,250,${1 - p})`);
-  }
-  glow(x, cx + 40, cy + 30, 12, p0(pal), 0.1);
-};
-
 /** A dipper with one slow drip — honey, not water. */
 export const honey: SceneFn = (x, W, H, t, pal) => {
   const cx = W * 0.48;
