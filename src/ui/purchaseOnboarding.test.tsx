@@ -211,7 +211,12 @@ describe('test-mode purchase on the parent screen', () => {
     });
 
     const screen = document.querySelector('[data-screen="parent-receipt"]');
+    const unlocked = document.querySelector('[data-screen="unlocked"]');
     expect(screen).toBeTruthy();
+    expect(unlocked?.textContent).toContain('Nothing renews');
+    expect(
+      unlocked && screen && (unlocked.compareDocumentPosition(screen) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBeTruthy();
     expect(screen?.textContent).toContain(printed.seller);
     expect(screen?.textContent).toContain(printed.receiptNumber);
     expect(screen?.textContent).toContain(printed.item);

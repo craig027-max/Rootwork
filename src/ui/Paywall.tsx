@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useWondralStore } from '../app/store';
 import { startCheckout } from '../core/checkout';
+import { accessTerm } from '../core/accessTerm';
 import { checkoutEnabled } from '../core/checkoutEnabled';
 import { resolveEntryView } from '../core/consentGate';
 import { getEntitlement, isEntitlementActive } from '../core/entitlement';
@@ -66,6 +67,7 @@ export function Paywall() {
   const authStatus = useWondralStore((s) => s.authStatus);
   const profile = useWondralStore((s) => s.profile);
   const entitlement = useWondralStore((s) => s.entitlement);
+  const closedText = accessTerm(entitlement).closedText;
   const pendingCheckout = useWondralStore((s) => s.pendingCheckout);
   const purchaseLookup = useWondralStore((s) => s.purchaseLookup);
   const [checking, setChecking] = useState(false);
@@ -237,6 +239,12 @@ export function Paywall() {
           student for one year.
         </p>
       </div>
+
+      {closedText ? (
+        <div className="ww-notice" data-screen="access-term" role="status">
+          {closedText}
+        </div>
+      ) : null}
 
       {!purchasesOpen ? (
         <div className="ww-notice" role="status">
