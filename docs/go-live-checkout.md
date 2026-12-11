@@ -102,9 +102,13 @@ Do these in order. A test-mode card purchase now works with the flags still off.
    - [x] Code and a screen test. Checkout flags stay unset. No Stripe call. The Dec 6 test charge was not refunded.
    - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
 
+18. **The year on the parent screen.** Behind the grown-up check, a parent sees when this Single Scholar year ends. The day is `expires_at` on their local calendar, the same day a redeemed code calls “unlocked until.” A card purchase starts that year when the parent paid (`session.created`), which is the receipt’s purchase instant, so a webhook that arrives later does not move the day. The line says it ends on its own and nothing renews. It does not show a price. After that day, the learners screen and the plan say the year ended and the full set is locked again, and the free starter roots stay free. A refund says the purchase was refunded, with no price and no card. A return from checkout that is still recording the payment does not call the old year over. The full set in front of the check still has no date and no price. The plan still says purchases aren’t open and has no buy button while the flags are unset. Grown-up gates and 44px controls stay. Both checkout flags stay unset.
+   - [x] Code and tests. Checkout flags stay unset. No Stripe call. The Dec 6 test charge was not refunded.
+   - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
+
 ## Still only Craig
 
-Checkout stays off. The test-mode price, the webhook, the Pages secrets, the Supabase migrations, one Visa 4242 purchase, and the local purchase screen smoke (step 15) are in place. The plan’s next tap fits a phone and a sideways tablet (step 16). A lock now opens the price-free full set, and the check still hides the price (step 17). The smoke did not call Stripe and did not change that purchase. These are not:
+Checkout stays off. The test-mode price, the webhook, the Pages secrets, the Supabase migrations, one Visa 4242 purchase, and the local purchase screen smoke (step 15) are in place. The plan’s next tap fits a phone and a sideways tablet (step 16). A lock now opens the price-free full set, and the check still hides the price (step 17). A parent behind the check can see when the year ends (step 18). The smoke did not call Stripe and did not change that purchase. These are not:
 
 - Finish the live Stripe account under Thompson Education Apps LLC (step 1). The sandbox used here is not that legal entity. Do not create a live price.
 - Set the shortened statement descriptor to `WW` (step 3). Until then a card line is `WONDRAL WO* WONDRAL WO`, not `WW*WONDRAL WORDS`.

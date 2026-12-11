@@ -267,6 +267,7 @@ describe('test-mode parent purchase', () => {
     });
     const granted = Date.parse(String(ent?.granted_at));
     const expires = Date.parse(String(ent?.expires_at));
+    expect(ent?.granted_at).toBe(new Date(CREATED * 1000).toISOString());
     expect(expires - granted).toBeGreaterThan(360 * 24 * 60 * 60 * 1000);
     expect(expires - granted).toBeLessThan(370 * 24 * 60 * 60 * 1000);
 
