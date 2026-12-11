@@ -189,6 +189,11 @@ const STORIES = [
   { root: 'Plen', key: 'plen', words: ['Replenish', 'Plentiful', 'Plenary'], banned: /\bfull\b|\bplenty\b/, particlesAt: 2.4, minDots: 10 },
   { root: 'Matur', key: 'matur', words: ['Mature', 'Immature', 'Premature'], banned: /\bripe/, particlesAt: 3.2, minDots: 10 },
   { root: 'Merid', key: 'merid', words: ['Meridian', 'Antemeridian', 'Meridiem'], banned: /\bnoon\b|\bmidday/, particlesAt: 3.4, minDots: 10 },
+  { root: 'Val', key: 'val', words: ['Value', 'Evaluate', 'Invaluable'], banned: /\bworth|\bvaluation/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Labor', key: 'labor', words: ['Collaborate', 'Elaborate', 'Laboratory'], banned: /\bexertion|\bchores?\b|\bwork/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Cur', key: 'cur', words: ['Curious', 'Secure', 'Curator'], banned: /\bcare\b|\bconcern/, particlesAt: 1.8, minDots: 10 },
+  { root: 'Culp', key: 'culp', words: ['Culprit', 'Culpable', 'Exculpate'], banned: /\bblame|\bguilt/, particlesAt: 2.0, minDots: 12 },
+  { root: 'Don', key: 'don', words: ['Donate', 'Donor', 'Pardon'], banned: /\bgive|\bgift/, particlesAt: 3.1, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

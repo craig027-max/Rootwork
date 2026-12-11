@@ -165,6 +165,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Plen: 'plen',
   Matur: 'matur',
   Merid: 'merid',
+  Val: 'val',
+  Labor: 'labor',
+  Cur: 'cur',
+  Culp: 'culp',
+  Don: 'don',
 
   // motion leftovers
   Ject: 'throw',
