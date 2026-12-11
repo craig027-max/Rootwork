@@ -431,6 +431,11 @@ import { sylv } from './sceneSylv';
 import { agr } from './sceneAgr';
 import { glac } from './sceneGlac';
 import { gel } from './sceneGel';
+import { cav } from './sceneCav';
+import { riv } from './sceneRiv';
+import { und } from './sceneUnd';
+import { plan } from './scenePlan';
+import { scend } from './sceneScend';
 import {
   back,
   beside,
@@ -1408,6 +1413,11 @@ export const SCENES: Record<string, SceneFn> = {
   agr,
   glac,
   gel,
+  cav,
+  riv,
+  und,
+  plan,
+  scend,
   dna,
   globe,
   light,
@@ -1868,6 +1878,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   agr: '🌾',
   glac: '🧊',
   gel: '🍨',
+  cav: '🦇',
+  riv: '🏞️',
+  und: '🌊',
+  plan: '📏',
+  scend: '🧗',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
