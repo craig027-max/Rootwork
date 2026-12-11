@@ -234,6 +234,11 @@ const STORIES = [
   { root: 'Un', key: 'unPre', words: ['Unhappy', 'Unable', 'Unfair'], banned: /\bnot\b|\bopposite/, particlesAt: 2.4, minDots: 10 },
   { root: 'Non', key: 'nonPre', words: ['Nonfiction', 'Nonsense', 'Nonstop'], banned: /\bnot\b|\bno\b/, particlesAt: 3.0, minDots: 10 },
   { root: 'Pro', key: 'proPre', words: ['Propose', 'Propel', 'Prologue'], banned: /\bforward|\bforth\b/, particlesAt: 2.2, minDots: 10 },
+  { root: 'Ante', key: 'antePre', words: ['Anteroom', 'Antedate', 'Antecedent'], banned: /\bbefore\b|\bearlier/, particlesAt: 3.0, minDots: 10 },
+  { root: 'En', key: 'enPre', words: ['Enrich', 'Enlarge', 'Enclose'], banned: /\binto\b|\bmake\b/, particlesAt: 3.2, minDots: 10 },
+  { root: 'Over', key: 'overPre', words: ['Overdo', 'Overflow', 'Overload'], banned: /\btoo much|\babove\b/, particlesAt: 2.8, minDots: 10 },
+  { root: 'Fore', key: 'forePre', words: ['Forecast', 'Foresee', 'Foreword'], banned: /\bbefore\b|\bahead\b/, particlesAt: 3.0, minDots: 10 },
+  { root: 'Mid', key: 'midPre', words: ['Midpoint', 'Midway', 'Midnight'], banned: /\bmiddle\b|\bhalfway/, particlesAt: 2.0, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
