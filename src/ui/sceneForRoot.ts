@@ -245,10 +245,13 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Plac: 'plac',
   Duc: 'duc',
   Fac: 'fac',
+  Miss: 'miss',
+  Pos: 'pos',
+  Sci: 'sci',
+  Sign: 'sign',
+  Migr: 'migr',
 
   // motion leftovers
-  Miss: 'send',
-  Migr: 'migrate',
   Ven: 'arrive',
   Cede: 'depart',
   Fer: 'burden',
@@ -257,7 +260,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Phobia: 'fear',
   Mania: 'craze',
   Soph: 'wisdom',
-  Sci: 'know',
   Psych: 'psyche',
   Neuro: 'nerve',
   Mnem: 'memory',
