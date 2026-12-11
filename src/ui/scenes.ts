@@ -304,6 +304,7 @@ import { salt } from './sceneSal';
 import { bio } from './sceneBio';
 import { aqua } from './sceneAqua';
 import { photo } from './scenePhoto';
+import { therm } from './sceneTherm';
 import {
   back,
   beside,
@@ -1154,6 +1155,7 @@ export const SCENES: Record<string, SceneFn> = {
   bio,
   aqua,
   photo,
+  therm,
   dna,
   globe,
   light,
@@ -1487,6 +1489,7 @@ export const SCENE_EMOJI: Record<string, string> = {
   bio: '🌱',
   aqua: '🐠',
   photo: '📷',
+  therm: '🌡️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

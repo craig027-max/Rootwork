@@ -11,6 +11,7 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Bio: 'bio',
   Aqua: 'aqua',
   Photo: 'photo',
+  Therm: 'therm',
 
   // motion leftovers
   Mot: 'motion',
