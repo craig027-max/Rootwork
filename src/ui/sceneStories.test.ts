@@ -44,6 +44,11 @@ const STORIES = [
   { root: 'Uni', key: 'uni', words: ['Unicorn', 'Unicycle', 'Uniform'], banned: /\bone\b/, particlesAt: 0.9, minDots: 12 },
   { root: 'Bi', key: 'bi', words: ['Bicycle', 'Binoculars', 'Bilingual'], banned: /\btwo\b/, particlesAt: 3.4, minDots: 4 },
   { root: 'Tri', key: 'tri', words: ['Triangle', 'Tripod', 'Tricycle'], banned: /\bthree\b/, particlesAt: 3.4, minDots: 4 },
+  { root: 'Trans', key: 'trans', words: ['Translate', 'Transfer', 'Transparent'], banned: /\bacross\b/, particlesAt: 3.4, minDots: 4 },
+  { root: 'Sub', key: 'sub', words: ['Submarine', 'Subway', 'Submerge'], banned: /\bunder\b|\bbelow\b/, particlesAt: 3.2, minDots: 8 },
+  { root: 'Ped', key: 'ped', words: ['Pedal', 'Pedestrian', 'Pedestal'], banned: /\bfoot\b|\bfeet\b/, particlesAt: 3.2, minDots: 6 },
+  { root: 'Pre', key: 'pre', words: ['Preview', 'Predict', 'Prevent'], banned: /\bbefore\b/, particlesAt: 4.0, minDots: 8 },
+  { root: 'Re', key: 're', words: ['Return', 'Replay', 'Rewind'], banned: /\bagain\b/, particlesAt: 3.0, minDots: 4 },
 ] as const;
 
 for (const s of STORIES) {

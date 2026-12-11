@@ -146,8 +146,22 @@ export const port: SceneFn = (x, W, H, t, pal, opts) => {
   const bx = lerp(onX, packX, hop);
   const by = lerp(onY, gY - 34 * S, hop) - Math.sin(hop * Math.PI) * H * 0.3;
   const myst = 1 - wheels;
-  if (myst > 0.01) glow(x, bx, by - bs / 2, 26 * S, col, 0.6 * myst);
-  if (hop < 0.98) box(x, bx, by + Math.sin(tt * 3) * 2 * S * myst, bs * (1 - 0.3 * hop));
+  if (myst > 0.01) glow(x, bx, by - bs / 2, 26 * S, col, 0.35 * myst);
+  if (hop < 0.98) {
+    // frame one is only a pulsing glow; the box itself resolves out of it around 0.9-1.5s
+    const resolve = smooth((tt - 0.9) / 0.6);
+    const cy0 = by - bs / 2 + Math.sin(tt * 3) * 2 * S * myst;
+    if (resolve < 1) {
+      glow(x, bx, cy0, (14 + 6 * Math.sin(tt * 7)) * S, col, 0.8 * (1 - resolve));
+      disc(x, bx, cy0, 3 * S * (1 - resolve), 'rgba(255,250,230,' + (1 - resolve).toFixed(3) + ')');
+    }
+    if (resolve > 0.01) {
+      x.save();
+      x.globalAlpha = resolve;
+      box(x, bx, by + Math.sin(tt * 3) * 2 * S * myst, bs * (1 - 0.3 * hop));
+      x.restore();
+    }
+  }
   if (tt > 4.0) star(x, packX, gY - 40 * S, 7 * S, twinkle((tt - 4.0) * 4, 8));
 
   payoff(x, tt, {

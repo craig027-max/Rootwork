@@ -6,9 +6,9 @@ import { SCENE_OVERRIDE, sceneForRoot } from './sceneForRoot';
 describe('sceneForRoot', () => {
   it('gives Port and Trans their own meaning-true scenes', () => {
     expect(sceneForRoot({ root: 'Port', scene: 'motion' })).toBe('port');
-    expect(sceneForRoot({ root: 'Trans', scene: 'motion' })).toBe('across');
+    expect(sceneForRoot({ root: 'Trans', scene: 'motion' })).toBe('trans');
     expect(SCENES.port).toBeTypeOf('function');
-    expect(SCENES.across).toBeTypeOf('function');
+    expect(SCENES.trans).toBeTypeOf('function');
   });
 
   it('splits free-set Anim off Bio’s dna scene', () => {
