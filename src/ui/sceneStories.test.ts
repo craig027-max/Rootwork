@@ -179,6 +179,11 @@ const STORIES = [
   { root: 'Clin', key: 'clin', words: ['Recline', 'Decline', 'Clinic'], banned: /\blean|\bslant/, particlesAt: 2.8, minDots: 10 },
   { root: 'Aug', key: 'aug', words: ['Augment', 'Augmentation', 'Auction'], banned: /\bgrow/, particlesAt: 2.6, minDots: 10 },
   { root: 'Long', key: 'long', words: ['Elongate', 'Longitude', 'Prolong'], banned: /\blength/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Brev', key: 'brev', words: ['Abbreviate', 'Abbreviation', 'Brevity'], banned: /\bshort|\bbrief/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Celer', key: 'celer', words: ['Accelerate', 'Decelerate', 'Celerity'], banned: /\bswift|\bquick/, particlesAt: 2.8, minDots: 10 },
+  { root: 'Tard', key: 'tard', words: ['Tardy', 'Tardigrade', 'Tardiness'], banned: /\bslow|\bsluggish/, particlesAt: 3.4, minDots: 10 },
+  { root: 'Grav', key: 'grav', words: ['Aggravate', 'Aggravation', 'Grievous'], banned: /\bheavy|\bburden/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Journ', key: 'journ', words: ['Journal', 'Journey', 'Adjourn'], banned: /\bday|\bdaily/, particlesAt: 4.0, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

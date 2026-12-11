@@ -451,6 +451,11 @@ import { cub } from './sceneCub';
 import { clin } from './sceneClin';
 import { aug } from './sceneAug';
 import { long } from './sceneLong';
+import { brev } from './sceneBrev';
+import { celer } from './sceneCeler';
+import { tard } from './sceneTard';
+import { grav } from './sceneGrav';
+import { journ } from './sceneJourn';
 import {
   back,
   beside,
@@ -1448,6 +1453,11 @@ export const SCENES: Record<string, SceneFn> = {
   clin,
   aug,
   long,
+  brev,
+  celer,
+  tard,
+  grav,
+  journ,
   dna,
   globe,
   light,
@@ -1928,6 +1938,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   clin: '🌻',
   aug: '🌱',
   long: '🐕',
+  brev: '✏️',
+  celer: '☄️',
+  tard: '🐌',
+  grav: '🏋️',
+  journ: '🌅',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
