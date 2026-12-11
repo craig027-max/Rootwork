@@ -230,6 +230,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Scrib: 'scrib',
   Terr: 'terr',
   Mar: 'mar',
+  Sol: 'sol',
+  Luc: 'luc',
+  Ann: 'ann',
+  Voc: 'voc',
+  Sent: 'sent',
 
   // motion leftovers
   Miss: 'send',
@@ -251,7 +256,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Cephal: 'head',
 
   // heart leftovers
-  Sent: 'feel',
   Path: 'feel',
   Hemo: 'blood',
   Sangu: 'blood',
