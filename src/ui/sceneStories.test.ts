@@ -214,6 +214,11 @@ const STORIES = [
   { root: 'Leg', key: 'leg', words: ['Legal', 'Legislate', 'Legitimate'], banned: /\bstatute|\bcodex|\blaw\b/, particlesAt: 2.3, minDots: 10 },
   { root: 'Ord', key: 'ord', words: ['Ordinal', 'Coordinate', 'Inordinate'], banned: /\brank|\blineup/, particlesAt: 3.3, minDots: 10 },
   { root: 'Narr', key: 'narr', words: ['Narrative', 'Narrator', 'Narration'], banned: /\btale\b|\brecount/, particlesAt: 2.5, minDots: 10 },
+  { root: 'Fab', key: 'fab', words: ['Fable', 'Fabulous', 'Confabulate'], banned: /\blegend|\bmyth/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Laud', key: 'laud', words: ['Laudable', 'Laudatory', 'Laudation'], banned: /\bpraise|\bcommend/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Plor', key: 'plor', words: ['Implore', 'Deplore', 'Explore'], banned: /\bweep|\bsob\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Quer', key: 'quer', words: ['Query', 'Querulous', 'Conquer'], banned: /\bsearch|\binquiry/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Nunci', key: 'nunci', words: ['Enunciate', 'Pronunciation', 'Nuncio'], banned: /\bmessage|\bdispatch/, particlesAt: 1.8, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
