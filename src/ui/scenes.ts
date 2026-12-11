@@ -366,6 +366,11 @@ import { luna } from './sceneLuna';
 import { noct } from './sceneNoct';
 import { nimb } from './sceneNimb';
 import { alb } from './sceneAlb';
+import { seism } from './sceneSeism';
+import { ocul } from './sceneOcul';
+import { aur } from './sceneAur';
+import { lingu } from './sceneLingu';
+import { gust } from './sceneGust';
 import {
   back,
   beside,
@@ -1278,6 +1283,11 @@ export const SCENES: Record<string, SceneFn> = {
   noct,
   nimb,
   alb,
+  seism,
+  ocul,
+  aur,
+  lingu,
+  gust,
   dna,
   globe,
   light,
@@ -1673,6 +1683,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   noct: '🦉',
   nimb: '☁️',
   alb: '❄️',
+  seism: '〰️',
+  ocul: '👁️',
+  aur: '👂',
+  lingu: '👅',
+  gust: '🍦',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
