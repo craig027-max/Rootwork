@@ -356,6 +356,11 @@ import { gon } from './sceneGon';
 import { later } from './sceneLater';
 import { rect } from './sceneRect';
 import { prim } from './scenePrim';
+import { post } from './scenePost';
+import { herb } from './sceneHerb';
+import { chlor } from './sceneChlor';
+import { dendr } from './sceneDendr';
+import { vor } from './sceneVor';
 import {
   back,
   beside,
@@ -1258,6 +1263,11 @@ export const SCENES: Record<string, SceneFn> = {
   later,
   rect,
   prim,
+  post,
+  herb,
+  chlor,
+  dendr,
+  vor,
   dna,
   globe,
   light,
@@ -1643,6 +1653,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   later: '🦀',
   rect: '📏',
   prim: '🥇',
+  post: '🌦️',
+  herb: '🐇',
+  chlor: '🍃',
+  dendr: '🌳',
+  vor: '🐟',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
