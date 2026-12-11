@@ -456,6 +456,11 @@ import { celer } from './sceneCeler';
 import { tard } from './sceneTard';
 import { grav } from './sceneGrav';
 import { journ } from './sceneJourn';
+import { dur } from './sceneDur';
+import { termin } from './sceneTermin';
+import { plen } from './scenePlen';
+import { matur } from './sceneMatur';
+import { merid } from './sceneMerid';
 import {
   back,
   beside,
@@ -1458,6 +1463,11 @@ export const SCENES: Record<string, SceneFn> = {
   tard,
   grav,
   journ,
+  dur,
+  termin,
+  plen,
+  matur,
+  merid,
   dna,
   globe,
   light,
@@ -1943,6 +1953,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   tard: '🐌',
   grav: '🏋️',
   journ: '🌅',
+  dur: '🌳',
+  termin: '🚂',
+  plen: '🪣',
+  matur: '🍅',
+  merid: '☀️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
