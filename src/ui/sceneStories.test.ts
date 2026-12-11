@@ -244,6 +244,11 @@ const STORIES = [
   { root: 'Ous', key: 'ousPre', words: ['Joyous', 'Famous', 'Dangerous'], banned: /\bfull of\b|\bhaving\b/, particlesAt: 2.5, minDots: 10 },
   { root: 'Less', key: 'lessPre', words: ['Fearless', 'Endless', 'Spotless'], banned: /\bwithout\b|\blacking\b/, particlesAt: 2.0, minDots: 10 },
   { root: 'Auto', key: 'autoPre', words: ['Automatic', 'Autograph', 'Automobile'], banned: /\bself\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Astro', key: 'astro', words: ['Astronaut', 'Astronomy', 'Asteroid'], banned: /\bstars?\b|\bspace\b/, particlesAt: 2.5, minDots: 10 },
+  { root: 'Chrono', key: 'chrono', words: ['Chronology', 'Chronic', 'Synchronize'], banned: /\btime\b|\bin order\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Spect', key: 'spect', words: ['Spectator', 'Inspect', 'Spectacle'], banned: /\bsee\b|\blook\b|\bwatch\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Aud', key: 'aud', words: ['Audio', 'Audience', 'Audible'], banned: /\bhear\b|\blisten/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Vis', key: 'vis', words: ['Video', 'Visible', 'Vision'], banned: /\bsee\b|\bvid\b/, particlesAt: 2.0, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
