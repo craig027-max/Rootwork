@@ -316,6 +316,11 @@ import { struct } from './sceneStruct';
 import { uni } from './sceneUni';
 import { bi } from './sceneBi';
 import { tri } from './sceneTri';
+import { trans } from './sceneTrans';
+import { subScene } from './sceneSub';
+import { ped } from './scenePed';
+import { pre } from './scenePre';
+import { re } from './sceneRe';
 import {
   back,
   beside,
@@ -1178,6 +1183,11 @@ export const SCENES: Record<string, SceneFn> = {
   uni,
   bi,
   tri,
+  trans,
+  sub: subScene,
+  ped,
+  pre,
+  re,
   dna,
   globe,
   light,
@@ -1523,6 +1533,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   uni: '🦄',
   bi: '🚲',
   tri: '🔺',
+  trans: '🌉',
+  sub: '🚇',
+  ped: '👣',
+  pre: '⏰',
+  re: '🔄',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
