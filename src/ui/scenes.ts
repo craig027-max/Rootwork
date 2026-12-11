@@ -476,6 +476,11 @@ import { clam } from './sceneClam';
 import { liber } from './sceneLiber';
 import { serv } from './sceneServ';
 import { reg } from './sceneReg';
+import { sat } from './sceneSat';
+import { grat } from './sceneGrat';
+import { vol } from './sceneVol';
+import { tim } from './sceneTim';
+import { ira } from './sceneIra';
 import {
   back,
   beside,
@@ -1498,6 +1503,11 @@ export const SCENES: Record<string, SceneFn> = {
   liber,
   serv,
   reg,
+  sat,
+  grat,
+  vol,
+  tim,
+  ira,
   dna,
   globe,
   light,
@@ -2003,6 +2013,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   liber: '🕊️',
   serv: '🍽️',
   reg: '👑',
+  sat: '🥟',
+  grat: '☂️',
+  vol: '🌼',
+  tim: '🐭',
+  ira: '🫖',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
