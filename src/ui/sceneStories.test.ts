@@ -269,6 +269,11 @@ const STORIES = [
   { root: 'Plac', key: 'plac', words: ['Placid', 'Placate', 'Complacent'], banned: /\bcalm\b|\bplease\b/, particlesAt: 3.6, minDots: 10 },
   { root: 'Duc', key: 'duc', words: ['Conduct', 'Produce', 'Educate'], banned: /\blead\b|\bguide\b/, particlesAt: 2.0, minDots: 10 },
   { root: 'Fac', key: 'fac', words: ['Factory', 'Manufacture', 'Faculty'], banned: /\bmake\b|\bfact\b/, particlesAt: 1.8, minDots: 10 },
+  { root: 'Miss', key: 'miss', words: ['Transmit', 'Mission', 'Dismiss'], banned: /\bsend\b|\blet go\b/, particlesAt: 2.0, minDots: 10 },
+  { root: 'Pos', key: 'pos', words: ['Position', 'Compose', 'Deposit'], banned: /\bplace\b|\bput\b/, particlesAt: 1.8, minDots: 10 },
+  { root: 'Sci', key: 'sci', words: ['Science', 'Conscious', 'Omniscient'], banned: /\bknow\b|\bunderstand\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Sign', key: 'sign', words: ['Signal', 'Signature', 'Significant'], banned: /\bmark\b|\btoken\b/, particlesAt: 1.6, minDots: 10 },
+  { root: 'Migr', key: 'migr', words: ['Migrate', 'Immigrant', 'Emigrate'], banned: /\bmove\b|\bwander\b/, particlesAt: 1.5, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
