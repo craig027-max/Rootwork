@@ -240,6 +240,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Greg: 'greg',
   Flu: 'flu',
   Cogn: 'cogn',
+  Aero: 'aero',
+  Carn: 'carn',
+  Plac: 'plac',
+  Duc: 'duc',
+  Fac: 'fac',
 
   // motion leftovers
   Miss: 'send',

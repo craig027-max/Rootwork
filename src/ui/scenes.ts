@@ -536,6 +536,11 @@ import { vit } from './sceneVit';
 import { greg } from './sceneGreg';
 import { flu } from './sceneFlu';
 import { cogn } from './sceneCogn';
+import { aero } from './sceneAero';
+import { carn } from './sceneCarn';
+import { plac } from './scenePlac';
+import { duc } from './sceneDuc';
+import { fac } from './sceneFac';
 import {
   back,
   beside,
@@ -1618,6 +1623,11 @@ export const SCENES: Record<string, SceneFn> = {
   greg,
   flu,
   cogn,
+  aero,
+  carn,
+  plac,
+  duc,
+  fac,
   dna,
   globe,
   light,
@@ -2183,6 +2193,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   greg: '🐑',
   flu: '🛶',
   cogn: '💭',
+  aero: '🎐',
+  carn: '🍗',
+  plac: '🛁',
+  duc: '🐤',
+  fac: '🏭',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
