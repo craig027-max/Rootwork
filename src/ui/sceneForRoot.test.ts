@@ -5,9 +5,9 @@ import { SCENE_OVERRIDE, sceneForRoot } from './sceneForRoot';
 
 describe('sceneForRoot', () => {
   it('gives Port and Trans their own meaning-true scenes', () => {
-    expect(sceneForRoot({ root: 'Port', scene: 'motion' })).toBe('carry');
+    expect(sceneForRoot({ root: 'Port', scene: 'motion' })).toBe('port');
     expect(sceneForRoot({ root: 'Trans', scene: 'motion' })).toBe('across');
-    expect(SCENES.carry).toBeTypeOf('function');
+    expect(SCENES.port).toBeTypeOf('function');
     expect(SCENES.across).toBeTypeOf('function');
   });
 

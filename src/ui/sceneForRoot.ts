@@ -4,7 +4,7 @@
  */
 export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   // Free set: Port / Trans shared generic motion; Anim shared dna with Bio.
-  Port: 'carry',
+  Port: 'port',
   Trans: 'across',
   Anim: 'alive',
   // Story scenes (Sal pattern): each free-set root gets its own 7s scene.
@@ -16,6 +16,9 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Tele: 'tele',
   Graph: 'graph',
   Scope: 'scope',
+  Phon: 'phon',
+  Dict: 'dict',
+  Struct: 'struct',
 
   // motion leftovers
   Mot: 'motion',

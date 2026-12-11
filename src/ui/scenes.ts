@@ -309,6 +309,10 @@ import { geo } from './sceneGeo';
 import { tele } from './sceneTele';
 import { graph } from './sceneGraph';
 import { scope } from './sceneScope';
+import { phon } from './scenePhon';
+import { port } from './scenePort';
+import { dict } from './sceneDict';
+import { struct } from './sceneStruct';
 import {
   back,
   beside,
@@ -1164,6 +1168,10 @@ export const SCENES: Record<string, SceneFn> = {
   tele,
   graph,
   scope,
+  phon,
+  port,
+  dict,
+  struct,
   dna,
   globe,
   light,
@@ -1502,6 +1510,10 @@ export const SCENE_EMOJI: Record<string, string> = {
   tele: '📞',
   graph: '✏️',
   scope: '🔬',
+  phon: '🥁',
+  port: '🚚',
+  dict: '🗣️',
+  struct: '🧱',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

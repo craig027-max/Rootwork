@@ -37,6 +37,10 @@ const STORIES = [
   { root: 'Tele', key: 'tele', words: ['Telephone', 'Telescope', 'Television'], banned: /\bfar\b/, particlesAt: 2.6, minDots: 12 },
   { root: 'Graph', key: 'graph', words: ['Autograph', 'Paragraph', 'Graphic'], banned: /\bwrite\b|\bwriting\b/, particlesAt: 2.5, minDots: 10 },
   { root: 'Scope', key: 'scope', words: ['Microscope', 'Telescope', 'Periscope'], banned: /\blook\b|\bsee\b/, particlesAt: 0.8, minDots: 12 },
+  { root: 'Phon', key: 'phon', words: ['Telephone', 'Microphone', 'Symphony'], banned: /\bsound\b/, particlesAt: 2.05, minDots: 12 },
+  { root: 'Port', key: 'port', words: ['Transport', 'Portable', 'Import'], banned: /\bcarry\b/, particlesAt: 2.0, minDots: 6 },
+  { root: 'Dict', key: 'dict', words: ['Dictionary', 'Predict', 'Dictate'], banned: /\bspeak\b|\bsay\b/, particlesAt: 1.9, minDots: 8 },
+  { root: 'Struct', key: 'struct', words: ['Structure', 'Construct', 'Instruct'], banned: /\bbuild\b/, particlesAt: 1.05, minDots: 6 },
 ] as const;
 
 for (const s of STORIES) {
