@@ -255,6 +255,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Junct: 'junct',
   Loc: 'loc',
   Mater: 'mater',
+  Jud: 'jud',
+  Metr: 'metr',
+  Mono: 'mono',
+  Gram: 'gram',
+  Naut: 'naut',
 
   // motion leftovers
   Ven: 'arrive',
@@ -297,7 +302,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Magn: 'huge',
   Macro: 'huge',
   Mega: 'huge',
-  Metr: 'measure',
 
   // wrong leftovers
   Mal: 'bad',
