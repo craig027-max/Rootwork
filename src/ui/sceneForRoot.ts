@@ -45,6 +45,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Semi: 'semi',
   Anti: 'anti',
   Form: 'form',
+  Fort: 'fort',
+  Circum: 'circum',
+  Contra: 'contra',
+  Fract: 'fract',
+  Sect: 'sect',
 
   // motion leftovers
   Ject: 'throw',

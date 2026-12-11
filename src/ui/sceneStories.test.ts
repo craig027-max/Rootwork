@@ -69,6 +69,11 @@ const STORIES = [
   { root: 'Semi', key: 'semi', words: ['Semicircle', 'Semifinal', 'Semicolon'], banned: /\bhalf\b/, particlesAt: 2.6, minDots: 8 },
   { root: 'Anti', key: 'anti', words: ['Antifreeze', 'Antibiotic', 'Antidote'], banned: /\bagainst\b/, particlesAt: 2.6, minDots: 8 },
   { root: 'Form', key: 'form', words: ['Transform', 'Reform', 'Formula'], banned: /\bshape\b/, particlesAt: 0.6, minDots: 12 },
+  { root: 'Fort', key: 'fort', words: ['Fort', 'Fortress', 'Fortify'], banned: /\bstrong\b/, particlesAt: 3.75, minDots: 4 },
+  { root: 'Circum', key: 'circum', words: ['Circumference', 'Circumnavigate', 'Circumstance'], banned: /\baround\b/, particlesAt: 1.6, minDots: 12 },
+  { root: 'Contra', key: 'contra', words: ['Contradict', 'Contrary', 'Contrast'], banned: /\bagainst\b/, particlesAt: 1.3, minDots: 8 },
+  { root: 'Fract', key: 'fract', words: ['Fraction', 'Fracture', 'Infraction'], banned: /\bbreak\b/, particlesAt: 2.7, minDots: 10 },
+  { root: 'Sect', key: 'sect', words: ['Section', 'Dissect', 'Intersect'], banned: /\bcut\b/, particlesAt: 2.3, minDots: 8 },
 ] as const;
 
 for (const s of STORIES) {
