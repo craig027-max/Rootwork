@@ -656,6 +656,11 @@ import { omni } from './sceneOmni';
 import { phil } from './scenePhil';
 import { soph } from './sceneSoph';
 import { volv } from './sceneVolv';
+import { tang } from './sceneTang';
+import { sequ } from './sceneSequ';
+import { tenac } from './sceneTen';
+import { pend } from './scenePend';
+import { gress } from './sceneGress';
 import {
   back,
   beside,
@@ -1858,6 +1863,11 @@ export const SCENES: Record<string, SceneFn> = {
   phil,
   soph,
   volv,
+  tang,
+  sequ,
+  tenac,
+  pend,
+  gress,
   dna,
   globe,
   light,
@@ -2543,6 +2553,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   phil: '🫶',
   soph: '🏮',
   volv: '🎳',
+  tang: '🫳',
+  sequ: '🚋',
+  tenac: '🎏',
+  pend: '🐒',
+  gress: '🏃‍♀️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

@@ -360,6 +360,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Phil: 'phil',
   Soph: 'soph',
   Volv: 'volv',
+  Tang: 'tang',
+  Sequ: 'sequ',
+  Ten: 'tenac',
+  Pend: 'pend',
+  Gress: 'gress',
 
   // motion leftovers
   Ven: 'arrive',

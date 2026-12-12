@@ -384,6 +384,11 @@ const STORIES = [
   { root: 'Phil', key: 'phil', words: ['Philosophy', 'Philanthropy', 'Bibliophile'], banned: /\b\blove\b|\bfondness\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Soph', key: 'soph', words: ['Sophisticated', 'Philosophy', 'Sophomore'], banned: /\b\bwisdom\b|\bwise\b|\bclever\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Volv', key: 'volv', words: ['Evolve', 'Revolve', 'Convoluted'], banned: /\b\broll\b|\bturn\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Tang', key: 'tang', words: ['Tangible', 'Tactile', 'Tangent'], banned: /\b\btouch\b|\bfeel\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Sequ', key: 'sequ', words: ['Sequence', 'Consecutive', 'Sequel'], banned: /\b\bfollow\b|\border\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ten', key: 'tenac', words: ['Tenacious', 'Tenant', 'Retain'], banned: /\b\bhold\b|\bkeep\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Pend', key: 'pend', words: ['Pendulum', 'Suspend', 'Impending'], banned: /\b\bhang\b|\bweigh\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Gress', key: 'gress', words: ['Progress', 'Gradual', 'Digress'], banned: /\b\bstep\b|\bgo\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
