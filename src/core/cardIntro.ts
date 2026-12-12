@@ -2,7 +2,7 @@
  * First look at a root or school word the kid has not learned yet.
  *
  * Context only — where it comes from, how it is used, a hook toward the
- * picture, and the sound when that sound is not the answer. The meaning
+ * scene, and the sound when that sound is not the answer. The meaning
  * stays off this beat. It shows up after the tap, in the Yes line and the
  * miss, so the question is still a question.
  *
@@ -277,6 +277,10 @@ export interface IntroSurface {
   /** "from Greek bíos", or just "from Greek" when the old spelling leaks. */
   origin: string;
   caption: string;
+  /** The shared how-to explainer, shown inside the "How roots work" note. */
+  explain: string;
+  /** "Say it ___." Kept outside the note. Empty when the sound would answer. */
+  sayLine: string;
   eyebrow: string;
   backLabel: string;
   strip: string;
@@ -304,21 +308,48 @@ export interface IntroSurfaceInput {
   total?: number;
 }
 
-const USAGE = [
-  'You will meet it inside longer names.',
-  'You will meet it inside longer words.',
-  'It hides in bigger names.',
-  'It hides in bigger words.',
-  'Longer names are made with it.',
-  'Longer words are made with it.',
-];
+type PartKind = 'root' | 'prefix' | 'suffix';
 
-const HOOK = [
-  'The moving picture sets its world.',
-  'The picture sets the scene.',
-  'Watch the picture, then try the questions.',
-  'Then try the questions.',
-];
+/** Prefixes whose origin spelling carries no trailing dash. */
+const PREFIX_ROOTS = new Set(['Pre', 'Non', 'Vice']);
+
+/** Prefix or suffix, read from the origin spelling ("un-", "-lēas"). */
+function partKind(root: string, org: string): PartKind {
+  if (PREFIX_ROOTS.has(root)) return 'prefix';
+  const forms = org
+    .split('·')
+    .flatMap((part) => part.trim().split(/\s+/))
+    .filter((token) => token && !LANGUAGE_QUALIFIER.test(token));
+  if (forms.some((form) => form.startsWith('-'))) return 'suffix';
+  if (forms.some((form) => /[-–]$/u.test(form)) || root.endsWith('-')) return 'prefix';
+  return 'root';
+}
+
+/**
+ * Plain explainer under the origin line. The first choice is the same on
+ * every card of its kind; later choices only step in when a phrase would
+ * hand the kid an answer on that card (for example "word" on Verb).
+ */
+const EXPLAIN: Record<PartKind, readonly string[]> = {
+  root: [
+    'This root is a piece of a word. It helps build bigger words. Watch the scene, then find words that use it.',
+    'This root is a small part that fits inside bigger words. Watch the scene, then look for words that have it.',
+    'This root sits inside bigger words. Watch the scene, then look for words that have it.',
+    'This root is a small part that fits inside bigger names. Watch the scene, then look for examples.',
+  ],
+  prefix: [
+    'This prefix is a piece that goes at the start of a word. It helps build bigger words. Watch the scene, then find words that use it.',
+    'This prefix is a small part that goes at the start of bigger words. Watch the scene, then look for words that have it.',
+    'This prefix goes at the start of bigger words. Watch the scene, then look for words that have it.',
+    'This prefix goes at the start of bigger names. Watch the scene, then look for examples.',
+  ],
+  suffix: [
+    'This suffix is a piece that goes at the end of a word. It helps build bigger words. Watch the scene, then find words that use it.',
+    'This suffix is a small part that goes at the end of bigger words. Watch the scene, then look for words that have it.',
+    'This suffix goes at the end of bigger words. Watch the scene, then look for words that have it.',
+    'This suffix goes at the end of bigger names. Watch the scene, then look for examples.',
+  ],
+};
 
 function answerList(opts: IntroSurfaceInput): string[] {
   const word = clean(opts.word);
@@ -366,9 +397,10 @@ export function cardIntroSurface(opts: IntroSurfaceInput): IntroSurface {
   const say = clean(opts.say);
   const saySafe = say && !soundLeaks(say, answers) ? say : '';
   const soundLine = saySafe ? firstSafe([`Say it ${saySafe}.`], answers) : '';
-  const usage = firstSafe(USAGE, answers);
-  const hook = firstSafe(HOOK, answers);
-  const line2 = safeJoin([usage, hook, soundLine], answers);
+  const explain = firstSafe(EXPLAIN[partKind(clean(opts.root), opts.org)], answers);
+  const line2 = safeJoin([explain, soundLine], answers);
+  // Only the part that survived the leak check goes in the note.
+  const explainShown = explain && line2.startsWith(explain) ? explain : '';
   const copy = finish(line2 ? [originSentence, line2] : [originSentence]);
   const fullOrigin = clean(opts.org);
   const origin = firstSafe(
@@ -419,6 +451,8 @@ export function cardIntroSurface(opts: IntroSurfaceInput): IntroSurface {
     say: saySafe,
     origin,
     caption,
+    explain: explainShown,
+    sayLine: soundLine,
     eyebrow,
     backLabel,
     strip,
@@ -584,4 +618,10 @@ export function cardAnswerLesson(opts: {
     });
   }
   return rootAnswerLesson(opts);
+}
+
+/** Toggle label for the shared how-to note, named for the kind of part on the card. */
+export function howRootsLabel(root: string, org: string): string {
+  const kind = partKind(clean(root), org);
+  return kind === 'prefix' ? 'How prefixes work' : kind === 'suffix' ? 'How suffixes work' : 'How roots work';
 }

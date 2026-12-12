@@ -4252,3 +4252,34 @@ button.ww-schip:focus-visible {
   min-height: 44px;
 }
 
+
+/* Shared how-to note on a new root card: collapsed by default. */
+.ww-how {
+  margin-top: 6px;
+}
+.ww-how-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.25));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.ww-how-toggle:focus-visible {
+  outline: 3px solid var(--accent, #7cc4ff);
+  outline-offset: 2px;
+}
+.ww-how-caret {
+  font-size: 0.8em;
+}
+.ww-intro p.ww-how-body {
+  margin-top: 6px;
+  color: var(--text-secondary);
+}
