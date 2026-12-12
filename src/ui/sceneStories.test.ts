@@ -404,6 +404,11 @@ const STORIES = [
   { root: 'Lev', key: 'lev', words: ['Elevate', 'Levity', 'Alleviate'], banned: /\b\blift\b|\braise\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Stat', key: 'stat', words: ['Stable', 'Stagnant', 'Stationary'], banned: /\b\bstand\b|\bstay\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Osteo', key: 'osteo', words: ['Osteoporosis', 'Osteology', 'Osteoarthritis'], banned: /\b\bbone\b|\bbones\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Odont', key: 'odont', words: ['Orthodontist', 'Periodontal', 'Mastodon'], banned: /\b\btooth\b|\bteeth\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Dign', key: 'dign', words: ['Dignity', 'Dignify', 'Indignant'], banned: /\b\besteem\b|\bmerit\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Dol', key: 'dol', words: ['Doleful', 'Condolence', 'Indolent'], banned: /\b\bgrief\b|\bsorrow\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Dub', key: 'dub', words: ['Dubious', 'Indubitable', 'Dubiety'], banned: /\b\bdoubt\b|\buncertain\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Dulc', key: 'dulc', words: ['Dulcet', 'Dulcimer', 'Dulcify'], banned: /\b\bsweet\b|\bpleasant\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

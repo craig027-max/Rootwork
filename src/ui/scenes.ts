@@ -676,6 +676,11 @@ import { fin } from './sceneFin';
 import { lev } from './sceneLev';
 import { stat } from './sceneStat';
 import { osteo } from './sceneOsteo';
+import { odont } from './sceneOdont';
+import { dign } from './sceneDign';
+import { dol } from './sceneDol';
+import { dub } from './sceneDub';
+import { dulc } from './sceneDulc';
 import {
   back,
   beside,
@@ -1898,6 +1903,11 @@ export const SCENES: Record<string, SceneFn> = {
   lev,
   stat,
   osteo,
+  odont,
+  dign,
+  dol,
+  dub,
+  dulc,
   dna,
   globe,
   light,
@@ -2592,7 +2602,7 @@ export const SCENE_EMOJI: Record<string, string> = {
   corp: '🐳',
   sanct: '🛖',
   tort: '🌪️',
-  nat: '🪹',
+  nat: '🫏',
   pug: '🐏',
   ven: '🏕️',
   cede: '🏖️',
@@ -2603,6 +2613,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   lev: '🛗',
   stat: '🦩',
   osteo: '⛏️',
+  odont: '🐊',
+  dign: '🪭',
+  dol: '🧸',
+  dub: '🙀',
+  dulc: '🎵',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

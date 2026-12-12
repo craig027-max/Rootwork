@@ -380,6 +380,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Lev: 'lev',
   Stat: 'stat',
   Osteo: 'osteo',
+  Odont: 'odont',
+  Dign: 'dign',
+  Dol: 'dol',
+  Dub: 'dub',
+  Dulc: 'dulc',
 
   // motion leftovers
 
