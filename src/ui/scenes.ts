@@ -666,6 +666,11 @@ import { corp } from './sceneCorp';
 import { sanct } from './sceneSanct';
 import { tort } from './sceneTort';
 import { nat } from './sceneNat';
+import { pug } from './scenePug';
+import { ven } from './sceneVen';
+import { cede } from './sceneCede';
+import { fer } from './sceneFer';
+import { clud } from './sceneClud';
 import {
   back,
   beside,
@@ -1878,6 +1883,11 @@ export const SCENES: Record<string, SceneFn> = {
   sanct,
   tort,
   nat,
+  pug,
+  ven,
+  cede,
+  fer,
+  clud,
   dna,
   globe,
   light,
@@ -2573,6 +2583,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   sanct: '🛖',
   tort: '🌪️',
   nat: '🪹',
+  pug: '🐏',
+  ven: '🏕️',
+  cede: '🏖️',
+  fer: '🪂',
+  clud: '🦪',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

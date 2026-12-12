@@ -370,11 +370,13 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Sanct: 'sanct',
   Tort: 'tort',
   Nat: 'nat',
+  Pug: 'pug',
+  Ven: 'ven',
+  Cede: 'cede',
+  Fer: 'fer',
+  Clud: 'clud',
 
   // motion leftovers
-  Ven: 'arrive',
-  Cede: 'depart',
-  Fer: 'burden',
 
   // mind leftovers (Phobia / Mania / Soph called out first)
   Mnem: 'memory',
