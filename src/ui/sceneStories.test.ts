@@ -454,6 +454,11 @@ const STORIES = [
   { root: 'Chthon', key: 'chthon', words: ['Chthonic', 'Autochthonous', 'Chthonian'], banned: /\b\bearth\b|\bunderworld\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Phren', key: 'phren', words: ['Schizophrenia', 'Phrenology', 'Frenetic'], banned: /\b\bmind\b|\bspirit\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Gloss', key: 'gloss', words: ['Glossary', 'Polyglot', 'Epiglottis'], banned: /\b\btongue\b|\blanguage\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Thanato', key: 'thanato', words: ['Thanatology', 'Euthanasia', 'Thanatophobia'], banned: /\b\bdeath\b|\bmortal end\b|\bmortal\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Caco', key: 'caco', words: ['Cacophony', 'Cacography', 'Cacodemon'], banned: /\b\bbad\b|\bharsh\b|\bugly\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Calli', key: 'calli', words: ['Calligraphy', 'Calliope', 'Callisthenics'], banned: /\b\bbeauty\b|\bbeautiful\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Pan', key: 'pan', words: ['Pandemic', 'Panorama', 'Panacea'], banned: /\b\ball\b|\bevery\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Proto', key: 'proto', words: ['Prototype', 'Protocol', 'Protagonist'], banned: /\b\bfirst\b|\bearliest\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

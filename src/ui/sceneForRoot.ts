@@ -430,6 +430,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Chthon: 'chthon',
   Phren: 'phren',
   Gloss: 'gloss',
+  Thanato: 'thanato',
+  Caco: 'caco',
+  Calli: 'calli',
+  Pan: 'pan',
+  Proto: 'proto',
 
   // motion leftovers
 
@@ -447,7 +452,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   // scale leftovers
 
   // wrong leftovers
-  Caco: 'harsh',
 
   // Not & Toward affix set — shared catalog keys need distinct pictures.
   // Story scenes now cover every Not & Toward affix (see above).
