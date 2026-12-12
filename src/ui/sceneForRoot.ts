@@ -290,6 +290,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Radi: 'radi',
   Surg: 'surg',
   Quint: 'quint',
+  Ist: 'ist',
+  Ate: 'ate',
+  Bene: 'bene',
+  Mal: 'mal',
+  Magn: 'magn',
 
   // motion leftovers
   Ven: 'arrive',
@@ -329,12 +334,10 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
 
   // scale leftovers
   Micro: 'tiny',
-  Magn: 'huge',
   Macro: 'huge',
   Mega: 'huge',
 
   // wrong leftovers
-  Mal: 'bad',
   Dys: 'bad',
   Pseudo: 'false',
   Caco: 'harsh',

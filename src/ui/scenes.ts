@@ -586,6 +586,11 @@ import { prox } from './sceneProx';
 import { radi } from './sceneRadi';
 import { surg } from './sceneSurg';
 import { quint } from './sceneQuint';
+import { ist } from './sceneIst';
+import { ate } from './sceneAte';
+import { bene } from './sceneBene';
+import { mal } from './sceneMal';
+import { magn } from './sceneMagn';
 import {
   back,
   beside,
@@ -1718,6 +1723,11 @@ export const SCENES: Record<string, SceneFn> = {
   radi,
   surg,
   quint,
+  ist,
+  ate,
+  bene,
+  mal,
+  magn,
   dna,
   globe,
   light,
@@ -2333,6 +2343,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   radi: '🔆',
   surg: '🍞',
   quint: '🐚',
+  ist: '🧑‍🎨',
+  ate: '⛄',
+  bene: '🌂',
+  mal: '🪛',
+  magn: '🐞',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
