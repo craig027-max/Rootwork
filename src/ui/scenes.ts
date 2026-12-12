@@ -696,6 +696,11 @@ import { rami } from './sceneRami';
 import { rub } from './sceneRub';
 import { sag } from './sceneSag';
 import { salv } from './sceneSalv';
+import { sua } from './sceneSua';
+import { summ } from './sceneSumm';
+import { tac } from './sceneTac';
+import { ult } from './sceneUlt';
+import { ut } from './sceneUt';
 import {
   back,
   beside,
@@ -1938,6 +1943,11 @@ export const SCENES: Record<string, SceneFn> = {
   rub,
   sag,
   salv,
+  sua,
+  summ,
+  tac,
+  ult,
+  ut,
   dna,
   globe,
   light,
@@ -2663,6 +2673,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   rub: '🍓',
   sag: '🐘',
   salv: '🙌',
+  sua: '🫴',
+  summ: '🎄',
+  tac: '🦥',
+  ult: '🍁',
+  ut: '🐦‍⬛',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

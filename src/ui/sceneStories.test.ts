@@ -424,6 +424,11 @@ const STORIES = [
   { root: 'Rub', key: 'rub', words: ['Ruby', 'Rubicund', 'Rubric'], banned: /\b\bred\b|\bruddy\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Sag', key: 'sag', words: ['Sage', 'Sagacious', 'Sapient'], banned: /\b\bwise\b|\bdiscerning\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Salv', key: 'salv', words: ['Salvage', 'Salvation', 'Savior'], banned: /\b\bsave\b|\brescue\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Sua', key: 'sua', words: ['Persuade', 'Assuage', 'Suave'], banned: /\b\burge\b|\bsoothe\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Summ', key: 'summ', words: ['Summit', 'Summary', 'Consummate'], banned: /\b\bhighest\b|\bpeak\b|\btop\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Tac', key: 'tac', words: ['Tacit', 'Taciturn', 'Reticent'], banned: /\b\bsilent\b|\bunspoken\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ult', key: 'ult', words: ['Ultimate', 'Penultimate', 'Ulterior'], banned: /\b\blast\b|\bfinal\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ut', key: 'ut', words: ['Reuse', 'Utility', 'Usurp'], banned: /\b\buse\b|\bemploy\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
