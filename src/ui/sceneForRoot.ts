@@ -420,6 +420,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Eu: 'eu',
   Dys: 'dys',
   Xeno: 'xeno',
+  Pyr: 'pyr',
+  Necro: 'necro',
+  Onym: 'onym',
+  Cata: 'cata',
+  Pseudo: 'pseudo',
 
   // motion leftovers
 
@@ -438,7 +443,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   // scale leftovers
 
   // wrong leftovers
-  Pseudo: 'false',
   Caco: 'harsh',
 
   // Not & Toward affix set — shared catalog keys need distinct pictures.
