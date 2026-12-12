@@ -315,6 +315,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Lith: 'lith',
   Neuro: 'neuro',
   Cosm: 'cosm',
+  Derm: 'derm',
+  Hemo: 'hemo',
+  Crat: 'crat',
+  Poly: 'polyfish',
+  Card: 'cardio',
 
   // motion leftovers
   Ven: 'arrive',
@@ -330,9 +335,7 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Cephal: 'head',
 
   // heart leftovers
-  Hemo: 'blood',
   Sangu: 'blood',
-  Card: 'heart',
   Phil: 'love',
   Cred: 'trust',
   Fid: 'trust',
