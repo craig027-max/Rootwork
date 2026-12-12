@@ -611,6 +611,11 @@ import { morpho } from './sceneMorph';
 import { lith } from './sceneLith';
 import { neuro } from './sceneNeuro';
 import { cosm } from './sceneCosm';
+import { derm } from './sceneDerm';
+import { hemo } from './sceneHemo';
+import { crat } from './sceneCrat';
+import { polyfish } from './scenePoly';
+import { cardio } from './sceneCard';
 import {
   back,
   beside,
@@ -1768,6 +1773,11 @@ export const SCENES: Record<string, SceneFn> = {
   lith,
   neuro,
   cosm,
+  derm,
+  hemo,
+  crat,
+  polyfish,
+  cardio,
   dna,
   globe,
   light,
@@ -2408,6 +2418,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   lith: '🥌',
   neuro: '🫀',
   cosm: '💫',
+  derm: '🐍',
+  hemo: '🩺',
+  crat: '🤴',
+  polyfish: '🐡',
+  cardio: '💖',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

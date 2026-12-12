@@ -339,6 +339,11 @@ const STORIES = [
   { root: 'Lith', key: 'lith', words: ['Monolith', 'Lithosphere', 'Neolithic'], banned: /\bstones?|\brocks?\b/, particlesAt: 1.8, minDots: 10 },
   { root: 'Neuro', key: 'neuro', words: ['Neuron', 'Neurology', 'Neurotic'], banned: /\bnerves?|\bbrain\b/, particlesAt: 2, minDots: 10 },
   { root: 'Cosm', key: 'cosm', words: ['Cosmos', 'Cosmopolitan', 'Microcosm'], banned: /\buniverse|\border|\bworld\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Derm', key: 'derm', words: ['Dermatology', 'Epidermis', 'Hypodermic'], banned: /\bskin|\bhide\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Hemo', key: 'hemo', words: ['Hemoglobin', 'Hemorrhage', 'Hematology'], banned: /\bblood|\bhema\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Crat', key: 'crat', words: ['Autocrat', 'Bureaucracy', 'Aristocrat'], banned: /\brule|\bpower\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Poly', key: 'polyfish', words: ['Polygon', 'Polyglot', 'Polymer'], banned: /\bmany|\bmuch\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Card', key: 'cardio', words: ['Cardiac', 'Cardiology', 'Cardiovascular'], banned: /\bheart|\bcardi\b/, particlesAt: 2, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
