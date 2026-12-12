@@ -365,6 +365,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Ten: 'tenac',
   Pend: 'pend',
   Gress: 'gress',
+  Vert: 'vert',
+  Corp: 'corp',
+  Sanct: 'sanct',
+  Tort: 'tort',
+  Nat: 'nat',
 
   // motion leftovers
   Ven: 'arrive',
@@ -378,12 +383,10 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
 
   // heart leftovers
   Sangu: 'blood',
-  Sanct: 'holy',
 
   // people leftovers
 
   // dna leftovers
-  Nat: 'born',
 
   // scale leftovers
 

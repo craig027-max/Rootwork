@@ -661,6 +661,11 @@ import { sequ } from './sceneSequ';
 import { tenac } from './sceneTen';
 import { pend } from './scenePend';
 import { gress } from './sceneGress';
+import { vert } from './sceneVert';
+import { corp } from './sceneCorp';
+import { sanct } from './sceneSanct';
+import { tort } from './sceneTort';
+import { nat } from './sceneNat';
 import {
   back,
   beside,
@@ -1868,6 +1873,11 @@ export const SCENES: Record<string, SceneFn> = {
   tenac,
   pend,
   gress,
+  vert,
+  corp,
+  sanct,
+  tort,
+  nat,
   dna,
   globe,
   light,
@@ -2558,6 +2568,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   tenac: '🎏',
   pend: '🐒',
   gress: '🏃‍♀️',
+  vert: '🔃',
+  corp: '🐳',
+  sanct: '🛖',
+  tort: '🌪️',
+  nat: '🪹',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
