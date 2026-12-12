@@ -24,9 +24,7 @@ function ell(x: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry
 
 function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
   if (kind === 0) {
-    x.strokeStyle = 'rgb(180,130,80)';
-    x.lineWidth = Math.max(2, R * 0.06);
-    x.strokeRect(-R * 0.28, -R * 0.24, R * 0.56, R * 0.48);
+    line(x, [-R * 0.28, -R * 0.24, R * 0.28, -R * 0.24, R * 0.28, R * 0.24, -R * 0.28, R * 0.24, -R * 0.28, -R * 0.24], 'rgb(180,130,80)', Math.max(2, R * 0.06));
     for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) disc(x, -R * 0.16 + i * R * 0.1 + (r % 2) * R * 0.1, -R * 0.12 + r * R * 0.12, R * 0.045, r === 1 ? 'rgb(240,120,100)' : 'rgb(120,200,240)');
   } else if (kind === 1) {
     disc(x, -R * 0.22, 0, R * 0.12, 'rgb(250,200,160)');
@@ -56,9 +54,7 @@ export const put: SceneFn = (x, W, H, t, pal, opts) => {
   const fy = H * 0.5;
   const fw = H * 0.6;
   const fh = H * 0.36;
-  x.strokeStyle = 'rgb(170,120,70)';
-  x.lineWidth = Math.max(3, H * 0.03);
-  x.strokeRect(fx, fy, fw, fh);
+  line(x, [fx, fy, fx + fw, fy, fx + fw, fy + fh, fx, fy + fh, fx, fy], 'rgb(170,120,70)', Math.max(3, H * 0.03));
   line(x, [fx + fw * 0.2, fy + fh, fx + fw * 0.1, H * 0.86], 'rgb(170,120,70)', Math.max(3, H * 0.03));
   line(x, [fx + fw * 0.8, fy + fh, fx + fw * 0.9, H * 0.86], 'rgb(170,120,70)', Math.max(3, H * 0.03));
   const cols = ['rgb(240,110,100)', 'rgb(110,200,240)', 'rgb(250,210,90)'];
