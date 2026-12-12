@@ -631,6 +631,11 @@ import { polis } from './scenePolis';
 import { homo } from './sceneHomo';
 import { hypo } from './sceneHypo';
 import { hyper } from './sceneHyper';
+import { techno } from './sceneTechno';
+import { para } from './scenePara';
+import { meta } from './sceneMeta';
+import { epi } from './sceneEpi';
+import { ultra } from './sceneUltra';
 import {
   back,
   beside,
@@ -1808,6 +1813,11 @@ export const SCENES: Record<string, SceneFn> = {
   homo,
   hypo,
   hyper,
+  techno,
+  para,
+  meta,
+  epi,
+  ultra,
   dna,
   globe,
   light,
@@ -2468,6 +2478,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   homo: '🧦',
   hypo: '🤿',
   hyper: '🎾',
+  techno: '🔩',
+  para: '🦮',
+  meta: '🫧',
+  epi: '🧁',
+  ultra: '🛰️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
