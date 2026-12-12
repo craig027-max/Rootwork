@@ -576,6 +576,11 @@ import { tempor } from './sceneTempor';
 import { liter } from './sceneLiter';
 import { verb } from './sceneVerb';
 import { son } from './sceneSon';
+import { dorm } from './sceneDorm';
+import { act } from './sceneAct';
+import { alter } from './sceneAlter';
+import { oper } from './sceneOper';
+import { pet } from './scenePet';
 import {
   back,
   beside,
@@ -1698,6 +1703,11 @@ export const SCENES: Record<string, SceneFn> = {
   liter,
   verb,
   son,
+  dorm,
+  act,
+  alter,
+  oper,
+  pet,
   dna,
   globe,
   light,
@@ -2303,6 +2313,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   liter: '📮',
   verb: '🦜',
   son: '🪘',
+  dorm: '😴',
+  act: '🎬',
+  alter: '🌺',
+  oper: '🏗️',
+  pet: '🐩',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
