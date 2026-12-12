@@ -581,6 +581,11 @@ import { act } from './sceneAct';
 import { alter } from './sceneAlter';
 import { oper } from './sceneOper';
 import { pet } from './scenePet';
+import { pot } from './scenePot';
+import { prox } from './sceneProx';
+import { radi } from './sceneRadi';
+import { surg } from './sceneSurg';
+import { quint } from './sceneQuint';
 import {
   back,
   beside,
@@ -1708,6 +1713,11 @@ export const SCENES: Record<string, SceneFn> = {
   alter,
   oper,
   pet,
+  pot,
+  prox,
+  radi,
+  surg,
+  quint,
   dna,
   globe,
   light,
@@ -2318,6 +2328,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   alter: '🌺',
   oper: '🏗️',
   pet: '🐩',
+  pot: '🎡',
+  prox: '🦢',
+  radi: '🔆',
+  surg: '🍞',
+  quint: '🐚',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

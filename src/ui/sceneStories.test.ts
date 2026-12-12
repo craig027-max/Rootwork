@@ -309,6 +309,11 @@ const STORIES = [
   { root: 'Alter', key: 'alter', words: ['Alteration', 'Alternative', 'Alternate'], banned: /\bother|\banother\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Oper', key: 'oper', words: ['Operate', 'Cooperate', 'Opera'], banned: /\bwork(s|ing)?|\btask|\beffort\b/, particlesAt: 2.4, minDots: 10 },
   { root: 'Pet', key: 'pet', words: ['Petition', 'Compete', 'Appetite'], banned: /\bseek(s|ing)?|\bask|\baim\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Pot', key: 'pot', words: ['Potent', 'Potential', 'Potency'], banned: /\bpower(ful)?|\bable|\bstrong\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Prox', key: 'prox', words: ['Proximity', 'Approximate', 'Proximal'], banned: /\bnear(by|er)?|\bnext|\bclosest\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Radi', key: 'radi', words: ['Radiate', 'Radio', 'Radiant'], banned: /\brays?|\bspoke|\bbeams?\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Surg', key: 'surg', words: ['Surge', 'Resurrection', 'Insurgent'], banned: /\bris(e|es|ing)|\blift\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Quint', key: 'quint', words: ['Quintet', 'Quintuple', 'Quintessential'], banned: /\bfive|\bfifth\b/, particlesAt: 2.4, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
