@@ -345,6 +345,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Cern: 'cern',
   Tox: 'tox',
   Andro: 'andro',
+  Gyn: 'gyn',
+  Hol: 'hol',
+  Icon: 'icon',
+  Vice: 'vice',
+  Bel: 'bel',
 
   // motion leftovers
   Ven: 'arrive',

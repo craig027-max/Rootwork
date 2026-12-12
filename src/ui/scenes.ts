@@ -641,6 +641,11 @@ import { mon } from './sceneMon';
 import { cern } from './sceneCern';
 import { tox } from './sceneTox';
 import { andro } from './sceneAndro';
+import { gyn } from './sceneGyn';
+import { hol } from './sceneHol';
+import { icon } from './sceneIcon';
+import { vice } from './sceneVice';
+import { bel } from './sceneBel';
 import {
   back,
   beside,
@@ -1828,6 +1833,11 @@ export const SCENES: Record<string, SceneFn> = {
   cern,
   tox,
   andro,
+  gyn,
+  hol,
+  icon,
+  vice,
+  bel,
   dna,
   globe,
   light,
@@ -2498,6 +2508,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   cern: '🥄',
   tox: '⚗️',
   andro: '🪆',
+  gyn: '🪻',
+  hol: '🍕',
+  icon: '📸',
+  vice: '🎽',
+  bel: '☃️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
