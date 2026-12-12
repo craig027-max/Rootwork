@@ -350,6 +350,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Icon: 'icon',
   Vice: 'vice',
   Bel: 'bel',
+  Ambi: 'ambi',
+  Cred: 'cred',
+  Fid: 'fid',
+  Loqu: 'loqu',
+  Somn: 'somn',
 
   // motion leftovers
   Ven: 'arrive',
@@ -365,8 +370,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   // heart leftovers
   Sangu: 'blood',
   Phil: 'love',
-  Cred: 'trust',
-  Fid: 'trust',
   Sanct: 'holy',
 
   // people leftovers

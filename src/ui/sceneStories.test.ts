@@ -374,6 +374,11 @@ const STORIES = [
   { root: 'Icon', key: 'icon', words: ['Iconography', 'Iconic', 'Iconoclast'], banned: /\b\bimage\b|\bpicture\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Vice', key: 'vice', words: ['Vicarious', 'Viceroy', 'Vicegerent'], banned: /\bin place of|\bdeputy\b|\binstead\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Bel', key: 'bel', words: ['Rebel', 'Belligerent', 'Bellicose'], banned: /\b\bwar\b|\bfighting\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ambi', key: 'ambi', words: ['Ambidextrous', 'Ambiguous', 'Amphibian'], banned: /\b\bboth\b|\baround\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Cred', key: 'cred', words: ['Credible', 'Credit', 'Incredible'], banned: /\b\bbelieve\b|\btrust\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Fid', key: 'fid', words: ['Fidelity', 'Confide', 'Bonafide'], banned: /\b\bfaith\b|\btrust\b|\bloyal\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Loqu', key: 'loqu', words: ['Eloquent', 'Loquacious', 'Soliloquy'], banned: /\b\bspeak\b|\btalk\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Somn', key: 'somn', words: ['Insomnia', 'Somnolent', 'Somnambulist'], banned: /\b\bsleep\b|\bslumber\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
