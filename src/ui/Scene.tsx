@@ -18,6 +18,7 @@ export function Scene({
   pal,
   active = true,
   reveal = false,
+  replayToken = 0,
   className,
 }: {
   scene: string;
@@ -25,6 +26,8 @@ export function Scene({
   active?: boolean;
   /** Lesson played: a scene may show its derived words. Default hidden. */
   reveal?: boolean;
+  /** Change this number to restart the scene from t=0 (tap to replay). */
+  replayToken?: number;
   className?: string;
 }): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -112,8 +115,9 @@ export function Scene({
     return () => cancelAnimationFrame(raf);
     // `scene` is a dependency so opening another root restarts its story from t=0
     // (and redraws the still frame under reduced motion); pal and reveal are read
-    // from refs on each frame.
-  }, [active, scene]);
+    // from refs on each frame. A new replayToken restarts the story from t=0 the
+    // same way; under reduced motion it just redraws the still frame.
+  }, [active, scene, replayToken]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }

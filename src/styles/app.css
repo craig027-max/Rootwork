@@ -2493,9 +2493,57 @@ button.ww-schip:focus-visible {
   border-color: rgba(255, 138, 143, 0.45);
   background: rgba(255, 138, 143, 0.10);
 }
+/* Tap the scene: replay it and hear the root. A real button over the scene. */
+.ww-scene-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ww-scene-tap:focus-visible {
+  outline: 3px solid var(--jewel-jade, #2dd4bf);
+  outline-offset: -4px;
+}
+.ww-scene-tap:active {
+  background: rgba(255, 255, 255, 0.04);
+}
+.ww-scene2.is-bounce-a {
+  animation: ww-scene-bounce-a 360ms var(--ease-snap, ease-out);
+}
+.ww-scene2.is-bounce-b {
+  animation: ww-scene-bounce-b 360ms var(--ease-snap, ease-out);
+}
+@keyframes ww-scene-bounce-a {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+@keyframes ww-scene-bounce-b {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-scene2.is-bounce-a,
+  .ww-scene2.is-bounce-b {
+    animation: none;
+  }
+}
 .ww-caption {
   position: relative;
   z-index: 2;
+  pointer-events: none;
   justify-self: center;
   margin: 0 8px 8px;
   font-family: var(--font-mono);
