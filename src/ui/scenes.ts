@@ -711,6 +711,11 @@ import { ferv } from './sceneFerv';
 import { lumin } from './sceneLumin';
 import { nil } from './sceneNull';
 import { put } from './scenePut';
+import { rog } from './sceneRog';
+import { noc } from './sceneNoc';
+import { eu } from './sceneEu';
+import { dys } from './sceneDys';
+import { xeno } from './sceneXeno';
 import {
   back,
   beside,
@@ -1968,6 +1973,11 @@ export const SCENES: Record<string, SceneFn> = {
   lumin,
   nil,
   put,
+  rog,
+  noc,
+  eu,
+  dys,
+  xeno,
   dna,
   globe,
   light,
@@ -2708,6 +2718,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   lumin: '🪼',
   nil: '🎣',
   put: '🧐',
+  rog: '🦭',
+  noc: '🍄',
+  eu: '😌',
+  dys: '🪫',
+  xeno: '🐻‍❄️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

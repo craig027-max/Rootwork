@@ -415,6 +415,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Lumin: 'lumin',
   Null: 'nil',
   Put: 'put',
+  Rog: 'rog',
+  Noc: 'noc',
+  Eu: 'eu',
+  Dys: 'dys',
+  Xeno: 'xeno',
 
   // motion leftovers
 
@@ -433,7 +438,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   // scale leftovers
 
   // wrong leftovers
-  Dys: 'bad',
   Pseudo: 'false',
   Caco: 'harsh',
 

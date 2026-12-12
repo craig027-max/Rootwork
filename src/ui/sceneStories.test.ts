@@ -439,6 +439,11 @@ const STORIES = [
   { root: 'Lumin', key: 'lumin', words: ['Luminous', 'Illuminate', 'Luminary'], banned: /\b\blight\b|\blamp\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Null', key: 'nil', words: ['Nullify', 'Nullity', 'Annul'], banned: /\b\bnone\b|\bzero\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Put', key: 'put', words: ['Compute', 'Dispute', 'Reputation'], banned: /\b\bthink\b|\breckon\b|\bconsider\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Rog', key: 'rog', words: ['Interrogate', 'Prerogative', 'Abrogate'], banned: /\b\bask\b|\brequest\b|\bquestion\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Noc', key: 'noc', words: ['Noxious', 'Innocent', 'Innocuous'], banned: /\b\bharm\b|\binjury\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Eu', key: 'eu', words: ['Euphoria', 'Eulogy', 'Euphemism'], banned: /\b\bgood\b|\bwell\b|\bpleasant\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Dys', key: 'dys', words: ['Dystopia', 'Dysphoria', 'Dysfunction'], banned: /\b\bbad\b|\bill\b|\bfaulty\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Xeno', key: 'xeno', words: ['Xenophobia', 'Xenophile', 'Xenon'], banned: /\b\bstranger\b|\bforeign\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
