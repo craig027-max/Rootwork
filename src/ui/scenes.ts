@@ -636,6 +636,11 @@ import { para } from './scenePara';
 import { meta } from './sceneMeta';
 import { epi } from './sceneEpi';
 import { ultra } from './sceneUltra';
+import { apo } from './sceneApo';
+import { mon } from './sceneMon';
+import { cern } from './sceneCern';
+import { tox } from './sceneTox';
+import { andro } from './sceneAndro';
 import {
   back,
   beside,
@@ -1818,6 +1823,11 @@ export const SCENES: Record<string, SceneFn> = {
   meta,
   epi,
   ultra,
+  apo,
+  mon,
+  cern,
+  tox,
+  andro,
   dna,
   globe,
   light,
@@ -2483,6 +2493,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   meta: '🫧',
   epi: '🧁',
   ultra: '🛰️',
+  apo: '🛫',
+  mon: '🚨',
+  cern: '🥄',
+  tox: '⚗️',
+  andro: '🪆',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
