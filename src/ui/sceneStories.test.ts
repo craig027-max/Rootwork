@@ -394,6 +394,11 @@ const STORIES = [
   { root: 'Sanct', key: 'sanct', words: ['Sanctuary', 'Sanctify', 'Sacrosanct'], banned: /\b\bholy\b|\bsacred\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Tort', key: 'tort', words: ['Distort', 'Contort', 'Tortuous'], banned: /\b\btwist\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Nat', key: 'nat', words: ['Native', 'Innate', 'Prenatal'], banned: /\b\bborn\b|\bbirth\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Pug', key: 'pug', words: ['Pugnacious', 'Repugnant', 'Impugn'], banned: /\b\bfight\b|\bbox\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ven', key: 'ven', words: ['Convene', 'Intervene', 'Prevent'], banned: /\b\bcome\b|\barrive\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Cede', key: 'cede', words: ['Proceed', 'Recede', 'Concede'], banned: /\b\bgo\b|\byield\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Fer', key: 'fer', words: ['Transfer', 'Refer', 'Conifer'], banned: /\b\bcarry\b|\bbear\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Clud', key: 'clud', words: ['Include', 'Exclude', 'Seclude'], banned: /\b\bshut\b|\bclose\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
