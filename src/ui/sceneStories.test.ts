@@ -344,6 +344,11 @@ const STORIES = [
   { root: 'Crat', key: 'crat', words: ['Autocrat', 'Bureaucracy', 'Aristocrat'], banned: /\brule|\bpower\b/, particlesAt: 2, minDots: 10 },
   { root: 'Poly', key: 'polyfish', words: ['Polygon', 'Polyglot', 'Polymer'], banned: /\bmany|\bmuch\b/, particlesAt: 2, minDots: 10 },
   { root: 'Card', key: 'cardio', words: ['Cardiac', 'Cardiology', 'Cardiovascular'], banned: /\bheart|\bcardi\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Phobia', key: 'phobia', words: ['Claustrophobia', 'Arachnophobia', 'Hydrophobia'], banned: /\bfear|\bdread\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Mania', key: 'mania', words: ['Maniac', 'Kleptomania', 'Megalomania'], banned: /\bmadness|\bcraze\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Zoo', key: 'zoo', words: ['Zoology', 'Zoo', 'Protozoa'], banned: /\banimal|\bliving\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Helio', key: 'helio', words: ['Heliocentric', 'Helium', 'Heliotrope'], banned: /\b\bsun\b|sunlight\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Sphere', key: 'orb', words: ['Atmosphere', 'Hemisphere', 'Spherical'], banned: /\b\bball\b|\bglobe|\bround\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
