@@ -409,6 +409,11 @@ const STORIES = [
   { root: 'Dol', key: 'dol', words: ['Doleful', 'Condolence', 'Indolent'], banned: /\b\bgrief\b|\bsorrow\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Dub', key: 'dub', words: ['Dubious', 'Indubitable', 'Dubiety'], banned: /\b\bdoubt\b|\buncertain\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Dulc', key: 'dulc', words: ['Dulcet', 'Dulcimer', 'Dulcify'], banned: /\b\bsweet\b|\bpleasant\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Fulg', key: 'fulg', words: ['Effulgent', 'Refulgent', 'Fulgent'], banned: /\b\bshine\b|\bradiant\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Hap', key: 'hap', words: ['Happen', 'Hapless', 'Haphazard'], banned: /\b\bchance\b|\bluck\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Joc', key: 'joc', words: ['Jocular', 'Jocose', 'Jocund'], banned: /\b\bjoke\b|\bjest\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Lav', key: 'lav', words: ['Lavatory', 'Lavish', 'Ablution'], banned: /\b\bwash\b|\bbathe\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Lud', key: 'lud', words: ['Prelude', 'Interlude', 'Ludicrous'], banned: /\b\bplay\b|\bamuse\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
