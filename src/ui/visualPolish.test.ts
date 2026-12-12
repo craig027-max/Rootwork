@@ -52,7 +52,7 @@ describe('visual polish phase 1', () => {
       /\.ww-card-actions\s*\{[^}]*padding-bottom:\s*calc\(88px \+ env\(safe-area-inset-bottom/,
     );
     expect(appCss).toMatch(
-      /@media \(max-width: 820px\)[\s\S]*?\.ww-decknav\s*\{[^}]*position:\s*static/,
+      /@media \(max-width: 820px\)[\s\S]*?\.ww-decknav\s*\{[^}]*position:\s*sticky/,
     );
   });
 

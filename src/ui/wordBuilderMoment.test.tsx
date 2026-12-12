@@ -41,7 +41,7 @@ describe('word-builder wiring', () => {
 
   it('keeps phone deck nav in flow so Next root stays clear (#182)', () => {
     expect(appCss).toMatch(
-      /@media \(max-width: 820px\)[\s\S]*?\.ww-decknav\s*\{[^}]*position:\s*static/,
+      /@media \(max-width: 820px\)[\s\S]*?\.ww-decknav\s*\{[^}]*position:\s*sticky/,
     );
     expect(deckSrc).toMatch(
       /won \|\| !nextTap\.showNextRoot \|\| \(quizRecall && quizRecall\.picked !== null\) \? null/,
