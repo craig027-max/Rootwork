@@ -681,6 +681,11 @@ import { dign } from './sceneDign';
 import { dol } from './sceneDol';
 import { dub } from './sceneDub';
 import { dulc } from './sceneDulc';
+import { fulg } from './sceneFulg';
+import { hap } from './sceneHap';
+import { joc } from './sceneJoc';
+import { lav } from './sceneLav';
+import { lud } from './sceneLud';
 import {
   back,
   beside,
@@ -1908,6 +1913,11 @@ export const SCENES: Record<string, SceneFn> = {
   dol,
   dub,
   dulc,
+  fulg,
+  hap,
+  joc,
+  lav,
+  lud,
   dna,
   globe,
   light,
@@ -2618,6 +2628,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   dol: '🧸',
   dub: '🙀',
   dulc: '🎵',
+  fulg: '🌟',
+  hap: '🍀',
+  joc: '🃏',
+  lav: '🦝',
+  lud: '🦦',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
