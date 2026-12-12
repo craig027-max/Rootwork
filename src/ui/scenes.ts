@@ -721,6 +721,11 @@ import { necro } from './sceneNecro';
 import { onym } from './sceneOnym';
 import { cata } from './sceneCata';
 import { pseudo } from './scenePseudo';
+import { ichthy } from './sceneIchthy';
+import { sesqui } from './sceneSesqui';
+import { chthon } from './sceneChthon';
+import { phren } from './scenePhren';
+import { gloss } from './sceneGloss';
 import {
   back,
   beside,
@@ -1988,6 +1993,11 @@ export const SCENES: Record<string, SceneFn> = {
   onym,
   cata,
   pseudo,
+  ichthy,
+  sesqui,
+  chthon,
+  phren,
+  gloss,
   dna,
   globe,
   light,
@@ -2738,6 +2748,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   onym: '📛',
   cata: '💦',
   pseudo: '🫥',
+  ichthy: '🦈',
+  sesqui: '🧀',
+  chthon: '🪱',
+  phren: '🛌',
+  gloss: '👄',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
