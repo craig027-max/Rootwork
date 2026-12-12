@@ -95,6 +95,7 @@ import { WordBuilderMoment } from './components/WordBuilderMoment';
 import {
   deckBackLabel,
   deckCaption,
+  introCaption,
   deckEyebrow,
   deckFindTitle,
   deckMeansAlt,
@@ -180,6 +181,11 @@ export function Deck() {
   /** This visit only. A remount before the tap shows the intro again — never a quiz with no question. */
   const [introDismissed, setIntroDismissed] = useState(false);
   const hearGen = useRef(0);
+  /** Scene tap: replay counter (restarts the canvas story), bounce flip-flop, and a debounce stamp. */
+  const [sceneReplay, setSceneReplay] = useState(0);
+  const [sceneBounce, setSceneBounce] = useState(0);
+  const [sceneHint, setSceneHint] = useState(false);
+  const lastSceneTap = useRef(-1000);
   const missRememberVisit = useRef<string | null>(null);
   const quizKeyRef = useRef<(e: KeyboardEvent) => void>(() => undefined);
   const [recall, setRecall] = useState<{
@@ -225,6 +231,15 @@ export function Deck() {
     setListenKind(null);
     setHearBeat(0);
     setIntroDismissed(false);
+    setSceneReplay(0);
+    setSceneBounce(0);
+    setSceneHint(false);
+  }, [currentRootId, deckFocusWord, deckEntry]);
+
+  // After the scene has played once, the chip says "tap the scene".
+  useEffect(() => {
+    const t = window.setTimeout(() => setSceneHint(true), 4000);
+    return () => window.clearTimeout(t);
   }, [currentRootId, deckFocusWord, deckEntry]);
 
   useEffect(() => {
@@ -564,6 +579,9 @@ export function Deck() {
   /* eslint-disable react-hooks/refs -- visit latch, read on this render */
   if (remembering && missRememberLive) missRememberVisit.current = id;
   else if (!remembering || missRememberVisit.current !== id) missRememberVisit.current = null;
+  /** The cards where the speaker button names the root (an intro that would give the answer away stays quiet). */
+  const sceneTapOn =
+    !remembering && !quizHero && (introducing ? !introSurface.blocksHear : !finding);
   const missRemember = remembering && (missRememberLive || missRememberVisit.current === id);
   /* eslint-enable react-hooks/refs */
   const askedReplay = rememberedAskName(
@@ -645,6 +663,26 @@ export function Deck() {
     if (introducing && introSurface.blocksHear) return;
     speakRoot(card.root, card.say);
     watchCurrentClip(true, 'hear');
+  }
+
+  /**
+   * Tap the scene: replay it from the start with a small bounce and say the root
+   * through the same path as the speaker button. Reduced motion keeps the still
+   * frame and only speaks. Two taps inside the debounce window count as one.
+   */
+  function onSceneTap(e: { timeStamp: number }) {
+    const now = e.timeStamp;
+    if (now - lastSceneTap.current < 250) return;
+    lastSceneTap.current = now;
+    setSceneHint(true);
+    const reduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      setSceneReplay((n) => n + 1);
+      setSceneBounce((n) => n + 1);
+    }
+    onHear();
   }
 
   function retryRecall() {
@@ -793,15 +831,25 @@ export function Deck() {
           </div>
 
           <div className="ww-hero">
-            <div className="ww-scene2">
-              <Scene scene={sceneKey} pal={p.pal} reveal={done} />
+            <div
+              className={`ww-scene2${sceneBounce === 0 ? '' : sceneBounce % 2 === 1 ? ' is-bounce-a' : ' is-bounce-b'}`}
+            >
+              <Scene scene={sceneKey} pal={p.pal} reveal={done} replayToken={sceneReplay} />
+              {sceneTapOn ? (
+                <button
+                  type="button"
+                  className="ww-scene-tap"
+                  aria-label={`Replay the scene and hear ${root.root}`}
+                  onClick={onSceneTap}
+                />
+              ) : null}
               <span
                 className={`ww-caption${remembering ? ' is-remember' : ''}${
                   missRemember ? ' is-remember-miss' : ''
                 }${quizHero ? ' is-quiz' : ''}`}
               >
                 {introducing
-                  ? `${emoji} ${introSurface.caption}`
+                  ? introCaption(emoji, introSurface.caption, sceneTapOn && sceneHint)
                   : deckCaption({
                       emoji,
                       root: labelRoot,
@@ -813,6 +861,7 @@ export function Deck() {
                       findWord: findWord ?? undefined,
                       quizTitle: quizHero?.title,
                       missAsked: askedReplay,
+                      tapHint: sceneTapOn && sceneHint,
                     })}
               </span>
             </div>
