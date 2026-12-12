@@ -91,7 +91,7 @@ export const sangu: SceneFn = (x, W, H, t, pal, opts) => {
   const top = smooth((tt - 1.8) / 0.4);
   const mid = smooth((tt - 2.2) / 0.4);
   const low = smooth((tt - 2.6) / 0.4);
-  const gl = (i: number, base: number[]): string => 'rgb(' + Math.round(base[0] + 30 * (tt > 2.8 && tt < 4.2 ? glow(i) : 0)) + ',' + Math.round(base[1] + 30 * (tt > 2.8 && tt < 4.2 ? glow(i) : 0)) + ',' + base[2] + ')';
+  const gl = (i: number, base: number[]): string => 'rgb(' + Math.round((base[0] ?? 0) + 30 * (tt > 2.8 && tt < 4.2 ? glow(i) : 0)) + ',' + Math.round((base[1] ?? 0) + 30 * (tt > 2.8 && tt < 4.2 ? glow(i) : 0)) + ',' + (base[2] ?? 0) + ')';
   bird(cx - H * 0.12, g - H * 0.46, H * 0.035, gl(0, [180, 180, 200]), top);
   bird(cx + H * 0.08, g - H * 0.46, H * 0.035, gl(0, [190, 170, 190]), top);
   bird(cx - H * 0.2, g - H * 0.32, H * 0.035, gl(1, [210, 120, 90]), mid);
