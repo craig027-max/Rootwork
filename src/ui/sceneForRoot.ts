@@ -425,12 +425,16 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Onym: 'onym',
   Cata: 'cata',
   Pseudo: 'pseudo',
+  Ichthy: 'ichthy',
+  Sesqui: 'sesqui',
+  Chthon: 'chthon',
+  Phren: 'phren',
+  Gloss: 'gloss',
 
   // motion leftovers
 
   // mind leftovers (Phobia / Mania / Soph called out first)
   Mnem: 'memory',
-  Phren: 'mind',
   Cephal: 'head',
 
   // heart leftovers

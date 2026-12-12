@@ -449,6 +449,11 @@ const STORIES = [
   { root: 'Onym', key: 'onym', words: ['Pseudonym', 'Anonymous', 'Eponym'], banned: /\b\bname\b|\bword\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Cata', key: 'cata', words: ['Catastrophe', 'Catalyst', 'Cataclysm'], banned: /\b\bdown\b|\bagainst\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Pseudo', key: 'pseudo', words: ['Pseudoscience', 'Pseudonym', 'Pseudopod'], banned: /\b\bfalse\b|\bfake\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ichthy', key: 'ichthy', words: ['Ichthyology', 'Ichthyosaur', 'Ichthyophobia'], banned: /\b\bfish\b|\bfinned\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Sesqui', key: 'sesqui', words: ['Sesquipedalian', 'Sesquicentennial', 'Sesquialteral'], banned: /\b\bone and a half\b|\bhalf\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Chthon', key: 'chthon', words: ['Chthonic', 'Autochthonous', 'Chthonian'], banned: /\b\bearth\b|\bunderworld\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Phren', key: 'phren', words: ['Schizophrenia', 'Phrenology', 'Frenetic'], banned: /\b\bmind\b|\bspirit\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Gloss', key: 'gloss', words: ['Glossary', 'Polyglot', 'Epiglottis'], banned: /\b\btongue\b|\blanguage\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
