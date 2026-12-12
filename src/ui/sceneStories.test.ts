@@ -319,6 +319,11 @@ const STORIES = [
   { root: 'Bene', key: 'bene', words: ['Benefit', 'Benefactor', 'Benevolent'], banned: /\bgood|\bwell\b/, particlesAt: 2, minDots: 10 },
   { root: 'Mal', key: 'mal', words: ['Malfunction', 'Malice', 'Malnutrition'], banned: /\bbad|\bevil\b/, particlesAt: 2, minDots: 10 },
   { root: 'Magn', key: 'magn', words: ['Magnify', 'Magnificent', 'Magnitude'], banned: /\bgreat|\blarge\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Micro', key: 'micro', words: ['Microscope', 'Microbe', 'Microchip'], banned: /\bsmall|\btiny\b/, particlesAt: 1.6, minDots: 10 },
+  { root: 'Macro', key: 'macro', words: ['Macro', 'Macrocosm', 'Macroeconomics'], banned: /\blarge|\bbig|\bwhole\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Mega', key: 'mega', words: ['Megaphone', 'Megabyte', 'Megalith'], banned: /\bhuge|\blarge|\bmillion\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Anthro', key: 'anthro', words: ['Anthropology', 'Philanthropy', 'Anthropoid'], banned: /\bhuman(kind)?\b/, particlesAt: 1.4, minDots: 10 },
+  { root: 'Dem', key: 'dem', words: ['Democracy', 'Demographic', 'Epidemic'], banned: /\bpeople|\bpublic\b/, particlesAt: 3.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
