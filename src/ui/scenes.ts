@@ -716,6 +716,11 @@ import { noc } from './sceneNoc';
 import { eu } from './sceneEu';
 import { dys } from './sceneDys';
 import { xeno } from './sceneXeno';
+import { pyr } from './scenePyr';
+import { necro } from './sceneNecro';
+import { onym } from './sceneOnym';
+import { cata } from './sceneCata';
+import { pseudo } from './scenePseudo';
 import {
   back,
   beside,
@@ -1978,6 +1983,11 @@ export const SCENES: Record<string, SceneFn> = {
   eu,
   dys,
   xeno,
+  pyr,
+  necro,
+  onym,
+  cata,
+  pseudo,
   dna,
   globe,
   light,
@@ -2723,6 +2733,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   eu: '😌',
   dys: '🪫',
   xeno: '🐻‍❄️',
+  pyr: '🎇',
+  necro: '🌰',
+  onym: '📛',
+  cata: '💦',
+  pseudo: '🫥',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

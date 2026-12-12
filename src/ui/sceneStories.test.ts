@@ -444,6 +444,11 @@ const STORIES = [
   { root: 'Eu', key: 'eu', words: ['Euphoria', 'Eulogy', 'Euphemism'], banned: /\b\bgood\b|\bwell\b|\bpleasant\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Dys', key: 'dys', words: ['Dystopia', 'Dysphoria', 'Dysfunction'], banned: /\b\bbad\b|\bill\b|\bfaulty\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Xeno', key: 'xeno', words: ['Xenophobia', 'Xenophile', 'Xenon'], banned: /\b\bstranger\b|\bforeign\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Pyr', key: 'pyr', words: ['Pyromaniac', 'Pyre', 'Pyrotechnics'], banned: /\b\bfire\b|\bheat\b|\bflame\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Necro', key: 'necro', words: ['Necropolis', 'Necrosis', 'Necromancy'], banned: /\b\bdeath\b|\bcorpse\b|\bdead\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Onym', key: 'onym', words: ['Pseudonym', 'Anonymous', 'Eponym'], banned: /\b\bname\b|\bword\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Cata', key: 'cata', words: ['Catastrophe', 'Catalyst', 'Cataclysm'], banned: /\b\bdown\b|\bagainst\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Pseudo', key: 'pseudo', words: ['Pseudoscience', 'Pseudonym', 'Pseudopod'], banned: /\b\bfalse\b|\bfake\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
