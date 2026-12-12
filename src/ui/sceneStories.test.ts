@@ -314,6 +314,11 @@ const STORIES = [
   { root: 'Radi', key: 'radi', words: ['Radiate', 'Radio', 'Radiant'], banned: /\brays?|\bspoke|\bbeams?\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Surg', key: 'surg', words: ['Surge', 'Resurrection', 'Insurgent'], banned: /\bris(e|es|ing)|\blift\b/, particlesAt: 2.4, minDots: 10 },
   { root: 'Quint', key: 'quint', words: ['Quintet', 'Quintuple', 'Quintessential'], banned: /\bfive|\bfifth\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Ist', key: 'ist', words: ['Artist', 'Scientist', 'Pianist'], banned: /\bone who|\bperson who\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Ate', key: 'ate', words: ['Activate', 'Create', 'Hydrate'], banned: /\bmake|\bcause to be\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Bene', key: 'bene', words: ['Benefit', 'Benefactor', 'Benevolent'], banned: /\bgood|\bwell\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Mal', key: 'mal', words: ['Malfunction', 'Malice', 'Malnutrition'], banned: /\bbad|\bevil\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Magn', key: 'magn', words: ['Magnify', 'Magnificent', 'Magnitude'], banned: /\bgreat|\blarge\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
