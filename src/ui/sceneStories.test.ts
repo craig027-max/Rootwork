@@ -364,6 +364,11 @@ const STORIES = [
   { root: 'Meta', key: 'meta', words: ['Metamorphosis', 'Metaphor', 'Metadata'], banned: /\b\bbeyond\b|\bchange\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Epi', key: 'epi', words: ['Epidemic', 'Epilogue', 'Epidermis'], banned: /\b\bupon\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Ultra', key: 'ultra', words: ['Ultrasound', 'Ultraviolet', 'Ultralight'], banned: /\b\bbeyond\b|\bextreme\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Apo', key: 'apo', words: ['Apogee', 'Apology', 'Apostrophe'], banned: /\b\baway\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Mon', key: 'mon', words: ['Monitor', 'Admonish', 'Monument'], banned: /\b\bwarn\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Cern', key: 'cern', words: ['Discern', 'Certain', 'Certificate'], banned: /\bseparate|\bsift\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Tox', key: 'tox', words: ['Toxic', 'Detox', 'Antitoxin'], banned: /\bpoison|\bharmful\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Andro', key: 'andro', words: ['Android', 'Androcracy', 'Androgynous'], banned: /\b\bman\b|\bmale\b|\bhuman\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
