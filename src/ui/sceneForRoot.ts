@@ -275,6 +275,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Her: 'her',
   Cresc: 'cresc',
   Fug: 'fug',
+  Alt: 'alt',
+  Tempor: 'tempor',
+  Liter: 'liter',
+  Verb: 'verb',
+  Son: 'son',
 
   // motion leftovers
   Ven: 'arrive',

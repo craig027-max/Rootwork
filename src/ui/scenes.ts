@@ -571,6 +571,11 @@ import { cis } from './sceneCis';
 import { her } from './sceneHer';
 import { cresc } from './sceneCresc';
 import { fug } from './sceneFug';
+import { alt } from './sceneAlt';
+import { tempor } from './sceneTempor';
+import { liter } from './sceneLiter';
+import { verb } from './sceneVerb';
+import { son } from './sceneSon';
 import {
   back,
   beside,
@@ -1688,6 +1693,11 @@ export const SCENES: Record<string, SceneFn> = {
   her,
   cresc,
   fug,
+  alt,
+  tempor,
+  liter,
+  verb,
+  son,
   dna,
   globe,
   light,
@@ -2288,6 +2298,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   her: '🩹',
   cresc: '🎃',
   fug: '🐁',
+  alt: '🦒',
+  tempor: '🕰️',
+  liter: '📮',
+  verb: '🦜',
+  son: '🪘',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

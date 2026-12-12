@@ -299,6 +299,11 @@ const STORIES = [
   { root: 'Her', key: 'her', words: ['Adhere', 'Coherent', 'Hesitate'], banned: /\bstick(s|y)?|\bcling\b/, particlesAt: 2, minDots: 10 },
   { root: 'Cresc', key: 'cresc', words: ['Crescent', 'Accretion', 'Concrete'], banned: /\bgrow(s|ing|th)?|\bincrease\b/, particlesAt: 3, minDots: 10 },
   { root: 'Fug', key: 'fug', words: ['Refuge', 'Fugitive', 'Centrifuge'], banned: /\bflee(s|ing)?|\bescape\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Alt', key: 'alt', words: ['Altitude', 'Alto', 'Altimeter'], banned: /\bhigh|\btall|\bdeep\b/, particlesAt: 3.8, minDots: 10 },
+  { root: 'Tempor', key: 'tempor', words: ['Temporary', 'Contemporary', 'Tempo'], banned: /\btime|\bseason\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Liter', key: 'liter', words: ['Literature', 'Literal', 'Alliteration'], banned: /\bletters?|\bwriting\b/, particlesAt: 3.4, minDots: 10 },
+  { root: 'Verb', key: 'verb', words: ['Verbal', 'Adverb', 'Verbose'], banned: /\bwords?|\bsaying\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Son', key: 'son', words: ['Sonic', 'Resonate', 'Unison'], banned: /\bsound|\bnoise|\btone\b/, particlesAt: 2.4, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
