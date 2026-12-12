@@ -19,7 +19,7 @@ describe('sceneForRoot', () => {
   it('splits Phobia, Mania, and Soph off the shared mind scene', () => {
     expect(sceneForRoot({ root: 'Phobia', scene: 'mind' })).toBe('phobia');
     expect(sceneForRoot({ root: 'Mania', scene: 'mind' })).toBe('mania');
-    expect(sceneForRoot({ root: 'Soph', scene: 'mind' })).toBe('wisdom');
+    expect(sceneForRoot({ root: 'Soph', scene: 'mind' })).toBe('soph');
   });
 
   it('splits Not & Toward affixes that share catalog scenes', () => {

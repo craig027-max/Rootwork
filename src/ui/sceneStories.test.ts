@@ -379,6 +379,11 @@ const STORIES = [
   { root: 'Fid', key: 'fid', words: ['Fidelity', 'Confide', 'Bonafide'], banned: /\b\bfaith\b|\btrust\b|\bloyal\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Loqu', key: 'loqu', words: ['Eloquent', 'Loquacious', 'Soliloquy'], banned: /\b\bspeak\b|\btalk\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Somn', key: 'somn', words: ['Insomnia', 'Somnolent', 'Somnambulist'], banned: /\b\bsleep\b|\bslumber\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ver', key: 'ver', words: ['Verify', 'Verdict', 'Veracity'], banned: /\b\btruth\b|\btrue\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Omni', key: 'omni', words: ['Omnivore', 'Omnipotent', 'Omnipresent'], banned: /\b\ball\b|\bevery\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Phil', key: 'phil', words: ['Philosophy', 'Philanthropy', 'Bibliophile'], banned: /\b\blove\b|\bfondness\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Soph', key: 'soph', words: ['Sophisticated', 'Philosophy', 'Sophomore'], banned: /\b\bwisdom\b|\bwise\b|\bclever\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Volv', key: 'volv', words: ['Evolve', 'Revolve', 'Convoluted'], banned: /\b\broll\b|\bturn\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

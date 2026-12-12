@@ -355,6 +355,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Fid: 'fid',
   Loqu: 'loqu',
   Somn: 'somn',
+  Ver: 'ver',
+  Omni: 'omni',
+  Phil: 'phil',
+  Soph: 'soph',
+  Volv: 'volv',
 
   // motion leftovers
   Ven: 'arrive',
@@ -362,14 +367,12 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Fer: 'burden',
 
   // mind leftovers (Phobia / Mania / Soph called out first)
-  Soph: 'wisdom',
   Mnem: 'memory',
   Phren: 'mind',
   Cephal: 'head',
 
   // heart leftovers
   Sangu: 'blood',
-  Phil: 'love',
   Sanct: 'holy',
 
   // people leftovers
