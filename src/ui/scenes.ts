@@ -726,6 +726,11 @@ import { sesqui } from './sceneSesqui';
 import { chthon } from './sceneChthon';
 import { phren } from './scenePhren';
 import { gloss } from './sceneGloss';
+import { thanato } from './sceneThanato';
+import { caco } from './sceneCaco';
+import { calli } from './sceneCalli';
+import { pan } from './scenePan';
+import { proto } from './sceneProto';
 import {
   back,
   beside,
@@ -1998,6 +2003,11 @@ export const SCENES: Record<string, SceneFn> = {
   chthon,
   phren,
   gloss,
+  thanato,
+  caco,
+  calli,
+  pan,
+  proto,
   dna,
   globe,
   light,
@@ -2753,6 +2763,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   chthon: '🪱',
   phren: '🛌',
   gloss: '👄',
+  thanato: '🌨️',
+  caco: '🐓',
+  calli: '💐',
+  pan: '🧑‍🤝‍🧑',
+  proto: '🔰',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
