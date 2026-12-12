@@ -335,6 +335,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Homo: 'homo',
   Hypo: 'hypo',
   Hyper: 'hyper',
+  Techno: 'techno',
+  Para: 'para',
+  Meta: 'meta',
+  Epi: 'epi',
+  Ultra: 'ultra',
 
   // motion leftovers
   Ven: 'arrive',

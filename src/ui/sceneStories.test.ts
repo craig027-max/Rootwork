@@ -359,6 +359,11 @@ const STORIES = [
   { root: 'Homo', key: 'homo', words: ['Homonym', 'Homophone', 'Homogeneous'], banned: /\b\bsame\b|\balike\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Hypo', key: 'hypo', words: ['Hypothesis', 'Hypothermia', 'Hypodermic'], banned: /\b\bunder\b|\bbeneath\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Hyper', key: 'hyper', words: ['Hyperactive', 'Hyperbole', 'Hypersensitive'], banned: /\b\bover\b|\babove\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Techno', key: 'techno', words: ['Technology', 'Technical', 'Technique'], banned: /\b\bskill\b|\bcraft\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Para', key: 'para', words: ['Parachute', 'Paragraph', 'Parallel'], banned: /\b\bbeside\b|\balongside\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Meta', key: 'meta', words: ['Metamorphosis', 'Metaphor', 'Metadata'], banned: /\b\bbeyond\b|\bchange\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Epi', key: 'epi', words: ['Epidemic', 'Epilogue', 'Epidermis'], banned: /\b\bupon\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ultra', key: 'ultra', words: ['Ultrasound', 'Ultraviolet', 'Ultralight'], banned: /\b\bbeyond\b|\bextreme\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
