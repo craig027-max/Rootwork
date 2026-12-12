@@ -325,6 +325,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Zoo: 'zoo',
   Helio: 'helio',
   Sphere: 'orb',
+  Ortho: 'ortho',
+  Gam: 'gam',
+  Urb: 'urb',
+  Civ: 'civ',
+  Jur: 'jur',
 
   // motion leftovers
   Ven: 'arrive',
@@ -342,11 +347,9 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Phil: 'love',
   Cred: 'trust',
   Fid: 'trust',
-  Gam: 'bond',
   Sanct: 'holy',
 
   // people leftovers
-  Civ: 'citizen',
 
   // dna leftovers
   Nat: 'born',
