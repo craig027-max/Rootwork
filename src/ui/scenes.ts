@@ -706,6 +706,11 @@ import { vil } from './sceneVil';
 import { ard } from './sceneArd';
 import { burs } from './sceneBurs';
 import { pec } from './scenePec';
+import { acer } from './sceneAcer';
+import { ferv } from './sceneFerv';
+import { lumin } from './sceneLumin';
+import { nil } from './sceneNull';
+import { put } from './scenePut';
 import {
   back,
   beside,
@@ -1958,6 +1963,11 @@ export const SCENES: Record<string, SceneFn> = {
   ard,
   burs,
   pec,
+  acer,
+  ferv,
+  lumin,
+  nil,
+  put,
   dna,
   globe,
   light,
@@ -2693,6 +2703,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   ard: '⚒️',
   burs: '🦘',
   pec: '💰',
+  acer: '🍋',
+  ferv: '♨️',
+  lumin: '🪼',
+  nil: '🎣',
+  put: '🧐',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

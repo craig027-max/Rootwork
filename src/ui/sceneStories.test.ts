@@ -434,6 +434,11 @@ const STORIES = [
   { root: 'Ard', key: 'ard', words: ['Ardent', 'Ardor', 'Arson'], banned: /\b\bburn\b|\bfiery\b|\bpassion\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Burs', key: 'burs', words: ['Disburse', 'Reimburse', 'Bursar'], banned: /\b\bpurse\b|\bpouch\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Pec', key: 'pec', words: ['Pecuniary', 'Impecunious', 'Peculate'], banned: /\b\bmoney\b|\bwealth\b|\bfunds\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Acer', key: 'acer', words: ['Acerbic', 'Acrid', 'Exacerbate'], banned: /\b\bsharp\b|\bbitter\b|\bkeen\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ferv', key: 'ferv', words: ['Fervent', 'Fervor', 'Effervescent'], banned: /\b\bboil\b|\bglow\b|\bseethe\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Lumin', key: 'lumin', words: ['Luminous', 'Illuminate', 'Luminary'], banned: /\b\blight\b|\blamp\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Null', key: 'nil', words: ['Nullify', 'Nullity', 'Annul'], banned: /\b\bnone\b|\bzero\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Put', key: 'put', words: ['Compute', 'Dispute', 'Reputation'], banned: /\b\bthink\b|\breckon\b|\bconsider\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
