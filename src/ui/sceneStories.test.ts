@@ -369,6 +369,11 @@ const STORIES = [
   { root: 'Cern', key: 'cern', words: ['Discern', 'Certain', 'Certificate'], banned: /\bseparate|\bsift\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Tox', key: 'tox', words: ['Toxic', 'Detox', 'Antitoxin'], banned: /\bpoison|\bharmful\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Andro', key: 'andro', words: ['Android', 'Androcracy', 'Androgynous'], banned: /\b\bman\b|\bmale\b|\bhuman\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Gyn', key: 'gyn', words: ['Gynecology', 'Gynarchy', 'Androgynous'], banned: /\b\bwoman\b|\bfemale\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Hol', key: 'hol', words: ['Holistic', 'Hologram', 'Catholic'], banned: /\b\bwhole\b|\bentire\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Icon', key: 'icon', words: ['Iconography', 'Iconic', 'Iconoclast'], banned: /\b\bimage\b|\bpicture\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Vice', key: 'vice', words: ['Vicarious', 'Viceroy', 'Vicegerent'], banned: /\bin place of|\bdeputy\b|\binstead\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Bel', key: 'bel', words: ['Rebel', 'Belligerent', 'Bellicose'], banned: /\b\bwar\b|\bfighting\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
