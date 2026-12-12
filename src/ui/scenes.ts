@@ -591,6 +591,11 @@ import { ate } from './sceneAte';
 import { bene } from './sceneBene';
 import { mal } from './sceneMal';
 import { magn } from './sceneMagn';
+import { micro } from './sceneMicro';
+import { macro } from './sceneMacro';
+import { mega } from './sceneMega';
+import { anthro } from './sceneAnthro';
+import { dem } from './sceneDem';
 import {
   back,
   beside,
@@ -1728,6 +1733,11 @@ export const SCENES: Record<string, SceneFn> = {
   bene,
   mal,
   magn,
+  micro,
+  macro,
+  mega,
+  anthro,
+  dem,
   dna,
   globe,
   light,
@@ -2348,6 +2358,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   bene: '🌂',
   mal: '🪛',
   magn: '🐞',
+  micro: '🥾',
+  macro: '🎑',
+  mega: '🗯️',
+  anthro: '🏺',
+  dem: '🗳️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

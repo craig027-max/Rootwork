@@ -295,6 +295,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Bene: 'bene',
   Mal: 'mal',
   Magn: 'magn',
+  Micro: 'micro',
+  Macro: 'macro',
+  Mega: 'mega',
+  Anthro: 'anthro',
+  Dem: 'dem',
 
   // motion leftovers
   Ven: 'arrive',
@@ -323,8 +328,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Sanct: 'holy',
 
   // people leftovers
-  Anthro: 'human',
-  Dem: 'crowd',
   Civ: 'citizen',
 
   // dna leftovers
@@ -333,9 +336,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Nat: 'born',
 
   // scale leftovers
-  Micro: 'tiny',
-  Macro: 'huge',
-  Mega: 'huge',
 
   // wrong leftovers
   Dys: 'bad',
