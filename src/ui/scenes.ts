@@ -606,6 +606,11 @@ import { nov } from './sceneNov';
 import { theo } from './sceneTheo';
 import { bibl } from './sceneBibl';
 import { phys } from './scenePhys';
+import { chrom } from './sceneChrom';
+import { morpho } from './sceneMorph';
+import { lith } from './sceneLith';
+import { neuro } from './sceneNeuro';
+import { cosm } from './sceneCosm';
 import {
   back,
   beside,
@@ -1758,6 +1763,11 @@ export const SCENES: Record<string, SceneFn> = {
   theo,
   bibl,
   phys,
+  chrom,
+  morph,
+  lith,
+  neuro,
+  cosm,
   dna,
   globe,
   light,
@@ -1803,7 +1813,7 @@ export const SCENES: Record<string, SceneFn> = {
   pull,
   hang,
   nature,
-  morph,
+  morpho,
   step,
   fall,
   place,
@@ -2393,6 +2403,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   theo: '🌤️',
   bibl: '📕',
   phys: '🍐',
+  chrom: '🖌️',
+  morpho: '🪲',
+  lith: '🥌',
+  neuro: '🫀',
+  cosm: '💫',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

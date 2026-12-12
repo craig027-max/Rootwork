@@ -334,6 +334,11 @@ const STORIES = [
   { root: 'Theo', key: 'theo', words: ['Theology', 'Atheist', 'Monotheism'], banned: /\bgods?|\bdivine\b/, particlesAt: 2.4, minDots: 10 },
   { root: 'Bibl', key: 'bibl', words: ['Bibliography', 'Bible', 'Bibliophile'], banned: /\bbooks?|\bwritings\b/, particlesAt: 2, minDots: 10 },
   { root: 'Phys', key: 'phys', words: ['Physics', 'Physical', 'Physician'], banned: /\bnature|\bbody\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Chrom', key: 'chrom', words: ['Chromatic', 'Monochrome', 'Chromosome'], banned: /\bcolou?r|\bhue\b/, particlesAt: 2.8, minDots: 10 },
+  { root: 'Morph', key: 'morpho', words: ['Metamorphosis', 'Morphology', 'Amorphous'], banned: /\bshape|\bform\b/, particlesAt: 3.6, minDots: 10 },
+  { root: 'Lith', key: 'lith', words: ['Monolith', 'Lithosphere', 'Neolithic'], banned: /\bstones?|\brocks?\b/, particlesAt: 1.8, minDots: 10 },
+  { root: 'Neuro', key: 'neuro', words: ['Neuron', 'Neurology', 'Neurotic'], banned: /\bnerves?|\bbrain\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Cosm', key: 'cosm', words: ['Cosmos', 'Cosmopolitan', 'Microcosm'], banned: /\buniverse|\border|\bworld\b/, particlesAt: 2, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
