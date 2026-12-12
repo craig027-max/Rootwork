@@ -349,6 +349,11 @@ const STORIES = [
   { root: 'Zoo', key: 'zoo', words: ['Zoology', 'Zoo', 'Protozoa'], banned: /\banimal|\bliving\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Helio', key: 'helio', words: ['Heliocentric', 'Helium', 'Heliotrope'], banned: /\b\bsun\b|sunlight\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Sphere', key: 'orb', words: ['Atmosphere', 'Hemisphere', 'Spherical'], banned: /\b\bball\b|\bglobe|\bround\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ortho', key: 'ortho', words: ['Orthodox', 'Orthopedic', 'Orthography'], banned: /\bstraight|\bcorrect\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Gam', key: 'gam', words: ['Monogamy', 'Polygamy', 'Bigamy'], banned: /\bmarriage|\bunion\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Urb', key: 'urb', words: ['Urban', 'Suburb', 'Urbanize'], banned: /\b\bcity\b|\btown\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Civ', key: 'civ', words: ['Civic', 'Civil', 'Civilization'], banned: /\bcitizen|\bcity\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Jur', key: 'jur', words: ['Jury', 'Justice', 'Juror'], banned: /\b\blaw\b|\bright\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

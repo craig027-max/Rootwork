@@ -621,6 +621,11 @@ import { mania } from './sceneMania';
 import { zoo } from './sceneZoo';
 import { helio } from './sceneHelio';
 import { orb } from './sceneSphere';
+import { ortho } from './sceneOrtho';
+import { gam } from './sceneGam';
+import { urb } from './sceneUrb';
+import { civ } from './sceneCiv';
+import { jur } from './sceneJur';
 import {
   back,
   beside,
@@ -1788,6 +1793,11 @@ export const SCENES: Record<string, SceneFn> = {
   zoo,
   helio,
   orb,
+  ortho,
+  gam,
+  urb,
+  civ,
+  jur,
   dna,
   globe,
   light,
@@ -2438,6 +2448,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   zoo: '🦓',
   helio: '🌇',
   orb: '🥎',
+  ortho: '🎋',
+  gam: '💒',
+  urb: '🌆',
+  civ: '🧹',
+  jur: '🚦',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
