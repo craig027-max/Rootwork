@@ -646,6 +646,11 @@ import { hol } from './sceneHol';
 import { icon } from './sceneIcon';
 import { vice } from './sceneVice';
 import { bel } from './sceneBel';
+import { ambi } from './sceneAmbi';
+import { cred } from './sceneCred';
+import { fid } from './sceneFid';
+import { loqu } from './sceneLoqu';
+import { somn } from './sceneSomn';
 import {
   back,
   beside,
@@ -1838,6 +1843,11 @@ export const SCENES: Record<string, SceneFn> = {
   icon,
   vice,
   bel,
+  ambi,
+  cred,
+  fid,
+  loqu,
+  somn,
   dna,
   globe,
   light,
@@ -2513,6 +2523,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   icon: '📸',
   vice: '🎽',
   bel: '☃️',
+  ambi: '🤹',
+  cred: '🪄',
+  fid: '🐕‍🦺',
+  loqu: '🗨️',
+  somn: '🥱',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
