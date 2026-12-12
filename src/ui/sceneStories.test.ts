@@ -294,6 +294,11 @@ const STORIES = [
   { root: 'Dia', key: 'dia', words: ['Diameter', 'Dialogue', 'Diagram'], banned: /\bacross|\bthrough\b/, particlesAt: 2.8, minDots: 10 },
   { root: 'Peri', key: 'peri', words: ['Periscope', 'Perimeter', 'Perigee'], banned: /\baround\b/, particlesAt: 3, minDots: 10 },
   { root: 'Tend', key: 'tend', words: ['Extend', 'Tension', 'Attend'], banned: /\bstretch(es|ed)?|\breach\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Fus', key: 'fus', words: ['Diffuse', 'Infusion', 'Fuse'], banned: /\bpour(s|ed|ing)?|\bmelt\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Cis', key: 'cis', words: ['Incision', 'Precise', 'Pesticide'], banned: /\bcut(s|ting)?|\bslice\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Her', key: 'her', words: ['Adhere', 'Coherent', 'Hesitate'], banned: /\bstick(s|y)?|\bcling\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Cresc', key: 'cresc', words: ['Crescent', 'Accretion', 'Concrete'], banned: /\bgrow(s|ing|th)?|\bincrease\b/, particlesAt: 3, minDots: 10 },
+  { root: 'Fug', key: 'fug', words: ['Refuge', 'Fugitive', 'Centrifuge'], banned: /\bflee(s|ing)?|\bescape\b/, particlesAt: 2.4, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
