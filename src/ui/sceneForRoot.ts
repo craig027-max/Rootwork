@@ -305,6 +305,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Psych: 'psych',
   Path: 'path',
   Log: 'log',
+  Gen: 'gen',
+  Nov: 'nov',
+  Theo: 'theo',
+  Bibl: 'bibl',
+  Phys: 'phys',
 
   // motion leftovers
   Ven: 'arrive',
@@ -334,7 +339,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Civ: 'citizen',
 
   // dna leftovers
-  Gen: 'birth',
   Zoo: 'beast',
   Nat: 'born',
 

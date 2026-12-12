@@ -329,6 +329,11 @@ const STORIES = [
   { root: 'Psych', key: 'psych', words: ['Psychology', 'Psychic', 'Psychiatry'], banned: /\bmind|\bsoul|\bspirit\b/, particlesAt: 2, minDots: 10 },
   { root: 'Path', key: 'path', words: ['Sympathy', 'Empathy', 'Pathetic'], banned: /\bfeeling|\bsuffering\b/, particlesAt: 1.6, minDots: 10 },
   { root: 'Log', key: 'log', words: ['Dialogue', 'Logic', 'Biology'], banned: /\bword|\bstudy|\breason\b/, particlesAt: 3.2, minDots: 10 },
+  { root: 'Gen', key: 'gen', words: ['Generate', 'Genesis', 'Genetics'], banned: /\bbirth|\borigin|\bkind\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Nov', key: 'nov', words: ['Novel', 'Innovate', 'Renovate'], banned: /\bnew|\bfresh\b/, particlesAt: 1.8, minDots: 10 },
+  { root: 'Theo', key: 'theo', words: ['Theology', 'Atheist', 'Monotheism'], banned: /\bgods?|\bdivine\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Bibl', key: 'bibl', words: ['Bibliography', 'Bible', 'Bibliophile'], banned: /\bbooks?|\bwritings\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Phys', key: 'phys', words: ['Physics', 'Physical', 'Physician'], banned: /\bnature|\bbody\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
