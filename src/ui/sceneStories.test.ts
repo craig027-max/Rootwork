@@ -399,6 +399,11 @@ const STORIES = [
   { root: 'Cede', key: 'cede', words: ['Proceed', 'Recede', 'Concede'], banned: /\b\bgo\b|\byield\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Fer', key: 'fer', words: ['Transfer', 'Refer', 'Conifer'], banned: /\b\bcarry\b|\bbear\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Clud', key: 'clud', words: ['Include', 'Exclude', 'Seclude'], banned: /\b\bshut\b|\bclose\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Solv', key: 'solv', words: ['Solve', 'Dissolve', 'Absolve'], banned: /\b\bloosen\b|\bfree\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Fin', key: 'fin', words: ['Finite', 'Infinite', 'Define'], banned: /\b\bend\b|\blimit\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Lev', key: 'lev', words: ['Elevate', 'Levity', 'Alleviate'], banned: /\b\blift\b|\braise\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Stat', key: 'stat', words: ['Stable', 'Stagnant', 'Stationary'], banned: /\b\bstand\b|\bstay\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Osteo', key: 'osteo', words: ['Osteoporosis', 'Osteology', 'Osteoarthritis'], banned: /\b\bbone\b|\bbones\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {

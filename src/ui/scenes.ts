@@ -671,6 +671,11 @@ import { ven } from './sceneVen';
 import { cede } from './sceneCede';
 import { fer } from './sceneFer';
 import { clud } from './sceneClud';
+import { solv } from './sceneSolv';
+import { fin } from './sceneFin';
+import { lev } from './sceneLev';
+import { stat } from './sceneStat';
+import { osteo } from './sceneOsteo';
 import {
   back,
   beside,
@@ -1888,6 +1893,11 @@ export const SCENES: Record<string, SceneFn> = {
   cede,
   fer,
   clud,
+  solv,
+  fin,
+  lev,
+  stat,
+  osteo,
   dna,
   globe,
   light,
@@ -2588,6 +2598,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   cede: '🏖️',
   fer: '🪂',
   clud: '🦪',
+  solv: '🧋',
+  fin: '🎊',
+  lev: '🛗',
+  stat: '🦩',
+  osteo: '⛏️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
