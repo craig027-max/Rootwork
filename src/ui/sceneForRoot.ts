@@ -435,15 +435,17 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Calli: 'calli',
   Pan: 'pan',
   Proto: 'proto',
+  Mnem: 'mnem',
+  Cephal: 'cephal',
+  Hetero: 'hetero',
+  Sangu: 'sangu',
+  Agog: 'agog',
 
   // motion leftovers
 
   // mind leftovers (Phobia / Mania / Soph called out first)
-  Mnem: 'memory',
-  Cephal: 'head',
 
   // heart leftovers
-  Sangu: 'blood',
 
   // people leftovers
 

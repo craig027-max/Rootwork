@@ -459,6 +459,11 @@ const STORIES = [
   { root: 'Calli', key: 'calli', words: ['Calligraphy', 'Calliope', 'Callisthenics'], banned: /\b\bbeauty\b|\bbeautiful\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Pan', key: 'pan', words: ['Pandemic', 'Panorama', 'Panacea'], banned: /\b\ball\b|\bevery\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Proto', key: 'proto', words: ['Prototype', 'Protocol', 'Protagonist'], banned: /\b\bfirst\b|\bearliest\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Mnem', key: 'mnem', words: ['Mnemonic', 'Amnesia', 'Amnesty'], banned: /\b\bmemory\b|\bremember\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Cephal', key: 'cephal', words: ['Cephalopod', 'Encephalitis', 'Hydrocephalus'], banned: /\b\bhead\b|\bbrain\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Hetero', key: 'hetero', words: ['Heterogeneous', 'Heterodox', 'Heteronym'], banned: /\b\bdifferent\b|\bother\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Sangu', key: 'sangu', words: ['Sanguine', 'Consanguinity', 'Sanguinary'], banned: /\b\bblood\b|\bbloodline\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Agog', key: 'agog', words: ['Demagogue', 'Pedagogue', 'Synagogue'], banned: /\b\bleader\b|\blead\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
