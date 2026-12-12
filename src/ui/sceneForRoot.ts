@@ -330,6 +330,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Urb: 'urb',
   Civ: 'civ',
   Jur: 'jur',
+  Arch: 'arch',
+  Polis: 'polis',
+  Homo: 'homo',
+  Hypo: 'hypo',
+  Hyper: 'hyper',
 
   // motion leftovers
   Ven: 'arrive',

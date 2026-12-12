@@ -626,6 +626,11 @@ import { gam } from './sceneGam';
 import { urb } from './sceneUrb';
 import { civ } from './sceneCiv';
 import { jur } from './sceneJur';
+import { arch } from './sceneArch';
+import { polis } from './scenePolis';
+import { homo } from './sceneHomo';
+import { hypo } from './sceneHypo';
+import { hyper } from './sceneHyper';
 import {
   back,
   beside,
@@ -1798,6 +1803,11 @@ export const SCENES: Record<string, SceneFn> = {
   urb,
   civ,
   jur,
+  arch,
+  polis,
+  homo,
+  hypo,
+  hyper,
   dna,
   globe,
   light,
@@ -2453,6 +2463,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   urb: '🌆',
   civ: '🧹',
   jur: '🚦',
+  arch: '🦚',
+  polis: '🏯',
+  homo: '🧦',
+  hypo: '🤿',
+  hyper: '🎾',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

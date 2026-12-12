@@ -354,6 +354,11 @@ const STORIES = [
   { root: 'Urb', key: 'urb', words: ['Urban', 'Suburb', 'Urbanize'], banned: /\b\bcity\b|\btown\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Civ', key: 'civ', words: ['Civic', 'Civil', 'Civilization'], banned: /\bcitizen|\bcity\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Jur', key: 'jur', words: ['Jury', 'Justice', 'Juror'], banned: /\b\blaw\b|\bright\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Arch', key: 'arch', words: ['Monarch', 'Anarchy', 'Architect'], banned: /\b\brule\b|\bchief\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Polis', key: 'polis', words: ['Metropolis', 'Politics', 'Acropolis'], banned: /\b\bcity\b|\bstate\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Homo', key: 'homo', words: ['Homonym', 'Homophone', 'Homogeneous'], banned: /\b\bsame\b|\balike\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Hypo', key: 'hypo', words: ['Hypothesis', 'Hypothermia', 'Hypodermic'], banned: /\b\bunder\b|\bbeneath\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Hyper', key: 'hyper', words: ['Hyperactive', 'Hyperbole', 'Hypersensitive'], banned: /\b\bover\b|\babove\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
