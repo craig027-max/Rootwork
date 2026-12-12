@@ -389,6 +389,11 @@ const STORIES = [
   { root: 'Ten', key: 'tenac', words: ['Tenacious', 'Tenant', 'Retain'], banned: /\b\bhold\b|\bkeep\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Pend', key: 'pend', words: ['Pendulum', 'Suspend', 'Impending'], banned: /\b\bhang\b|\bweigh\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Gress', key: 'gress', words: ['Progress', 'Gradual', 'Digress'], banned: /\b\bstep\b|\bgo\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Vert', key: 'vert', words: ['Convert', 'Reverse', 'Vertigo'], banned: /\b\bturn\b|\bspin\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Corp', key: 'corp', words: ['Corporation', 'Corpse', 'Incorporate'], banned: /\b\bbody\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Sanct', key: 'sanct', words: ['Sanctuary', 'Sanctify', 'Sacrosanct'], banned: /\b\bholy\b|\bsacred\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Tort', key: 'tort', words: ['Distort', 'Contort', 'Tortuous'], banned: /\b\btwist\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Nat', key: 'nat', words: ['Native', 'Innate', 'Prenatal'], banned: /\b\bborn\b|\bbirth\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
