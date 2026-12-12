@@ -419,6 +419,11 @@ const STORIES = [
   { root: 'Palp', key: 'palp', words: ['Palpable', 'Palpate', 'Palpitate'], banned: /\b\bfeel\b|\bthrob\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Par', key: 'par', words: ['Parity', 'Disparate', 'Compare'], banned: /\b\bequal\b|\beven\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Pau', key: 'pau', words: ['Paucity', 'Pauper', 'Poverty'], banned: /\b\bfew\b|\bpoor\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Quie', key: 'quie', words: ['Quiet', 'Acquiesce', 'Quiescent'], banned: /\brest\b|\bstill\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Rami', key: 'rami', words: ['Ramify', 'Ramification', 'Ramiform'], banned: /\b\bbranch\b|\bbranching\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Rub', key: 'rub', words: ['Ruby', 'Rubicund', 'Rubric'], banned: /\b\bred\b|\bruddy\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Sag', key: 'sag', words: ['Sage', 'Sagacious', 'Sapient'], banned: /\b\bwise\b|\bdiscerning\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Salv', key: 'salv', words: ['Salvage', 'Salvation', 'Savior'], banned: /\b\bsave\b|\brescue\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
