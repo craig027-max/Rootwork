@@ -440,6 +440,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Hetero: 'hetero',
   Sangu: 'sangu',
   Agog: 'agog',
+  Ptero: 'ptero',
+  Fatu: 'fatu',
+  Nihil: 'nihil',
+  Torp: 'torp',
+  Viru: 'viru',
 
   // motion leftovers
 

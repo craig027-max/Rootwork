@@ -736,6 +736,11 @@ import { cephal } from './sceneCephal';
 import { hetero } from './sceneHetero';
 import { sangu } from './sceneSangu';
 import { agog } from './sceneAgog';
+import { ptero } from './scenePtero';
+import { fatu } from './sceneFatu';
+import { nihil } from './sceneNihil';
+import { torp } from './sceneTorp';
+import { viru } from './sceneViru';
 import {
   back,
   beside,
@@ -2018,6 +2023,11 @@ export const SCENES: Record<string, SceneFn> = {
   hetero,
   sangu,
   agog,
+  ptero,
+  fatu,
+  nihil,
+  torp,
+  viru,
   dna,
   globe,
   light,
@@ -2764,7 +2774,7 @@ export const SCENE_EMOJI: Record<string, string> = {
   dys: '🪫',
   xeno: '🐻‍❄️',
   pyr: '🎇',
-  necro: '🌰',
+  necro: '🦫',
   onym: '📛',
   cata: '💦',
   pseudo: '🫥',
@@ -2775,7 +2785,7 @@ export const SCENE_EMOJI: Record<string, string> = {
   gloss: '👄',
   thanato: '🌨️',
   caco: '🐓',
-  calli: '💐',
+  calli: '💠',
   pan: '🧑‍🤝‍🧑',
   proto: '🔰',
   mnem: '🔖',
@@ -2783,6 +2793,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   hetero: '🪅',
   sangu: '🪹',
   agog: '🐺',
+  ptero: '🦖',
+  fatu: '🥴',
+  nihil: '🏜️',
+  torp: '🐨',
+  viru: '🤧',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
