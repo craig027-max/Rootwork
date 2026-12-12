@@ -686,6 +686,11 @@ import { hap } from './sceneHap';
 import { joc } from './sceneJoc';
 import { lav } from './sceneLav';
 import { lud } from './sceneLud';
+import { moll } from './sceneMoll';
+import { oner } from './sceneOner';
+import { palp } from './scenePalp';
+import { par } from './scenePar';
+import { pau } from './scenePau';
 import {
   back,
   beside,
@@ -1918,6 +1923,11 @@ export const SCENES: Record<string, SceneFn> = {
   joc,
   lav,
   lud,
+  moll,
+  oner,
+  palp,
+  par,
+  pau,
   dna,
   globe,
   light,
@@ -2633,6 +2643,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   joc: '🃏',
   lav: '🦝',
   lud: '🦦',
+  moll: '🦔',
+  oner: '🐪',
+  palp: '💞',
+  par: '👯',
+  pau: '🐿️',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

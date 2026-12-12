@@ -414,6 +414,11 @@ const STORIES = [
   { root: 'Joc', key: 'joc', words: ['Jocular', 'Jocose', 'Jocund'], banned: /\b\bjoke\b|\bjest\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Lav', key: 'lav', words: ['Lavatory', 'Lavish', 'Ablution'], banned: /\b\bwash\b|\bbathe\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Lud', key: 'lud', words: ['Prelude', 'Interlude', 'Ludicrous'], banned: /\b\bplay\b|\bamuse\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Moll', key: 'moll', words: ['Mollify', 'Emollient', 'Mollusk'], banned: /\b\bsoft\b|\bgentle\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Oner', key: 'oner', words: ['Onerous', 'Onus', 'Exonerate'], banned: /\b\bload\b|\bweight\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Palp', key: 'palp', words: ['Palpable', 'Palpate', 'Palpitate'], banned: /\b\bfeel\b|\bthrob\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Par', key: 'par', words: ['Parity', 'Disparate', 'Compare'], banned: /\b\bequal\b|\beven\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Pau', key: 'pau', words: ['Paucity', 'Pauper', 'Poverty'], banned: /\b\bfew\b|\bpoor\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
