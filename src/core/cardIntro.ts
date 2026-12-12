@@ -277,6 +277,10 @@ export interface IntroSurface {
   /** "from Greek bíos", or just "from Greek" when the old spelling leaks. */
   origin: string;
   caption: string;
+  /** The shared how-to explainer, shown inside the "How roots work" note. */
+  explain: string;
+  /** "Say it ___." Kept outside the note. Empty when the sound would answer. */
+  sayLine: string;
   eyebrow: string;
   backLabel: string;
   strip: string;
@@ -395,6 +399,8 @@ export function cardIntroSurface(opts: IntroSurfaceInput): IntroSurface {
   const soundLine = saySafe ? firstSafe([`Say it ${saySafe}.`], answers) : '';
   const explain = firstSafe(EXPLAIN[partKind(clean(opts.root), opts.org)], answers);
   const line2 = safeJoin([explain, soundLine], answers);
+  // Only the part that survived the leak check goes in the note.
+  const explainShown = explain && line2.startsWith(explain) ? explain : '';
   const copy = finish(line2 ? [originSentence, line2] : [originSentence]);
   const fullOrigin = clean(opts.org);
   const origin = firstSafe(
@@ -445,6 +451,8 @@ export function cardIntroSurface(opts: IntroSurfaceInput): IntroSurface {
     say: saySafe,
     origin,
     caption,
+    explain: explainShown,
+    sayLine: soundLine,
     eyebrow,
     backLabel,
     strip,
@@ -610,4 +618,10 @@ export function cardAnswerLesson(opts: {
     });
   }
   return rootAnswerLesson(opts);
+}
+
+/** Toggle label for the shared how-to note, named for the kind of part on the card. */
+export function howRootsLabel(root: string, org: string): string {
+  const kind = partKind(clean(root), org);
+  return kind === 'prefix' ? 'How prefixes work' : kind === 'suffix' ? 'How suffixes work' : 'How roots work';
 }

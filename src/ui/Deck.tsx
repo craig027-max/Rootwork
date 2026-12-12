@@ -5,6 +5,8 @@ import { answerLiveText } from './a11y/answerLive';
 import { LiveStatus } from './a11y/LiveStatus';
 import { quizShortcutOwnsKey } from './a11y/quizKeys';
 import { AskGrownup } from './AskGrownup';
+import { HowRootsWork } from './HowRootsWork';
+import { howRootsLabel } from '../core/cardIntro';
 import {
   ROOTS,
   ROOTS_BY_ID,
@@ -961,9 +963,15 @@ export function Deck() {
               )}
               {introducing ? (
                 <div className="ww-intro">
-                  {introCopy.lines.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
+                  <p>{introCopy.lines[0]}</p>
+                  {introSurface.sayLine ? <p>{introSurface.sayLine}</p> : null}
+                  {introSurface.explain ? (
+                    <HowRootsWork
+                      key={root.root}
+                      text={introSurface.explain}
+                      label={howRootsLabel(root.root, root.org)}
+                    />
+                  ) : null}
                 </div>
               ) : finding && findWord ? (
                 <p className="ww-lead2 is-find">
