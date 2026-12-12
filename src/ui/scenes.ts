@@ -596,6 +596,11 @@ import { macro } from './sceneMacro';
 import { mega } from './sceneMega';
 import { anthro } from './sceneAnthro';
 import { dem } from './sceneDem';
+import { cycl } from './sceneCycl';
+import { hydro } from './sceneHydro';
+import { psych } from './scenePsych';
+import { path } from './scenePath';
+import { log } from './sceneLog';
 import {
   back,
   beside,
@@ -1738,6 +1743,11 @@ export const SCENES: Record<string, SceneFn> = {
   mega,
   anthro,
   dem,
+  cycl,
+  hydro,
+  psych,
+  path,
+  log,
   dna,
   globe,
   light,
@@ -2363,6 +2373,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   mega: '🗯️',
   anthro: '🏺',
   dem: '🗳️',
+  cycl: '🛞',
+  hydro: '🌧️',
+  psych: '🤔',
+  path: '🤗',
+  log: '📓',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
