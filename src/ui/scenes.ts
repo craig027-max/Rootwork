@@ -2785,7 +2785,7 @@ export const SCENE_EMOJI: Record<string, string> = {
   gloss: '👄',
   thanato: '🌨️',
   caco: '🐓',
-  calli: '💠',
+  calli: '🪩',
   pan: '🧑‍🤝‍🧑',
   proto: '🔰',
   mnem: '🔖',
