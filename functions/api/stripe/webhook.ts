@@ -101,7 +101,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         session.payment_status === 'paid' ||
         session.payment_status === 'no_payment_required';
       if (parentId && earned) {
-        const now = new Date();
         const paymentIntentId = paymentIntentIdOf(session);
         // Build the receipt before granting. A paid session with the wrong
         // amount or no card throws, the claim is released, and Stripe retries.
@@ -109,11 +108,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
           session.payment_status === 'paid'
             ? await receiptForPaidSession(stripe, session, parentId, paymentIntentId)
             : null;
+        // The year starts when the parent paid — the same instant as the receipt.
         await grantEntitlement(supabase, {
           parentId,
           paymentIntentId,
           customerId: typeof session.customer === 'string' ? session.customer : null,
-          now,
+          now: purchaseInstant(session),
         });
         if (receipt) await storeReceipt(supabase, receipt);
       }
@@ -152,6 +152,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   return new Response('ok', { status: 200 });
 };
+
+function purchaseInstant(session: Stripe.Checkout.Session): Date {
+  const created = session.created;
+  if (typeof created === 'number' && Number.isFinite(created) && created > 0) {
+    const at = new Date(created * 1000);
+    if (!Number.isNaN(at.getTime())) return at;
+  }
+  return new Date();
+}
 
 function paymentIntentIdOf(session: Stripe.Checkout.Session): string | null {
   const pi = session.payment_intent;
