@@ -300,6 +300,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Mega: 'mega',
   Anthro: 'anthro',
   Dem: 'dem',
+  Cycl: 'cycl',
+  Hydro: 'hydro',
+  Psych: 'psych',
+  Path: 'path',
+  Log: 'log',
 
   // motion leftovers
   Ven: 'arrive',
@@ -310,14 +315,12 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Phobia: 'fear',
   Mania: 'craze',
   Soph: 'wisdom',
-  Psych: 'psyche',
   Neuro: 'nerve',
   Mnem: 'memory',
   Phren: 'mind',
   Cephal: 'head',
 
   // heart leftovers
-  Path: 'feel',
   Hemo: 'blood',
   Sangu: 'blood',
   Card: 'heart',

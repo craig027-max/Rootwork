@@ -324,6 +324,11 @@ const STORIES = [
   { root: 'Mega', key: 'mega', words: ['Megaphone', 'Megabyte', 'Megalith'], banned: /\bhuge|\blarge|\bmillion\b/, particlesAt: 2, minDots: 10 },
   { root: 'Anthro', key: 'anthro', words: ['Anthropology', 'Philanthropy', 'Anthropoid'], banned: /\bhuman(kind)?\b/, particlesAt: 1.4, minDots: 10 },
   { root: 'Dem', key: 'dem', words: ['Democracy', 'Demographic', 'Epidemic'], banned: /\bpeople|\bpublic\b/, particlesAt: 3.6, minDots: 10 },
+  { root: 'Cycl', key: 'cycl', words: ['Cycle', 'Bicycle', 'Cyclone'], banned: /\bcircle|\bwheel|\bring\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Hydro', key: 'hydro', words: ['Hydrate', 'Hydrogen', 'Dehydrate'], banned: /\bwater|\bliquid\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Psych', key: 'psych', words: ['Psychology', 'Psychic', 'Psychiatry'], banned: /\bmind|\bsoul|\bspirit\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Path', key: 'path', words: ['Sympathy', 'Empathy', 'Pathetic'], banned: /\bfeeling|\bsuffering\b/, particlesAt: 1.6, minDots: 10 },
+  { root: 'Log', key: 'log', words: ['Dialogue', 'Logic', 'Biology'], banned: /\bword|\bstudy|\breason\b/, particlesAt: 3.2, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
