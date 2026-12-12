@@ -731,6 +731,11 @@ import { caco } from './sceneCaco';
 import { calli } from './sceneCalli';
 import { pan } from './scenePan';
 import { proto } from './sceneProto';
+import { mnem } from './sceneMnem';
+import { cephal } from './sceneCephal';
+import { hetero } from './sceneHetero';
+import { sangu } from './sceneSangu';
+import { agog } from './sceneAgog';
 import {
   back,
   beside,
@@ -2008,6 +2013,11 @@ export const SCENES: Record<string, SceneFn> = {
   calli,
   pan,
   proto,
+  mnem,
+  cephal,
+  hetero,
+  sangu,
+  agog,
   dna,
   globe,
   light,
@@ -2768,6 +2778,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   calli: '💐',
   pan: '🧑‍🤝‍🧑',
   proto: '🔰',
+  mnem: '🔖',
+  cephal: '🦤',
+  hetero: '🪅',
+  sangu: '🪹',
+  agog: '🐺',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
