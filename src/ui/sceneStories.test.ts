@@ -304,6 +304,11 @@ const STORIES = [
   { root: 'Liter', key: 'liter', words: ['Literature', 'Literal', 'Alliteration'], banned: /\bletters?|\bwriting\b/, particlesAt: 3.4, minDots: 10 },
   { root: 'Verb', key: 'verb', words: ['Verbal', 'Adverb', 'Verbose'], banned: /\bwords?|\bsaying\b/, particlesAt: 2, minDots: 10 },
   { root: 'Son', key: 'son', words: ['Sonic', 'Resonate', 'Unison'], banned: /\bsound|\bnoise|\btone\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Dorm', key: 'dorm', words: ['Dormitory', 'Dormant', 'Dormouse'], banned: /\bsleep(s|ing)?|\brest\b/, particlesAt: 3.4, minDots: 10 },
+  { root: 'Act', key: 'act', words: ['Action', 'React', 'Agent'], banned: /\bdo(es|ing)?|\bact\b/, particlesAt: 2, minDots: 10 },
+  { root: 'Alter', key: 'alter', words: ['Alteration', 'Alternative', 'Alternate'], banned: /\bother|\banother\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Oper', key: 'oper', words: ['Operate', 'Cooperate', 'Opera'], banned: /\bwork(s|ing)?|\btask|\beffort\b/, particlesAt: 2.4, minDots: 10 },
+  { root: 'Pet', key: 'pet', words: ['Petition', 'Compete', 'Appetite'], banned: /\bseek(s|ing)?|\bask|\baim\b/, particlesAt: 2.4, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
