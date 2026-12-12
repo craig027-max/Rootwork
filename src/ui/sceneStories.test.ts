@@ -429,6 +429,11 @@ const STORIES = [
   { root: 'Tac', key: 'tac', words: ['Tacit', 'Taciturn', 'Reticent'], banned: /\b\bsilent\b|\bunspoken\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Ult', key: 'ult', words: ['Ultimate', 'Penultimate', 'Ulterior'], banned: /\b\blast\b|\bfinal\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Ut', key: 'ut', words: ['Reuse', 'Utility', 'Usurp'], banned: /\b\buse\b|\bemploy\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Verd', key: 'verd', words: ['Verdant', 'Verdure', 'Verdigris'], banned: /\b\bgreen\b|\blush\b|\bfresh\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Vil', key: 'vil', words: ['Vilify', 'Vile', 'Revile'], banned: /\b\bbase\b|\bmean\b|\blow\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ard', key: 'ard', words: ['Ardent', 'Ardor', 'Arson'], banned: /\b\bburn\b|\bfiery\b|\bpassion\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Burs', key: 'burs', words: ['Disburse', 'Reimburse', 'Bursar'], banned: /\b\bpurse\b|\bpouch\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Pec', key: 'pec', words: ['Pecuniary', 'Impecunious', 'Peculate'], banned: /\b\bmoney\b|\bwealth\b|\bfunds\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
