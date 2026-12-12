@@ -1,4 +1,4 @@
-/* Calli (beauty) — a ~7s story scene: a plain-looking brown bird with a long trailing tail pecks about in a shady garden; it stops, shakes, and lifts its tail into a huge shimmering fan of green and blue with glowing eye-spots, turning slowly side to side in a pool of sunlight while separate sparkle dots shimmer; then three pictograms (Calligraphy, Calliope, Callisthenics) snap together. No words unless opts.reveal; reduced motion is one calm frame. */
+/* Calli (beauty) — a ~7s story scene: a quiet snowy night where a small red fox sits on a hill under a plain dark sky; faint green light stirs, then shimmering curtains of green, pink and violet sweep slowly across the sky above a frozen pond that mirrors them, the fox tilts its head back in wonder and its tail swishes while separate star dots twinkle; then three pictograms (Calligraphy, Calliope, Callisthenics) snap together. No words unless opts.reveal; reduced motion is one calm frame. */
 
 import { disc, type SceneFn } from './sceneUtil';
 import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
@@ -58,46 +58,60 @@ export const calli: SceneFn = (x, W, H, t, pal, opts) => {
   const tt = still ? 6.4 : t % 7.2;
   const S = storyScale(H);
   void pal;
-  x.fillStyle = 'rgb(' + Math.round(lerp(30, 44, smooth((tt - 1.4) / 1.2))) + ',' + Math.round(lerp(44, 66, smooth((tt - 1.4) / 1.2))) + ',' + Math.round(lerp(40, 56, smooth((tt - 1.4) / 1.2))) + ')';
+  x.fillStyle = 'rgb(' + Math.round(lerp(12, 14, smooth((tt - 1) / 2))) + ',' + Math.round(lerp(16, 24, smooth((tt - 1) / 2))) + ',' + Math.round(lerp(34, 46, smooth((tt - 1) / 2))) + ')';
   x.fillRect(0, 0, W, H);
-
-  x.fillStyle = 'rgb(60,100,60)';
-  x.fillRect(0, H * 0.86, W, H * 0.14);
-  const fan = smooth((tt - 1.4) / 0.8);
-  const sun = smooth((tt - 1.2) / 1.0);
-  const cx = W * 0.5;
-  const g = H * 0.86;
-  if (sun > 0) ell(x, cx, g, H * 0.5 * sun, H * 0.08 * sun, 'rgba(255,240,170,0.35)');
-  const turn = fan > 0.9 ? Math.sin(tt * 1.6) * 0.15 : 0;
-  const peck = tt < 1.2 ? Math.abs(Math.sin(tt * 7)) * H * 0.03 : 0;
-  // fan of feathers behind the body
-  if (fan > 0) {
-    for (let i = 0; i < 13; i++) {
-      const a = Math.PI + (i / 12) * Math.PI + turn;
-      const L = H * 0.35 * fan;
-      const ex = cx + Math.cos(a) * L * 1.15;
-      const ey = g - H * 0.12 + Math.sin(a) * L;
-      line(x, [cx, g - H * 0.12, ex, ey], 'rgb(40,140,110)', Math.max(3, H * 0.03));
-      disc(x, ex, ey, H * 0.045 * fan, 'rgb(40,170,140)');
-      disc(x, ex, ey, H * 0.028 * fan, 'rgb(60,110,220)');
-      disc(x, ex, ey, H * 0.013 * fan, 'rgb(250,210,90)');
+  const inten = smooth((tt - 0.8) / 2.4);
+  const cols = ['80,230,150', '240,120,190', '170,130,250'];
+  for (let r = 0; r < 3; r++) {
+    for (let i = 0; i <= 36; i++) {
+      const px = (i / 36) * W;
+      const wave = Math.sin(i * 0.35 + tt * (0.9 + r * 0.3) + r * 2) * H * 0.05;
+      const top = H * (0.4 + r * 0.06) + wave;
+      const len = H * (0.16 + 0.05 * Math.sin(i * 0.2 + tt * 0.7 + r));
+      const a = (0.1 + 0.3 * Math.abs(Math.sin(i * 0.25 + tt * 0.8 + r))) * inten;
+      line(x, [px, top, px, top + len], 'rgba(' + (cols[r] ?? '80,230,150') + ',' + a.toFixed(3) + ')', Math.max(3, W / 30));
     }
-  } else line(x, [cx - H * 0.05, g - H * 0.08, cx - H * 0.3, g - H * 0.03], 'rgb(120,100,70)', Math.max(4, H * 0.04));
-  // body
-  const bc = fan > 0.5 ? 'rgb(40,90,190)' : 'rgb(130,110,80)';
-  ell(x, cx, g - H * 0.1, H * 0.06, H * 0.08, bc);
-  line(x, [cx + H * 0.02, g - H * 0.15, cx + H * 0.05, g - H * 0.3 + peck], bc, Math.max(4, H * 0.035));
-  disc(x, cx + H * 0.06, g - H * 0.31 + peck, H * 0.03, bc);
-  for (let i = 0; i < 3; i++) line(x, [cx + H * 0.06, g - H * 0.34 + peck, cx + H * (0.04 + 0.02 * i), g - H * 0.4 + peck], bc, Math.max(1, H * 0.01));
-  disc(x, cx + H * 0.07, g - H * 0.315 + peck, Math.max(1, H * 0.009), 'rgb(250,250,250)');
-  line(x, [cx - H * 0.02, g - H * 0.03, cx - H * 0.02, g], 'rgb(160,130,90)', Math.max(1.5, H * 0.012));
-  line(x, [cx + H * 0.02, g - H * 0.03, cx + H * 0.02, g], 'rgb(160,130,90)', Math.max(1.5, H * 0.012));
-  // sparkle dots
-  for (let i = 0; i < 16; i++) {
-    const tw = 0.5 + 0.5 * Math.sin(tt * 5 + i * 2.2);
-    const a = rnd(i, 1) * Math.PI + Math.PI;
-    const r = H * (0.2 + 0.35 * rnd(i, 2));
-    disc(x, cx + Math.cos(a) * r * 1.3, g - H * 0.1 + Math.sin(a) * r, dot(S), 'rgba(255,245,190,' + (tw * (0.15 + 0.8 * fan)).toFixed(3) + ')');
+  }
+  x.fillStyle = 'rgb(205,220,240)';
+  x.beginPath();
+  x.arc(W * 0.5, H * 1.5, H * 0.75, Math.PI, 0);
+  x.fill();
+  ell(x, W * 0.28, H * 0.9, W * 0.16, H * 0.05, 'rgb(' + Math.round(lerp(90, 120, inten)) + ',' + Math.round(lerp(120, 200, inten)) + ',' + Math.round(lerp(150, 190, inten)) + ')');
+  const fx = W * 0.7;
+  const fy = H * 0.84;
+  const tilt = smooth((tt - 2.0) / 0.8);
+  const swish = Math.sin(tt * 3) * H * 0.03;
+  const fc = 'rgb(225,115,50)';
+  line(x, [fx - H * 0.05, fy, fx - H * 0.16, fy - H * 0.02 + swish, fx - H * 0.2, fy - H * 0.1 + swish], fc, Math.max(4, H * 0.05));
+  disc(x, fx - H * 0.2, fy - H * 0.1 + swish, H * 0.022, 'rgb(250,250,250)');
+  ell(x, fx, fy - H * 0.03, H * 0.07, H * 0.06, fc);
+  const hx = fx + H * 0.06;
+  const hy = fy - H * 0.12 - tilt * H * 0.01;
+  x.save();
+  x.translate(hx, hy);
+  x.rotate(-tilt * 0.5);
+  disc(x, 0, 0, H * 0.045, fc);
+  x.fillStyle = fc;
+  for (const s of [-1, 1]) {
+    x.beginPath();
+    x.moveTo(s * H * 0.01, -H * 0.03);
+    x.lineTo(s * H * 0.045, -H * 0.1);
+    x.lineTo(s * H * 0.05, -H * 0.02);
+    x.closePath();
+    x.fill();
+  }
+  x.fillStyle = 'rgb(245,235,225)';
+  x.beginPath();
+  x.moveTo(H * 0.03, H * 0.005);
+  x.lineTo(H * 0.075, H * 0.02);
+  x.lineTo(H * 0.03, H * 0.04);
+  x.closePath();
+  x.fill();
+  disc(x, H * 0.02, -H * 0.01, Math.max(1, H * 0.009), 'rgb(20,20,20)');
+  x.restore();
+  for (let i = 0; i < 18; i++) {
+    const tw = 0.5 + 0.5 * Math.sin(tt * 3 + i * 2.1);
+    disc(x, W * (0.03 + 0.94 * rnd(i, 1)), H * (0.36 + 0.34 * rnd(i, 2)), dot(S), 'rgba(235,240,255,' + (tw * 0.85).toFixed(3) + ')');
   }
 
   payoff(x, tt, { cx: W * 0.5, cy: H * 0.17, R: Math.min(0.075 * W, 0.15 * H), S, spread: W * 0.3, t0: 4.4, draw: pictogram, labels: LABELS, reveal: opts?.reveal === true });

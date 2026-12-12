@@ -464,6 +464,11 @@ const STORIES = [
   { root: 'Hetero', key: 'hetero', words: ['Heterogeneous', 'Heterodox', 'Heteronym'], banned: /\b\bdifferent\b|\bother\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Sangu', key: 'sangu', words: ['Sanguine', 'Consanguinity', 'Sanguinary'], banned: /\b\bblood\b|\bbloodline\b\b/, particlesAt: 2.6, minDots: 10 },
   { root: 'Agog', key: 'agog', words: ['Demagogue', 'Pedagogue', 'Synagogue'], banned: /\b\bleader\b|\blead\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Ptero', key: 'ptero', words: ['Pterodactyl', 'Pteropod', 'Helicopter'], banned: /\b\bwing\b|\bfeather\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Fatu', key: 'fatu', words: ['Fatuous', 'Infatuated', 'Fatuity'], banned: /\b\bfoolish\b|\bsilly\b|\bvain\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Nihil', key: 'nihil', words: ['Annihilate', 'Nihilism', 'Nil'], banned: /\b\bnothing\b|\bnone\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Torp', key: 'torp', words: ['Torpid', 'Torpor', 'Torpedo'], banned: /\b\bnumb\b|\bstiff\b|\bdull\b\b/, particlesAt: 2.6, minDots: 10 },
+  { root: 'Viru', key: 'viru', words: ['Virus', 'Virulent', 'Virulence'], banned: /\b\bpoison\b|\btoxin\b|\bvenom\b\b/, particlesAt: 2.6, minDots: 10 },
 ] as const;
 
 for (const s of STORIES) {
