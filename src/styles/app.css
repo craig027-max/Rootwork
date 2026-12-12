@@ -2,8 +2,17 @@
    Visual identity (colors, type, radii, shadows) all come from the token layer;
    this file is just structure. */
 
+/* Bottom room kept clear under the last control, so a browser toolbar that
+   overlays the page (Brave and Chrome on a narrow or folded phone) cannot sit
+   on top of it. Used by the floating nav pill, the index and the main screens. */
+:root {
+  --ww-chrome-clear: 72px;
+}
+
+/* 100vh is the tall viewport (toolbar hidden); 100dvh follows the toolbar. */
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Off-screen until keyboard focus. Does not change the resting layout. */
@@ -103,7 +112,7 @@
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 clamp(16px, 5vw, 40px) calc(64px + env(safe-area-inset-bottom, 0px));
+  padding: 0 clamp(16px, 5vw, 40px) calc(var(--ww-chrome-clear) + env(safe-area-inset-bottom, 0px));
 }
 
 .ww-eyebrow {
@@ -3001,13 +3010,17 @@ button.ww-schip:focus-visible {
     grid-template-columns: 1fr;
     grid-template-areas: 'scene' 'text';
   }
-  /* Phone deck nav sits in flow so tall quiz cards never hide Next root. */
+  /* Phone deck nav sits in flow after the card, so tall quiz cards never hide
+     Next root, and it sticks to the bottom of what is visible, so it stays on
+     screen while the browser toolbar shows, hides or the window is resized.
+     The bottom margin leaves room under it so a toolbar that overlays the page
+     cannot cover it when the page is scrolled to the end. */
   .ww-decknav {
-    position: static;
+    position: sticky;
     left: auto;
     transform: none;
-    bottom: auto;
-    margin: 8px auto calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    margin: auto auto calc(var(--ww-chrome-clear) + env(safe-area-inset-bottom, 0px));
     width: max-content;
     max-width: calc(100% - 16px);
   }
@@ -3133,7 +3146,7 @@ button.ww-schip:focus-visible {
     min-width: 96px;
   }
   .ww-index {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--ww-chrome-clear) + env(safe-area-inset-bottom, 0px));
   }
   .ww-recall-win p.ww-next-peek {
     display: block;
@@ -4083,19 +4096,19 @@ button.ww-schip:focus-visible {
 }
 
 /* Short windows (phone landscape, a short tablet split). Portrait phones
-   are taller than this, so their fixed nav and safe-area padding stay.
-   The nav joins the card in normal flow so it cannot cover the word tiles,
+   are taller than this, so their nav and safe-area padding stay.
+   The nav joins the card in normal flow and sticks to the visible bottom edge,
    and the scene gives that height back to the actions. */
 @media (max-height: 520px) {
   .ww-decknav {
-    position: static;
+    position: sticky;
     left: auto;
     right: auto;
-    bottom: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     transform: none;
     width: max-content;
     max-width: calc(100% - 16px);
-    margin: 10px auto calc(8px + env(safe-area-inset-bottom, 0px));
+    margin: 10px auto calc(24px + env(safe-area-inset-bottom, 0px));
   }
   .ww-deck-wrap {
     padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));

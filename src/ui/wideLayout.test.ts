@@ -84,11 +84,27 @@ describe('tablet and short-window layout', () => {
 
   it('takes the deck nav out of the short-window overlay and keeps safe area', () => {
     const short = mediaBlock(appCss, 'max-height: 520px');
-    expect(short).toMatch(/\.ww-decknav\s*\{[^}]*position:\s*static/);
+    expect(short).toMatch(/\.ww-decknav\s*\{[^}]*position:\s*sticky/);
     expect(short).toMatch(/env\(safe-area-inset-bottom/);
     expect(short).toMatch(/\.ww-scene2\s*\{[^}]*aspect-ratio:\s*auto/);
     expect(short).not.toMatch(/\.ww-words\s*\{[^}]*display:\s*none/);
     expect(short).not.toMatch(/\.ww-card-actions\s*\{[^}]*display:\s*none/);
+  });
+
+  it('keeps the phone nav pill on screen as the browser toolbar comes and goes', () => {
+    // #root follows the dynamic viewport, with 100vh only as the fallback.
+    expect(appCss).toMatch(/#root\s*\{[^}]*min-height:\s*100vh;[^}]*min-height:\s*100dvh/);
+    expect(appCss).toMatch(/:root\s*\{[^}]*--ww-chrome-clear:\s*72px/);
+    const phone = mediaBlock(appCss, 'max-width: 820px', '.ww-decknav');
+    expect(phone).toMatch(/\.ww-decknav\s*\{[^}]*position:\s*sticky/);
+    expect(phone).toMatch(/\.ww-decknav\s*\{[^}]*bottom:\s*calc\(12px \+ env\(safe-area-inset-bottom/);
+    expect(phone).toMatch(
+      /\.ww-decknav\s*\{[^}]*margin:\s*auto auto calc\(var\(--ww-chrome-clear\) \+ env\(safe-area-inset-bottom/,
+    );
+    expect(phone).toMatch(/\.ww-index\s*\{[^}]*var\(--ww-chrome-clear\)/);
+    expect(appCss).toMatch(/\.ww-main\s*\{[^}]*var\(--ww-chrome-clear\)/);
+    const short = mediaBlock(appCss, 'max-height: 520px');
+    expect(short).toMatch(/\.ww-decknav\s*\{[^}]*bottom:\s*calc\(8px \+ env\(safe-area-inset-bottom/);
   });
 
   it('keeps deck card actions clear of the floating nav pill', () => {
