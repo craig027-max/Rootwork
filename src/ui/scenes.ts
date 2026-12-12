@@ -616,6 +616,11 @@ import { hemo } from './sceneHemo';
 import { crat } from './sceneCrat';
 import { polyfish } from './scenePoly';
 import { cardio } from './sceneCard';
+import { phobia } from './scenePhobia';
+import { mania } from './sceneMania';
+import { zoo } from './sceneZoo';
+import { helio } from './sceneHelio';
+import { orb } from './sceneSphere';
 import {
   back,
   beside,
@@ -1778,6 +1783,11 @@ export const SCENES: Record<string, SceneFn> = {
   crat,
   polyfish,
   cardio,
+  phobia,
+  mania,
+  zoo,
+  helio,
+  orb,
   dna,
   globe,
   light,
@@ -2423,6 +2433,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   crat: '🤴',
   polyfish: '🐡',
   cardio: '💖',
+  phobia: '🕷️',
+  mania: '🎉',
+  zoo: '🦓',
+  helio: '🌇',
+  orb: '🥎',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',

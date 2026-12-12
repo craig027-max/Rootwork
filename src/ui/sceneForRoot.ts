@@ -320,6 +320,11 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Crat: 'crat',
   Poly: 'polyfish',
   Card: 'cardio',
+  Phobia: 'phobia',
+  Mania: 'mania',
+  Zoo: 'zoo',
+  Helio: 'helio',
+  Sphere: 'orb',
 
   // motion leftovers
   Ven: 'arrive',
@@ -327,8 +332,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Fer: 'burden',
 
   // mind leftovers (Phobia / Mania / Soph called out first)
-  Phobia: 'fear',
-  Mania: 'craze',
   Soph: 'wisdom',
   Mnem: 'memory',
   Phren: 'mind',
@@ -346,7 +349,6 @@ export const SCENE_OVERRIDE: Readonly<Record<string, string>> = {
   Civ: 'citizen',
 
   // dna leftovers
-  Zoo: 'beast',
   Nat: 'born',
 
   // scale leftovers
