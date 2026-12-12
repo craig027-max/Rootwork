@@ -701,6 +701,11 @@ import { summ } from './sceneSumm';
 import { tac } from './sceneTac';
 import { ult } from './sceneUlt';
 import { ut } from './sceneUt';
+import { verd } from './sceneVerd';
+import { vil } from './sceneVil';
+import { ard } from './sceneArd';
+import { burs } from './sceneBurs';
+import { pec } from './scenePec';
 import {
   back,
   beside,
@@ -1948,6 +1953,11 @@ export const SCENES: Record<string, SceneFn> = {
   tac,
   ult,
   ut,
+  verd,
+  vil,
+  ard,
+  burs,
+  pec,
   dna,
   globe,
   light,
@@ -2678,6 +2688,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   tac: '🦥',
   ult: '🍁',
   ut: '🐦‍⬛',
+  verd: '☘️',
+  vil: '🦨',
+  ard: '⚒️',
+  burs: '🦘',
+  pec: '💰',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
