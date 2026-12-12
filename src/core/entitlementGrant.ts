@@ -1,4 +1,5 @@
 import { SINGLE_SCHOLAR } from './singleScholar';
+import { singleScholarExpiresAt } from './singleScholarTerm';
 
 /** The entitlement columns a retry or a late refund has to respect. */
 export interface StoredEntitlementGrant {
@@ -37,8 +38,7 @@ export function grantEntitlementPatch(args: {
   revoked: boolean;
 }): EntitlementGrantPatch {
   const nowIso = args.now.toISOString();
-  const freshExpiry = new Date(args.now);
-  freshExpiry.setFullYear(freshExpiry.getFullYear() + SINGLE_SCHOLAR.termYears);
+  const freshExpiryIso = singleScholarExpiresAt(args.now);
   const existing = args.existing;
   const sameCharge =
     args.paymentIntentId != null &&
@@ -54,7 +54,7 @@ export function grantEntitlementPatch(args: {
     stripe_customer_id: args.customerId,
     stripe_payment_intent_id: args.paymentIntentId,
     granted_at: sameCharge ? existing.granted_at : nowIso,
-    expires_at: sameCharge && existing.expires_at ? existing.expires_at : freshExpiry.toISOString(),
+    expires_at: sameCharge && existing.expires_at ? existing.expires_at : freshExpiryIso,
     updated_at: nowIso,
   };
 }

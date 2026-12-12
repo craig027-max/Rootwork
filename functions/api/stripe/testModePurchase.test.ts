@@ -243,6 +243,7 @@ describe('signed test-mode purchase', () => {
       source: 'stripe',
       stripe_payment_intent_id: 'pi_test_4242',
     });
+    expect(entitlements[0]?.granted_at).toBe(new Date(CREATED * 1000).toISOString());
     const granted = Date.parse(String(entitlements[0]?.granted_at));
     const expires = Date.parse(String(entitlements[0]?.expires_at));
     expect(expires - granted).toBeGreaterThan(360 * 24 * 60 * 60 * 1000);
