@@ -114,3 +114,8 @@ export function indexTiersMissFirst<T>(
   const rest = sections.filter((section) => !hasMiss(section));
   return miss.length === 0 ? [...sections] : [...miss, ...rest];
 }
+
+/** Screen-reader tail for a "★ Test" chip — the pill itself is aria-hidden. */
+export function indexChipTestAria(label: string, tested: boolean): string {
+  return tested ? `${label}, often on school tests` : label;
+}
