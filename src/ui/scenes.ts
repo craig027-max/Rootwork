@@ -601,6 +601,11 @@ import { hydro } from './sceneHydro';
 import { psych } from './scenePsych';
 import { path } from './scenePath';
 import { log } from './sceneLog';
+import { gen } from './sceneGen';
+import { nov } from './sceneNov';
+import { theo } from './sceneTheo';
+import { bibl } from './sceneBibl';
+import { phys } from './scenePhys';
 import {
   back,
   beside,
@@ -1748,6 +1753,11 @@ export const SCENES: Record<string, SceneFn> = {
   psych,
   path,
   log,
+  gen,
+  nov,
+  theo,
+  bibl,
+  phys,
   dna,
   globe,
   light,
@@ -2378,6 +2388,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   psych: '🤔',
   path: '🤗',
   log: '📓',
+  gen: '🐥',
+  nov: '🚙',
+  theo: '🌤️',
+  bibl: '📕',
+  phys: '🍐',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
