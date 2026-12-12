@@ -691,6 +691,11 @@ import { oner } from './sceneOner';
 import { palp } from './scenePalp';
 import { par } from './scenePar';
 import { pau } from './scenePau';
+import { quie } from './sceneQuie';
+import { rami } from './sceneRami';
+import { rub } from './sceneRub';
+import { sag } from './sceneSag';
+import { salv } from './sceneSalv';
 import {
   back,
   beside,
@@ -1928,6 +1933,11 @@ export const SCENES: Record<string, SceneFn> = {
   palp,
   par,
   pau,
+  quie,
+  rami,
+  rub,
+  sag,
+  salv,
   dna,
   globe,
   light,
@@ -2648,6 +2658,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   palp: '💞',
   par: '👯',
   pau: '🐿️',
+  quie: '🦗',
+  rami: '🪸',
+  rub: '🍓',
+  sag: '🐘',
+  salv: '🙌',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
