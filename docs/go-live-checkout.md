@@ -102,9 +102,13 @@ Do these in order. A test-mode card purchase now works with the flags still off.
    - [x] Code and a screen test. Checkout flags stay unset. No Stripe call. The Dec 6 test charge was not refunded.
    - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
 
+20. **Send this receipt.** Steps 18 and 19 are open pull requests (#211 and #290) and are not repeated here. Behind the grown-up check, the receipt names the signed-in parent account and lets that parent email support about this purchase. The message is the receipt number plus the lines already on the receipt. Copy receipt number is there when a mail app is not. Contact stays support@thompsoneducationapps.com, the same address as /support. The student name is still the only stored field a parent can edit. The PDF is unchanged. No new price, no new refund sentence, and no Stripe call. A kid still does not see the receipt. Grown-up gates and 44px controls stay. Both checkout flags stay unset.
+   - [x] Code and a screen test. Checkout flags stay unset. No Stripe call. The Dec 6 test charge was not refunded.
+   - [ ] Craig: nothing new to set for this step. It does not turn checkout on.
+
 ## Still only Craig
 
-Checkout stays off. The test-mode price, the webhook, the Pages secrets, the Supabase migrations, one Visa 4242 purchase, and the local purchase screen smoke (step 15) are in place. The plan’s next tap fits a phone and a sideways tablet (step 16). A lock now opens the price-free full set, and the check still hides the price (step 17). The smoke did not call Stripe and did not change that purchase. These are not:
+Checkout stays off. The test-mode price, the webhook, the Pages secrets, the Supabase migrations, one Visa 4242 purchase, and the local purchase screen smoke (step 15) are in place. The plan’s next tap fits a phone and a sideways tablet (step 16). A lock now opens the price-free full set, and the check still hides the price (step 17). From the receipt, a parent can email support about this purchase (step 20). Steps 18 and 19 stay in open pull requests #211 and #290. The smoke did not call Stripe and did not change that purchase. These are not:
 
 - Finish the live Stripe account under Thompson Education Apps LLC (step 1). The sandbox used here is not that legal entity. Do not create a live price.
 - Set the shortened statement descriptor to `WW` (step 3). Until then a card line is `WONDRAL WO* WONDRAL WO`, not `WW*WONDRAL WORDS`.

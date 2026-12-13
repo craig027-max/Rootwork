@@ -1,6 +1,8 @@
-import { Fragment, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useState, type FormEvent } from 'react';
+import { useWondralStore } from '../app/store';
 import { recordFromStored, saveReceiptStudentName, type StoredReceipt } from '../core/receipts';
 import { buildReceipt, type Receipt } from '../core/receipt';
+import { parentAccountEmail, receiptSupportHref } from '../core/receiptMail';
 import { receiptToPdf } from '../core/receiptPdf';
 import { Button } from './components/Button';
 import { Card } from './components/Card';
@@ -22,7 +24,8 @@ function downloadReceipt(receipt: Receipt) {
 
 /**
  * A stored checkout receipt, on the parent dashboard. The optional student
- * name is the only field a parent can change. No mailing address and no EIN.
+ * name is the only field a parent can change. Email and copy hand that
+ * parent the number already printed here. No mailing address and no EIN.
  */
 export function ReceiptPanel({
   row,
@@ -31,9 +34,13 @@ export function ReceiptPanel({
   row: StoredReceipt;
   onSaved?: (row: StoredReceipt) => void;
 }) {
+  const authUser = useWondralStore((s) => s.authUser);
+  const accountEmail =
+    authUser && !authUser.isAnonymous ? parentAccountEmail(authUser.email) : null;
   const [name, setName] = useState(row.student_name ?? '');
   const [current, setCurrent] = useState(row);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const receipt = buildReceipt(recordFromStored(current));
   const rows = [
@@ -51,8 +58,15 @@ export function ReceiptPanel({
     ['Payment method', receipt.paymentMethod],
     ['Status', receipt.paidInFull],
     ['Student name', receipt.studentName ?? ''],
+    ...(accountEmail ? [['Parent account', accountEmail] as const] : []),
     ['Contact', receipt.supportEmail],
   ] as const;
+
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), 2500);
+    return () => window.clearTimeout(id);
+  }, [copied]);
 
   async function persistName(): Promise<StoredReceipt> {
     setError(null);
@@ -86,6 +100,18 @@ export function ReceiptPanel({
       setError((err as Error).message || 'Could not download the receipt.');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function copyNumber() {
+    setError(null);
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('unavailable');
+      await navigator.clipboard.writeText(receipt.receiptNumber);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+      setError('Could not copy the receipt number. It is on this receipt.');
     }
   }
 
@@ -126,6 +152,17 @@ export function ReceiptPanel({
           </Button>
           <Button type="button" disabled={busy} onClick={() => void download()}>
             Download PDF
+          </Button>
+          <a
+            className="btn btn-ghost"
+            data-action="email-receipt"
+            href={receiptSupportHref(receipt, accountEmail)}
+            style={{ textDecoration: 'none' }}
+          >
+            Email this receipt
+          </a>
+          <Button type="button" variant="ghost" data-action="copy-receipt-number" onClick={() => void copyNumber()}>
+            {copied ? 'Copied' : 'Copy receipt number'}
           </Button>
         </div>
       </form>

@@ -37,6 +37,7 @@ vi.mock('../core/receipts', async (importOriginal) => {
 
 import { App } from '../app/App';
 import { useWondralStore } from '../app/store';
+import { SUPPORT_EMAIL } from '../core/receipt';
 import { ReceiptPanel } from './ReceiptPanel';
 import { getLatestReceipt, saveReceiptStudentName } from '../core/receipts';
 
@@ -96,8 +97,21 @@ describe('parent receipt on screen', () => {
     expect(text).not.toMatch(/\d{5,}/);
 
     const buttons = [...(screen?.querySelectorAll('button') ?? [])];
-    expect(buttons.map((button) => button.textContent)).toEqual(['Save student name', 'Download PDF']);
+    expect(buttons.map((button) => button.textContent)).toEqual([
+      'Save student name',
+      'Download PDF',
+      'Copy receipt number',
+    ]);
     for (const button of buttons) expect(button.className).not.toContain('btn-sm');
+    const mail = screen?.querySelector('[data-action="email-receipt"]');
+    expect(mail).toBeInstanceOf(HTMLAnchorElement);
+    expect(mail?.textContent).toBe('Email this receipt');
+    expect(mail?.className).toContain('btn');
+    expect(mail?.className).not.toContain('btn-sm');
+    const href = mail?.getAttribute('href') ?? '';
+    expect(href.startsWith(`mailto:${SUPPORT_EMAIL}?`)).toBe(true);
+    expect(decodeURIComponent(href)).toContain('WW-ABCD-EFGH');
+    expect(decodeURIComponent(href)).not.toContain('Parent account');
 
     const css = readFileSync(join(process.cwd(), 'src/styles/app.css'), 'utf8');
     expect(css).toMatch(/\.ww-receipt \.ww-input\s*\{[^}]*min-height:\s*44px/);
@@ -135,6 +149,78 @@ describe('parent receipt on screen', () => {
     });
     expect(URL.createObjectURL).toHaveBeenCalled();
     expect(links.at(-1)?.download).toBe('Wondral-Words-WW-ABCD-EFGH.pdf');
+  });
+
+  it('names the signed-in parent and copies the receipt number', async () => {
+    const snapshot = useWondralStore.getState();
+    useWondralStore.setState({
+      authUser: { id: 'parent_1', email: 'parent@example.com', isAnonymous: false },
+    });
+    let finishCopy = () => {};
+    const writeText = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finishCopy = resolve;
+        }),
+    );
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    try {
+      await renderPanel();
+      expect(textOf('Parent account')).toBe('parent@example.com');
+      const mail = document.querySelector('[data-action="email-receipt"]');
+      expect(mail).toBeInstanceOf(HTMLAnchorElement);
+      const decoded = decodeURIComponent(mail?.getAttribute('href') ?? '');
+      expect(decoded).toContain('Parent account parent@example.com');
+      expect(decoded).toContain('support@thompsoneducationapps.com');
+      expect(decoded.toLowerCase()).not.toContain('refund');
+
+      const copy = [...document.querySelectorAll('button')].find(
+        (button) => button.textContent === 'Copy receipt number',
+      );
+      await act(async () => {
+        copy?.click();
+      });
+      expect(writeText).toHaveBeenCalledWith('WW-ABCD-EFGH');
+      await act(async () => {
+        finishCopy();
+        await Promise.resolve();
+      });
+      expect(copy?.textContent).toBe('Copied');
+    } finally {
+      useWondralStore.setState(snapshot, true);
+    }
+  });
+
+  it('keeps the receipt number on screen when the copy fails', async () => {
+    let failCopy = () => {};
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: vi.fn(
+          () =>
+            new Promise<void>((_resolve, reject) => {
+              failCopy = () => reject(new Error('denied'));
+            }),
+        ),
+      },
+    });
+    await renderPanel();
+    const copy = [...document.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Copy receipt number',
+    );
+    await act(async () => {
+      copy?.click();
+    });
+    await act(async () => {
+      failCopy();
+      await Promise.resolve();
+    });
+    expect(document.body.textContent).toContain('Could not copy the receipt number');
+    expect(textOf('Receipt')).toBe('WW-ABCD-EFGH');
+    expect(copy?.textContent).toBe('Copy receipt number');
   });
 });
 
@@ -190,6 +276,8 @@ describe('a kid does not see the receipt', () => {
     expect(document.querySelector('[data-screen="parent-gate"]')).toBeTruthy();
     expect(document.body.textContent).not.toContain('$49');
     expect(document.body.textContent).not.toContain('Visa');
+    expect(document.body.textContent).not.toContain('Email this receipt');
+    expect(document.body.textContent).not.toContain('Copy receipt number');
     expect(document.querySelector('[data-screen="parent-receipt"]')).toBeNull();
 
     await act(async () => {
@@ -199,6 +287,10 @@ describe('a kid does not see the receipt', () => {
     expect(document.querySelector('[data-screen="parent-receipt"]')).toBeTruthy();
     expect(document.body.textContent).toContain('Visa ****4242');
     expect(document.body.textContent).toContain('$49.00');
+    expect(document.body.textContent).toContain('Parent account');
+    expect(document.body.textContent).toContain('parent@example.com');
+    expect(document.body.textContent).toContain('Email this receipt');
+    expect(document.querySelector('[data-action="email-receipt"]')).toBeTruthy();
   });
 
   it('shows the receipt once the webhook writes it, still behind the grown-up gate', async () => {
