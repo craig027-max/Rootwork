@@ -154,8 +154,23 @@ const PAGE = {
       return 'ok';
     })()`;
   },
+  mail: `(() => {
+    const link = document.querySelector('[data-action="email-receipt"]');
+    if (!(link instanceof HTMLAnchorElement)) return null;
+    const rect = link.getBoundingClientRect();
+    return {
+      href: link.href,
+      text: (link.textContent || '').replace(/\\s+/g, ' ').trim(),
+      height: Math.round(rect.height),
+      width: Math.round(rect.width),
+    };
+  })()`,
+  showMail: `(() => {
+    document.querySelector('[data-action="email-receipt"]')?.scrollIntoView({ block: 'center' });
+    return 'ok';
+  })()`,
   heights: `(() => {
-    const nodes = [...document.querySelectorAll('#ww-main button, #ww-main input, #ww-main .chip, .ww-brand')];
+    const nodes = [...document.querySelectorAll('#ww-main button, #ww-main input, #ww-main .chip, #ww-main [data-action="email-receipt"], .ww-brand')];
     return nodes.map((el) => {
       const rect = el.getBoundingClientRect();
       const style = getComputedStyle(el);
@@ -265,6 +280,9 @@ describe.skipIf(!chromeBin)('test-mode purchase on a real screen', () => {
     expect(gated).not.toContain('$49');
     expect(gated).not.toContain('Visa');
     expect(gated).not.toContain('Choose');
+    expect(gated).not.toContain('Email this receipt');
+    expect(gated).not.toContain('Copy receipt number');
+    expect(gated).not.toContain('parent@example.com');
     await shot(session, 'purchase-gate');
 
     expect(await evaluate<string>(session, PAGE.passGate)).toBe('ok');
@@ -274,7 +292,25 @@ describe.skipIf(!chromeBin)('test-mode purchase on a real screen', () => {
     expect(receipt).toContain(purchase.receipt.receipt_number);
     expect(receipt).toContain('You’re unlocked');
     expect(receipt).toContain('one student');
+    expect(receipt).toContain('Parent account');
+    expect(receipt).toContain('parent@example.com');
+    expect(receipt).toContain('Email this receipt');
+    expect(receipt).toContain('Copy receipt number');
     expect(receipt).not.toContain('Choose');
+    const mail = await evaluate<{ href: string; text: string; height: number; width: number } | null>(
+      session,
+      PAGE.mail,
+    );
+    expect(mail?.text).toBe('Email this receipt');
+    expect(mail && mail.height >= 44 && mail.width >= 44).toBe(true);
+    const decoded = decodeURIComponent(mail?.href ?? '');
+    expect(decoded.startsWith('mailto:support@thompsoneducationapps.com?')).toBe(true);
+    expect(decoded).toContain(purchase.receipt.receipt_number);
+    expect(decoded).toContain('Parent account parent@example.com');
+    expect(decoded).toContain('$49.00');
+    expect(decoded).toContain('Visa ****4242');
+    expect(decoded.toLowerCase()).not.toContain('refund');
+    expect(await evaluate<string>(session, PAGE.showMail)).toBe('ok');
     const desktop = await evaluate<{ text: string; height: number; width: number; visible: boolean }[]>(
       session,
       PAGE.heights,
@@ -288,6 +324,7 @@ describe.skipIf(!chromeBin)('test-mode purchase on a real screen', () => {
       deviceScaleFactor: 1,
       mobile: true,
     });
+    expect(await evaluate<string>(session, PAGE.showMail)).toBe('ok');
     const phone = await evaluate<{ text: string; height: number; width: number; visible: boolean }[]>(
       session,
       PAGE.heights,
