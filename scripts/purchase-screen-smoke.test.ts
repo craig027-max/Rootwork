@@ -337,12 +337,46 @@ describe.skipIf(!chromeBin)('test-mode purchase on a real screen', () => {
     const added = await waitForText(session, 'Ada');
     expect(added).toContain('This plan includes one student profile, and it is in use.');
     expect(added).toContain('Tap Start to open every root for this student.');
+    expect(added).toContain('Use Ada on this receipt');
+    await session.send('Emulation.setDeviceMetricsOverride', {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    const useOnPhone = await evaluate<{ height: number; width: number; className: string } | null>(session, `(() => {
+      const button = [...document.querySelectorAll('[data-action="use-learner"]')].find((el) => el.textContent.trim() === 'Use Ada on this receipt');
+      if (!(button instanceof HTMLElement)) return null;
+      const rect = button.getBoundingClientRect();
+      return { height: Math.round(rect.height), width: Math.round(rect.width), className: button.className };
+    })()`);
+    expect(useOnPhone?.className).not.toContain('btn-sm');
+    expect(useOnPhone && useOnPhone.height >= 44 && useOnPhone.width >= 44).toBe(true);
+    await evaluate(session, `document.querySelector('[data-action="use-learner"]')?.scrollIntoView({ block: 'center' })`);
+    await shot(session, 'purchase-use-learner-phone');
+    await session.send('Emulation.clearDeviceMetricsOverride');
     const withStudent = await evaluate<{ text: string; height: number; width: number; visible: boolean }[]>(
       session,
       PAGE.heights,
     );
     assertTall(withStudent, 'after adding the student');
     await shot(session, 'purchase-student');
+
+    expect(await evaluate<string>(session, PAGE.click('Use Ada on this receipt'))).toBe('ok');
+    const studentStarted = Date.now();
+    let studentLine = '';
+    while (Date.now() - studentStarted < 5000) {
+      studentLine = await evaluate<string>(session, `(() => {
+        const term = [...document.querySelectorAll('dt')].find((el) => el.textContent === 'Student name');
+        return term?.nextElementSibling?.textContent ?? '';
+      })()`);
+      if (studentLine === 'Ada') break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    expect(studentLine).toBe('Ada');
+    const named = await evaluate<string>(session, 'document.body ? document.body.innerText : ""');
+    expect(named).not.toContain('Use Ada on this receipt');
+    await shot(session, 'purchase-learner-on-receipt');
 
     expect(await evaluate<string>(session, PAGE.click('Download PDF'))).toBe('ok');
     const afterPdf = await waitForText(session, purchase.receipt.receipt_number);

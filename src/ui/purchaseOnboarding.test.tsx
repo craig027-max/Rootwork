@@ -62,12 +62,13 @@ vi.mock('../core/receipts', async (importOriginal) => {
   return {
     ...actual,
     getLatestReceipt: vi.fn(async () => null),
+    saveReceiptStudentName: vi.fn(async (_id: string, name: string) => actual.cleanStudentName(name)),
   };
 });
 
 import { App } from '../app/App';
 import { useWondralStore } from '../app/store';
-import { getLatestReceipt } from '../core/receipts';
+import { getLatestReceipt, saveReceiptStudentName } from '../core/receipts';
 import { currentPurchaseClient } from '../../functions/api/stripe/purchaseClient';
 import { runSignedTestPurchase } from '../../functions/api/stripe/runTestPurchase';
 
@@ -230,6 +231,16 @@ describe('test-mode purchase on the parent screen', () => {
     expect(document.body.textContent).toContain('This plan includes one student profile, and it is in use.');
     expect(document.querySelector('#ww-student-nick')).toBeNull();
     expect(document.body.textContent).toContain('Tap Start to open every root for this student.');
+    expect(document.body.textContent).toContain('Use Ada on this receipt');
+    const useAda = [...document.querySelectorAll('button')].find(
+      (el) => el.textContent === 'Use Ada on this receipt',
+    );
+    expect(useAda?.className).not.toContain('btn-sm');
+    await clickText('Use Ada on this receipt');
+    expect(saveReceiptStudentName).toHaveBeenCalledWith(purchase.receipt.id, 'Ada');
+    const named = [...document.querySelectorAll('dt')].find((el) => el.textContent === 'Student name');
+    expect(named?.nextElementSibling?.textContent).toBe('Ada');
+    expect(document.body.textContent).not.toContain('Use Ada on this receipt');
     // Start is the small button. The token still keeps that size at 44px.
     const start = [...document.querySelectorAll('button')].find((el) => el.textContent === 'Start');
     expect(start?.className).toContain('btn-sm');

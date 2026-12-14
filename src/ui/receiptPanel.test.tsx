@@ -117,6 +117,43 @@ describe('parent receipt on screen', () => {
     expect(css).toMatch(/\.ww-receipt \.ww-input\s*\{[^}]*min-height:\s*44px/);
     expect(css).toMatch(/\.ww-receipt-actions \.btn\s*\{[^}]*min-height:\s*44px/);
     expect(css).toMatch(/\.ww-receipt dd\s*\{[^}]*overflow-wrap:\s*anywhere/);
+    expect(screen?.querySelector('[data-action="use-learner"]')).toBeNull();
+  });
+
+  it('writes the one learner onto a blank receipt and leaves a saved name alone', async () => {
+    await act(async () => {
+      reactRoot?.render(
+        <ReceiptPanel
+          row={row}
+          learners={[
+            { id: 'stu_star', name: 'Ada 🌟' },
+            { id: 'stu_ada', name: 'Ada' },
+            { id: 'stu_ada_2', name: 'Ada' },
+          ]}
+        />,
+      );
+    });
+    const offers = [...document.querySelectorAll('[data-action="use-learner"]')];
+    expect(offers.map((button) => button.textContent)).toEqual(['Use Ada on this receipt']);
+    expect(offers[0]?.className).not.toContain('btn-sm');
+    expect(offers[0]?.textContent).not.toMatch(/\$|refund/i);
+
+    await act(async () => {
+      (offers[0] as HTMLButtonElement).click();
+    });
+    expect(saveReceiptStudentName).toHaveBeenCalledWith('receipt-1', 'Ada');
+    expect(textOf('Student name')).toBe('Ada');
+    expect(document.querySelector('[data-action="use-learner"]')).toBeNull();
+  });
+
+  it('does not offer another learner when a name is already on the receipt', async () => {
+    await act(async () => {
+      reactRoot?.render(
+        <ReceiptPanel row={{ ...row, student_name: 'Bea' }} learners={[{ id: 'stu_ada', name: 'Ada' }]} />,
+      );
+    });
+    expect(textOf('Student name')).toBe('Bea');
+    expect(document.querySelector('[data-action="use-learner"]')).toBeNull();
   });
 
   it('saves an optional student name and downloads a PDF of the same receipt', async () => {
@@ -264,9 +301,22 @@ describe('a kid does not see the receipt', () => {
   }
 
   it('hides the purchase behind the grown-up gate', async () => {
+    useWondralStore.setState({
+      students: [
+        {
+          id: 'stu_ada',
+          parent_id: 'parent_1',
+          nickname: 'Ada',
+          avatar: '🦊',
+          created_at: '2026-06-15T16:00:00.000Z',
+          updated_at: '2026-06-15T16:00:00.000Z',
+        },
+      ],
+    });
     await show();
     expect(document.body.textContent).not.toContain('Thompson Education');
     expect(document.body.textContent).not.toContain('$49');
+    expect(document.body.textContent).not.toContain('Use Ada on this receipt');
     expect(document.querySelector('[data-screen="parent-receipt"]')).toBeNull();
 
     await act(async () => {
@@ -278,6 +328,7 @@ describe('a kid does not see the receipt', () => {
     expect(document.body.textContent).not.toContain('Visa');
     expect(document.body.textContent).not.toContain('Email this receipt');
     expect(document.body.textContent).not.toContain('Copy receipt number');
+    expect(document.body.textContent).not.toContain('Use Ada on this receipt');
     expect(document.querySelector('[data-screen="parent-receipt"]')).toBeNull();
 
     await act(async () => {
@@ -290,7 +341,10 @@ describe('a kid does not see the receipt', () => {
     expect(document.body.textContent).toContain('Parent account');
     expect(document.body.textContent).toContain('parent@example.com');
     expect(document.body.textContent).toContain('Email this receipt');
+    expect(document.body.textContent).toContain('Use Ada on this receipt');
     expect(document.querySelector('[data-action="email-receipt"]')).toBeTruthy();
+    const useAda = document.querySelector('[data-action="use-learner"]');
+    expect(useAda?.className).not.toContain('btn-sm');
   });
 
   it('shows the receipt once the webhook writes it, still behind the grown-up gate', async () => {

@@ -33,6 +33,41 @@ export function cleanStudentName(name: string): string | null {
   return trimmed;
 }
 
+export interface ReceiptLearner {
+  id: string;
+  name: string;
+}
+
+/**
+ * Learners whose names can be written onto a blank receipt in one tap.
+ * A name already saved is left alone. A name the parent has started typing
+ * is left alone. A name the PDF cannot print is not offered.
+ */
+export function receiptLearnerOffers(
+  savedName: string | null,
+  field: string,
+  learners: readonly ReceiptLearner[],
+): ReceiptLearner[] {
+  if ((savedName ?? '').trim() || field.trim()) return [];
+  const offers: ReceiptLearner[] = [];
+  const seen = new Set<string>();
+  for (const learner of learners) {
+    const cleaned = printableLearnerName(learner.name);
+    if (!cleaned || seen.has(cleaned)) continue;
+    seen.add(cleaned);
+    offers.push({ id: learner.id, name: cleaned });
+  }
+  return offers;
+}
+
+function printableLearnerName(name: string): string | null {
+  try {
+    return cleanStudentName(name);
+  } catch {
+    return null;
+  }
+}
+
 export async function saveReceiptStudentName(receiptId: string, name: string): Promise<string | null> {
   const studentName = cleanStudentName(name);
   const { error } = await supabase

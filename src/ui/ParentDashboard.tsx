@@ -175,7 +175,11 @@ export function ParentDashboard() {
       ) : null}
 
       {receipt ? (
-        <ReceiptPanel row={receipt} onSaved={setReceipt} />
+        <ReceiptPanel
+          row={receipt}
+          onSaved={setReceipt}
+          learners={students.map((stu) => ({ id: stu.id, name: stu.nickname }))}
+        />
       ) : purchaseReturn || receiptError ? (
         <Card className="ww-stack" data-screen="receipt-pending">
           <div>
