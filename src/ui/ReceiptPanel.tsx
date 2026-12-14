@@ -1,6 +1,12 @@
 import { Fragment, useEffect, useState, type FormEvent } from 'react';
 import { useWondralStore } from '../app/store';
-import { recordFromStored, saveReceiptStudentName, type StoredReceipt } from '../core/receipts';
+import {
+  receiptLearnerOffers,
+  recordFromStored,
+  saveReceiptStudentName,
+  type ReceiptLearner,
+  type StoredReceipt,
+} from '../core/receipts';
 import { buildReceipt, type Receipt } from '../core/receipt';
 import { parentAccountEmail, receiptSupportHref } from '../core/receiptMail';
 import { receiptToPdf } from '../core/receiptPdf';
@@ -30,9 +36,12 @@ function downloadReceipt(receipt: Receipt) {
 export function ReceiptPanel({
   row,
   onSaved,
+  learners = [],
 }: {
   row: StoredReceipt;
   onSaved?: (row: StoredReceipt) => void;
+  /** Learners on this account. A blank receipt can take one of their names. */
+  learners?: readonly ReceiptLearner[];
 }) {
   const authUser = useWondralStore((s) => s.authUser);
   const accountEmail =
@@ -43,6 +52,7 @@ export function ReceiptPanel({
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const receipt = buildReceipt(recordFromStored(current));
+  const learnerOffers = receiptLearnerOffers(current.student_name, name, learners);
   const rows = [
     ['Seller', receipt.seller],
     ['Brand', receipt.brand],
@@ -76,6 +86,22 @@ export function ReceiptPanel({
     setName(saved ?? '');
     onSaved?.(next);
     return next;
+  }
+
+  async function saveLearner(learnerName: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      const saved = await saveReceiptStudentName(current.id, learnerName);
+      const next = { ...current, student_name: saved };
+      setCurrent(next);
+      setName(saved ?? '');
+      onSaved?.(next);
+    } catch (err) {
+      setError((err as Error).message || 'Could not save the student name.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function save(event?: FormEvent) {
@@ -147,6 +173,17 @@ export function ReceiptPanel({
           </div>
         ) : null}
         <div className="ww-receipt-actions">
+          {learnerOffers.map((learner) => (
+            <Button
+              key={learner.id}
+              type="button"
+              data-action="use-learner"
+              disabled={busy}
+              onClick={() => void saveLearner(learner.name)}
+            >
+              {`Use ${learner.name} on this receipt`}
+            </Button>
+          ))}
           <Button type="submit" variant="ghost" disabled={busy}>
             {busy ? 'Saving…' : 'Save student name'}
           </Button>

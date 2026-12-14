@@ -3,7 +3,7 @@
  * The row is the one the signed webhook just wrote. No Supabase call.
  */
 import { checkoutRecordFromStored, type StoredReceipt } from '../../src/core/checkoutRecord';
-import { cleanStudentName } from '../../src/core/receipts.ts';
+import { cleanStudentName, receiptLearnerOffers } from '../../src/core/receipts.ts';
 
 declare global {
   interface Window {
@@ -28,4 +28,4 @@ export function recordFromStored(row: StoredReceipt) {
   return checkoutRecordFromStored(row);
 }
 
-export { cleanStudentName };
+export { cleanStudentName, receiptLearnerOffers };
