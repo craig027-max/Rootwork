@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useWondralStore } from '../app/store';
+import { accessTerm } from '../core/accessTerm';
 import { startCheckout } from '../core/checkout';
 import { checkoutEnabled } from '../core/checkoutEnabled';
 import { resolveEntryView } from '../core/consentGate';
@@ -66,6 +67,13 @@ export function Paywall() {
   const authStatus = useWondralStore((s) => s.authStatus);
   const profile = useWondralStore((s) => s.profile);
   const entitlement = useWondralStore((s) => s.entitlement);
+  const checkoutNotice = useWondralStore((s) => s.checkoutNotice);
+  const recording =
+    checkoutNotice === 'unlocking' ||
+    checkoutNotice === 'unlocked' ||
+    checkoutNotice === 'pending' ||
+    checkoutNotice === 'needs-sign-in';
+  const closedText = recording ? null : accessTerm(entitlement).closedText;
   const pendingCheckout = useWondralStore((s) => s.pendingCheckout);
   const purchaseLookup = useWondralStore((s) => s.purchaseLookup);
   const [checking, setChecking] = useState(false);
@@ -313,6 +321,12 @@ export function Paywall() {
           Back to learning
         </Button>
       </div>
+
+      {closedText ? (
+        <div className="ww-notice" data-screen="access-term" role="status">
+          {closedText}
+        </div>
+      ) : null}
 
       <p className="ww-muted ww-legal-links">
         <strong>Try the free starter set first. Paid plans are nonrefundable.</strong> One-time

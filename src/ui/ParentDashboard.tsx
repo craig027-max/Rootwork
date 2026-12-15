@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useWondralStore } from '../app/store';
 import { useShowUpgrade } from '../app/hooks';
+import { accessTerm, dashboardNotice } from '../core/accessTerm';
 import { isEntitlementActive, seatLimit } from '../core/entitlement';
 import { hydrateActiveStudent } from '../core/hydrate';
 import { getAllStudentProgress } from '../core/progress';
@@ -36,14 +37,21 @@ export function ParentDashboard() {
   const openAuth = useWondralStore((s) => s.openAuth);
   const showUpgrade = useShowUpgrade();
   const unlocked = isEntitlementActive(entitlement) || checkoutNotice === 'unlocked';
-  const [receipt, setReceipt] = useState<StoredReceipt | null>(null);
-  const [receiptError, setReceiptError] = useState(false);
-  const [receiptAttempt, setReceiptAttempt] = useState(0);
   const purchaseReturn =
     checkoutNotice === 'unlocking' ||
     checkoutNotice === 'unlocked' ||
     checkoutNotice === 'pending' ||
     checkoutNotice === 'needs-sign-in';
+  const notice = dashboardNotice({
+    unlocked,
+    purchaseReturn,
+    hasStudents: students.length > 0,
+    alreadyUnlocked: purchaseLookup === 'unlocked',
+    term: accessTerm(entitlement),
+  });
+  const [receipt, setReceipt] = useState<StoredReceipt | null>(null);
+  const [receiptError, setReceiptError] = useState(false);
+  const [receiptAttempt, setReceiptAttempt] = useState(0);
 
   // New purchases are one student. A stored row can still carry more seats
   // (an older multi grant). At the cap the add form is replaced by a notice.
@@ -174,6 +182,12 @@ export function ParentDashboard() {
         </Card>
       ) : null}
 
+      {notice ? (
+        <div className="ww-notice" data-screen={notice.screen} role="status">
+          {notice.text}
+        </div>
+      ) : null}
+
       {receipt ? (
         <ReceiptPanel
           row={receipt}
@@ -197,19 +211,6 @@ export function ParentDashboard() {
         </Card>
       ) : null}
 
-      {students.length === 0 ? (
-        <div className="ww-notice" data-screen={unlocked ? 'unlocked' : 'learners-empty'} role="status">
-          {unlocked
-            ? purchaseLookup === 'unlocked'
-              ? 'This account is already unlocked. Add the one student on this plan, then start learning.'
-              : 'You’re unlocked. Add the one student on this plan, then start learning.'
-            : 'No students yet. Add your first learner below to start tracking their progress.'}
-        </div>
-      ) : unlocked ? (
-        <div className="ww-notice" data-screen="unlocked" role="status">
-          You’re unlocked. Tap Start to open every root for this student.
-        </div>
-      ) : null}
       {students.length > 0 ? (
         <div className="ww-stack">
           {students.map((stu) => (

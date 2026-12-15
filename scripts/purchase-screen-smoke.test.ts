@@ -169,6 +169,15 @@ const PAGE = {
     document.querySelector('[data-action="email-receipt"]')?.scrollIntoView({ block: 'center' });
     return 'ok';
   })()`,
+  yearFirst: `(() => {
+    const notice = document.querySelector('[data-screen="unlocked"]');
+    const receipt = document.querySelector('[data-screen="parent-receipt"]');
+    if (!notice || !receipt) return false;
+    const text = notice.textContent || '';
+    if (!text.includes('Nothing renews') || text.includes('$')) return false;
+    notice.scrollIntoView({ block: 'start' });
+    return Boolean(notice.compareDocumentPosition(receipt) & Node.DOCUMENT_POSITION_FOLLOWING);
+  })()`,
   heights: `(() => {
     const nodes = [...document.querySelectorAll('#ww-main button, #ww-main input, #ww-main .chip, #ww-main [data-action="email-receipt"], .ww-brand')];
     return nodes.map((el) => {
@@ -291,12 +300,16 @@ describe.skipIf(!chromeBin)('test-mode purchase on a real screen', () => {
     expect(receipt).toContain('Visa ****4242');
     expect(receipt).toContain(purchase.receipt.receipt_number);
     expect(receipt).toContain('You’re unlocked');
+    expect(receipt).toContain('It ends on its own. Nothing renews.');
     expect(receipt).toContain('one student');
     expect(receipt).toContain('Parent account');
     expect(receipt).toContain('parent@example.com');
     expect(receipt).toContain('Email this receipt');
     expect(receipt).toContain('Copy receipt number');
     expect(receipt).not.toContain('Choose');
+    const yearFirst = await evaluate<boolean>(session, PAGE.yearFirst);
+    expect(yearFirst).toBe(true);
+    await shot(session, 'purchase-year-notice');
     const mail = await evaluate<{ href: string; text: string; height: number; width: number } | null>(
       session,
       PAGE.mail,
