@@ -1,7 +1,8 @@
 /**
  * A mailto a parent can open from the receipt. It repeats the lines already
- * on that receipt, plus the signed-in parent account when we have one.
- * It does not call Stripe, and it does not change the stored receipt or the PDF.
+ * on that receipt. The parent account, when we have one, sits after the
+ * student name and before contact. It does not call Stripe, and it does not
+ * change the stored receipt.
  */
 import { SUPPORT_EMAIL, receiptLines, type Receipt } from './receipt';
 
@@ -24,9 +25,8 @@ export function receiptSupportMessage(
   receipt: Receipt,
   accountEmail: string | null | undefined,
 ): { subject: string; body: string } {
-  const lines = receiptLines(receipt).map(oneLine);
   const account = parentAccountEmail(accountEmail);
-  if (account) lines.push(`Parent account ${account}`);
+  const lines = receiptLines(receipt, account).map(oneLine);
   return {
     subject: oneLine(`Wondral Words receipt ${receipt.receiptNumber}`),
     body: lines.join('\n'),

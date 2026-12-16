@@ -27,6 +27,12 @@ describe('email support about this receipt', () => {
     for (const line of receiptLines(receipt)) {
       expect(message.body).toContain(line.trim());
     }
+    const studentAt = message.body.indexOf('Student name');
+    const accountAt = message.body.indexOf('Parent account parent@example.com');
+    const contactAt = message.body.indexOf(`Contact ${SUPPORT_EMAIL}`);
+    expect(studentAt).toBeGreaterThan(-1);
+    expect(accountAt).toBeGreaterThan(studentAt);
+    expect(contactAt).toBeGreaterThan(accountAt);
     expect(message.body).toContain('Parent account parent@example.com');
     expect(message.body).toContain('$49.00');
     expect(message.body).toContain('Visa ****4242');
@@ -48,7 +54,16 @@ describe('email support about this receipt', () => {
     expect(parentAccountEmail('parent@example.com\nBcc:evil@example.com')).toBeNull();
     const message = receiptSupportMessage(receipt, null);
     expect(message.body).not.toContain('Parent account');
-    expect(pdfTextLines(receiptToPdf(receipt)).join('\n')).not.toContain('parent@example.com');
+    const plain = pdfTextLines(receiptToPdf(receipt)).join('\n');
+    expect(plain).not.toContain('parent@example.com');
+    expect(plain).not.toContain('Parent account');
+    const saved = pdfTextLines(receiptToPdf(receipt, { parentAccount: 'parent@example.com' })).join('\n');
+    expect(saved.indexOf('Parent account parent@example.com')).toBeGreaterThan(saved.indexOf('Student name'));
+    expect(saved.indexOf(`Contact ${SUPPORT_EMAIL}`)).toBeGreaterThan(saved.indexOf('Parent account parent@example.com'));
+    expect(saved).not.toMatch(/mailing address|EIN/);
+    const skipped = pdfTextLines(receiptToPdf(receipt, { parentAccount: 'parent@exämple.com' })).join('\n');
+    expect(skipped).not.toContain('Parent account');
+    expect(skipped).toContain(`Contact ${SUPPORT_EMAIL}`);
   });
 
   it('keeps a broken receipt number on one line', () => {
