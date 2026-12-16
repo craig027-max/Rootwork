@@ -37,9 +37,10 @@ vi.mock('../core/receipts', async (importOriginal) => {
 
 import { App } from '../app/App';
 import { useWondralStore } from '../app/store';
-import { SUPPORT_EMAIL } from '../core/receipt';
+import { SUPPORT_EMAIL, buildReceipt, receiptLines } from '../core/receipt';
+import { pdfTextLines } from '../core/receiptPdf';
 import { ReceiptPanel } from './ReceiptPanel';
-import { getLatestReceipt, saveReceiptStudentName } from '../core/receipts';
+import { getLatestReceipt, recordFromStored, saveReceiptStudentName } from '../core/receipts';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -51,12 +52,17 @@ function textOf(label: string): string {
 describe('parent receipt on screen', () => {
   let reactRoot: ReactRoot | null = null;
   let host: HTMLDivElement | null = null;
+  let lastBlob: Blob | null = null;
 
   beforeEach(() => {
     host = document.createElement('div');
     document.body.appendChild(host);
     reactRoot = createRoot(host);
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:receipt');
+    lastBlob = null;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((value) => {
+      lastBlob = value as Blob;
+      return 'blob:receipt';
+    });
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
   });
 
@@ -100,6 +106,7 @@ describe('parent receipt on screen', () => {
     expect(buttons.map((button) => button.textContent)).toEqual([
       'Save student name',
       'Download PDF',
+      'Copy receipt',
       'Copy receipt number',
     ]);
     for (const button of buttons) expect(button.className).not.toContain('btn-sm');
@@ -186,6 +193,10 @@ describe('parent receipt on screen', () => {
     });
     expect(URL.createObjectURL).toHaveBeenCalled();
     expect(links.at(-1)?.download).toBe('Wondral-Words-WW-ABCD-EFGH.pdf');
+    const saved = pdfTextLines(new Uint8Array(await lastBlob!.arrayBuffer())).join('\n');
+    expect(saved).toContain('Student name Ada');
+    expect(saved).not.toContain('Parent account');
+    expect(saved).toContain(`Contact ${SUPPORT_EMAIL}`);
   });
 
   it('names the signed-in parent and copies the receipt number', async () => {
@@ -211,8 +222,44 @@ describe('parent receipt on screen', () => {
       expect(mail).toBeInstanceOf(HTMLAnchorElement);
       const decoded = decodeURIComponent(mail?.getAttribute('href') ?? '');
       expect(decoded).toContain('Parent account parent@example.com');
+      const accountAt = decoded.indexOf('Parent account parent@example.com');
+      const contactAt = decoded.indexOf(`Contact ${SUPPORT_EMAIL}`);
+      expect(accountAt).toBeGreaterThan(decoded.indexOf('Student name'));
+      expect(contactAt).toBeGreaterThan(accountAt);
       expect(decoded).toContain('support@thompsoneducationapps.com');
       expect(decoded.toLowerCase()).not.toContain('refund');
+
+      const copyAll = [...document.querySelectorAll('button')].find(
+        (button) => button.textContent === 'Copy receipt',
+      );
+      expect(copyAll?.className).not.toContain('btn-sm');
+      await act(async () => {
+        copyAll?.click();
+      });
+      const copiedLines = receiptLines(
+        buildReceipt(recordFromStored(row)),
+        'parent@example.com',
+      ).join('\n');
+      expect(writeText).toHaveBeenCalledWith(copiedLines);
+      expect(copiedLines.indexOf('Parent account parent@example.com')).toBeGreaterThan(
+        copiedLines.indexOf('Student name'),
+      );
+      expect(copiedLines.indexOf(`Contact ${SUPPORT_EMAIL}`)).toBeGreaterThan(
+        copiedLines.indexOf('Parent account parent@example.com'),
+      );
+      await act(async () => {
+        finishCopy();
+        await Promise.resolve();
+      });
+      expect(copyAll?.textContent).toBe('Copied');
+      writeText.mockClear();
+      let finishNumber = () => {};
+      writeText.mockImplementation(
+        () =>
+          new Promise<void>((resolve) => {
+            finishNumber = resolve;
+          }),
+      );
 
       const copy = [...document.querySelectorAll('button')].find(
         (button) => button.textContent === 'Copy receipt number',
@@ -222,10 +269,25 @@ describe('parent receipt on screen', () => {
       });
       expect(writeText).toHaveBeenCalledWith('WW-ABCD-EFGH');
       await act(async () => {
-        finishCopy();
+        finishNumber();
         await Promise.resolve();
       });
       expect(copy?.textContent).toBe('Copied');
+      expect(copyAll?.textContent).toBe('Copy receipt');
+
+      const download = [...document.querySelectorAll('button')].find(
+        (button) => button.textContent === 'Download PDF',
+      );
+      await act(async () => {
+        download?.click();
+      });
+      const saved = pdfTextLines(new Uint8Array(await lastBlob!.arrayBuffer())).join('\n');
+      expect(saved.indexOf('Parent account parent@example.com')).toBeGreaterThan(saved.indexOf('Student name'));
+      expect(saved.indexOf(`Contact ${SUPPORT_EMAIL}`)).toBeGreaterThan(
+        saved.indexOf('Parent account parent@example.com'),
+      );
+      expect(saved).toContain('Visa ****4242');
+      expect(saved).not.toMatch(/mailing address|EIN/);
     } finally {
       useWondralStore.setState(snapshot, true);
     }
@@ -327,7 +389,7 @@ describe('a kid does not see the receipt', () => {
     expect(document.body.textContent).not.toContain('$49');
     expect(document.body.textContent).not.toContain('Visa');
     expect(document.body.textContent).not.toContain('Email this receipt');
-    expect(document.body.textContent).not.toContain('Copy receipt number');
+    expect(document.body.textContent).not.toContain('Copy receipt');
     expect(document.body.textContent).not.toContain('Use Ada on this receipt');
     expect(document.querySelector('[data-screen="parent-receipt"]')).toBeNull();
 
@@ -341,6 +403,7 @@ describe('a kid does not see the receipt', () => {
     expect(document.body.textContent).toContain('Parent account');
     expect(document.body.textContent).toContain('parent@example.com');
     expect(document.body.textContent).toContain('Email this receipt');
+    expect(document.querySelector('[data-action="copy-receipt"]')?.textContent).toBe('Copy receipt');
     expect(document.body.textContent).toContain('Use Ada on this receipt');
     expect(document.querySelector('[data-action="email-receipt"]')).toBeTruthy();
     const useAda = document.querySelector('[data-action="use-learner"]');

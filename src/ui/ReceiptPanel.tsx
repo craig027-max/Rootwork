@@ -7,14 +7,14 @@ import {
   type ReceiptLearner,
   type StoredReceipt,
 } from '../core/receipts';
-import { buildReceipt, type Receipt } from '../core/receipt';
+import { buildReceipt, receiptLines, type Receipt } from '../core/receipt';
 import { parentAccountEmail, receiptSupportHref } from '../core/receiptMail';
 import { receiptToPdf } from '../core/receiptPdf';
 import { Button } from './components/Button';
 import { Card } from './components/Card';
 
-function downloadReceipt(receipt: Receipt) {
-  const bytes = receiptToPdf(receipt);
+function downloadReceipt(receipt: Receipt, parentAccount: string | null) {
+  const bytes = receiptToPdf(receipt, { parentAccount });
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   const blob = new Blob([copy], { type: 'application/pdf' });
@@ -30,8 +30,9 @@ function downloadReceipt(receipt: Receipt) {
 
 /**
  * A stored checkout receipt, on the parent dashboard. The optional student
- * name is the only field a parent can change. Email and copy hand that
- * parent the number already printed here. No mailing address and no EIN.
+ * name is the only field a parent can change. Download, copy, and email
+ * use the lines on this screen, including the parent account when we have
+ * one. No mailing address and no EIN.
  */
 export function ReceiptPanel({
   row,
@@ -49,7 +50,7 @@ export function ReceiptPanel({
   const [name, setName] = useState(row.student_name ?? '');
   const [current, setCurrent] = useState(row);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'number' | 'lines' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const receipt = buildReceipt(recordFromStored(current));
   const learnerOffers = receiptLearnerOffers(current.student_name, name, learners);
@@ -74,7 +75,7 @@ export function ReceiptPanel({
 
   useEffect(() => {
     if (!copied) return;
-    const id = window.setTimeout(() => setCopied(false), 2500);
+    const id = window.setTimeout(() => setCopied(null), 2500);
     return () => window.clearTimeout(id);
   }, [copied]);
 
@@ -121,7 +122,7 @@ export function ReceiptPanel({
     setError(null);
     try {
       const next = name.trim() === (current.student_name ?? '') ? current : await persistName();
-      downloadReceipt(buildReceipt(recordFromStored(next)));
+      downloadReceipt(buildReceipt(recordFromStored(next)), accountEmail);
     } catch (err) {
       setError((err as Error).message || 'Could not download the receipt.');
     } finally {
@@ -129,16 +130,28 @@ export function ReceiptPanel({
     }
   }
 
-  async function copyNumber() {
+  async function copyText(kind: 'number' | 'lines', text: string, failure: string) {
     setError(null);
     try {
       if (!navigator.clipboard?.writeText) throw new Error('unavailable');
-      await navigator.clipboard.writeText(receipt.receiptNumber);
-      setCopied(true);
+      await navigator.clipboard.writeText(text);
+      setCopied(kind);
     } catch {
-      setCopied(false);
-      setError('Could not copy the receipt number. It is on this receipt.');
+      setCopied(null);
+      setError(failure);
     }
+  }
+
+  function copyNumber() {
+    return copyText('number', receipt.receiptNumber, 'Could not copy the receipt number. It is on this receipt.');
+  }
+
+  function copyReceipt() {
+    return copyText(
+      'lines',
+      receiptLines(receipt, accountEmail).join('\n'),
+      'Could not copy the receipt. It is on this screen.',
+    );
   }
 
   return (
@@ -190,6 +203,9 @@ export function ReceiptPanel({
           <Button type="button" disabled={busy} onClick={() => void download()}>
             Download PDF
           </Button>
+          <Button type="button" variant="ghost" data-action="copy-receipt" onClick={() => void copyReceipt()}>
+            {copied === 'lines' ? 'Copied' : 'Copy receipt'}
+          </Button>
           <a
             className="btn btn-ghost"
             data-action="email-receipt"
@@ -199,7 +215,7 @@ export function ReceiptPanel({
             Email this receipt
           </a>
           <Button type="button" variant="ghost" data-action="copy-receipt-number" onClick={() => void copyNumber()}>
-            {copied ? 'Copied' : 'Copy receipt number'}
+            {copied === 'number' ? 'Copied' : 'Copy receipt number'}
           </Button>
         </div>
       </form>

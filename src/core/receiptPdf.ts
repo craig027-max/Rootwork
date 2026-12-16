@@ -30,8 +30,15 @@ function pdfLiteral(text: string): string {
   return `${out})`;
 }
 
-export function receiptToPdf(receipt: Receipt, options?: { sample?: boolean }): Uint8Array {
-  const lines = options?.sample ? [SAMPLE_BANNER, ...receiptLines(receipt)] : receiptLines(receipt);
+export function receiptToPdf(
+  receipt: Receipt,
+  options?: { sample?: boolean; parentAccount?: string | null },
+): Uint8Array {
+  const account = options?.parentAccount?.trim() ?? '';
+  // A mailbox the font cannot draw is left off the page. The screen still shows it.
+  const printable = account && receiptTextOk(`Parent account ${account}`) ? account : null;
+  const printed = receiptLines(receipt, printable);
+  const lines = options?.sample ? [SAMPLE_BANNER, ...printed] : printed;
   const stream = lines
     .map((line, index) => {
       const y = 740 - index * 16;

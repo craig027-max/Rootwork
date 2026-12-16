@@ -186,9 +186,13 @@ export function buildReceipt(record: CheckoutRecord): Receipt {
   };
 }
 
-/** Lines a parent would read on the receipt, in order. */
-export function receiptLines(receipt: Receipt): string[] {
-  return [
+/**
+ * Lines a parent would read on the receipt, in order.
+ * A parent account, when this download or copy has one, sits after the
+ * student name and before contact — the same place as the parent screen.
+ */
+export function receiptLines(receipt: Receipt, parentAccount?: string | null): string[] {
+  const lines = [
     receipt.seller,
     receipt.brand,
     `Receipt ${receipt.receiptNumber}`,
@@ -203,6 +207,9 @@ export function receiptLines(receipt: Receipt): string[] {
     `Payment method ${receipt.paymentMethod}`,
     receipt.paidInFull,
     `Student name ${receipt.studentName ?? ''}`,
-    `Contact ${receipt.supportEmail}`,
   ];
+  const account = parentAccount?.trim() ?? '';
+  if (account) lines.push(`Parent account ${account}`);
+  lines.push(`Contact ${receipt.supportEmail}`);
+  return lines;
 }
