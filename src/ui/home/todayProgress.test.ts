@@ -28,6 +28,7 @@ const menu = readFileSync(join(process.cwd(), 'src/ui/home/menu.ts'), 'utf8');
 const detail = readFileSync(join(process.cwd(), 'src/ui/home/detailVM.tsx'), 'utf8');
 const overlay = readFileSync(join(process.cwd(), 'src/ui/modes/modeHandoff.ts'), 'utf8');
 const hydrate = readFileSync(join(process.cwd(), 'src/core/hydrate.ts'), 'utf8');
+const learnerLocal = readFileSync(join(process.cwd(), 'src/core/learnerLocal.ts'), 'utf8');
 const css = readFileSync(join(process.cwd(), 'src/styles/app.css'), 'utf8');
 
 function mediaBlock(source: string, query: string): string {
@@ -663,7 +664,8 @@ describe('Today checklist wiring + phone layout', () => {
     expect(hydrate).not.toContain('if (target) store.openRoot(target)');
     expect(store).toContain('saveDailyRun');
     expect(store).toContain('clearDailyRun');
-    expect(store).toContain('wondral:dailyRun:v1:');
+    expect(learnerLocal).toContain('wondral:dailyRun:v1:');
+    expect(store).toContain('dailyRunKey');
     expect(band).toContain('ww-today');
     expect(band).toContain('ww-today-item');
     expect(band).toContain('is-remember');
