@@ -10,6 +10,8 @@ import {
   resolveBootResume,
 } from './daily';
 import { listOwnedRushMissIds, todayRushRecap } from './rushRecap';
+import { readStoredStats } from './learnerLocal';
+import { cancelLearnerStatsPush, reconcileLearnerStats } from './learnerStats';
 import { flushPendingPushes, getProgress, syncLocalToRemote } from './progress';
 import { getProfile, getStudentProfiles } from './profile';
 import { gateEntitled, getEntitlement, isEntitlementActive } from './entitlement';
@@ -26,7 +28,8 @@ let bootstrapped = false;
 /**
  * Boot server-backed progress. Ensures a Supabase session (anonymous if none),
  * pushes local-only completions up, then pulls the merged row set down and folds
- * it into the store. Server timestamps win on conflict.
+ * it into the store. Server timestamps win on conflict. Streaks, XP, and scores
+ * merge the same way (higher XP and best scores win) when the stats table exists.
  *
  * Safe to call from any environment — if Supabase is misconfigured or the network
  * is down, this logs and bails; localStorage continues working as the offline
@@ -80,6 +83,10 @@ export async function bootstrapProgress(): Promise<void> {
       flushPendingPushes().catch((err) => {
          
         console.warn('[progress] online flush failed', err);
+      });
+      const state = useWondralStore.getState();
+      void syncLearnerStats(state.activeStudentId).catch((err) => {
+        console.warn('[stats] online sync failed', err);
       });
     });
   }
@@ -244,17 +251,36 @@ function routeResume(): void {
   else if (boot.kind === 'learn') store.openRoot(boot.rootId);
 }
 
+async function syncLearnerStats(studentId: string | null): Promise<void> {
+  cancelLearnerStatsPush(studentId);
+  // Read the saved blob, not the in-memory copy: the active student may have
+  // changed while a fetch for this id was the one we meant to merge.
+  const local = readStoredStats(studentId);
+  const merged = await reconcileLearnerStats(studentId, local);
+  useWondralStore.getState().applySyncedStats(merged, studentId);
+}
+
 async function hydrateOnce(): Promise<void> {
   const user = await getCurrentUser();
   if (!user) return;
 
   const studentId = useWondralStore.getState().activeStudentId;
 
-  await syncLocalToRemote(studentId, { resolveModuleId });
-  await flushPendingPushes();
+  try {
+    await syncLocalToRemote(studentId, { resolveModuleId });
+    await flushPendingPushes();
 
-  const rows = await getProgress(studentId, user.id);
-  useWondralStore.getState().hydrateFromServer(rows, studentId);
+    const rows = await getProgress(studentId, user.id);
+    useWondralStore.getState().hydrateFromServer(rows, studentId);
+  } catch (err) {
+    console.warn('[progress] hydrate failed', err);
+  }
+
+  try {
+    await syncLearnerStats(studentId);
+  } catch (err) {
+    console.warn('[stats] hydrate failed', err);
+  }
 }
 
 /**

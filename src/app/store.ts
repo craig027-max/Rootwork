@@ -6,6 +6,13 @@ import { signOut as libSignOut } from '../core/auth';
 import { resolveEntryView, resumeUpgrade, type EntryState } from '../core/consentGate';
 import { canAddStudent, gateEntitled, isEntitlementActive } from '../core/entitlement';
 import { isGrownupArea } from '../core/parentGate';
+import { adoptFreePlayRemote, carryFreePlayLocal, removeLearnerLocal } from '../core/freePlayCarry';
+import { dailyRunKey, readStoredStats, rushRecapKey, statsKey, writeStoredStats } from '../core/learnerLocal';
+import {
+  bindLearnerStatsWriter,
+  cancelLearnerStatsPush,
+  scheduleLearnerStatsPush,
+} from '../core/learnerStats';
 import {
   clearRemoteProgress,
   localProgressKey,
@@ -27,12 +34,13 @@ import {
 import { parseRushRecap, type RushRecap, type RushRecapLine } from '../core/rushRecap';
 import { loadRepeatMissBook, type RepeatMissBook } from '../core/repeatMiss';
 import {
-  EMPTY_STATS,
   bumpStreak,
+  mergeGameStats,
   recordDailyComplete as applyDailyComplete,
   recordDailyHit,
   recordRootLearned,
   recordRun,
+  statsEqual,
   type GameStats,
   type RunResult,
 } from '../core/stats';
@@ -294,45 +302,19 @@ function displayEntitled(s: {
 }
 
 // Gamification stats are namespaced per active student, same scheme as progress.
-// Local-only for now (no Supabase stats table yet); the pure rules live in
-// core/stats. Merge over EMPTY_STATS so older saved blobs gain new fields safely.
-const STATS_KEY_PREFIX = 'wondral:stats:v1:';
-
-function statsKey(studentId: string | null): string {
-  return STATS_KEY_PREFIX + (studentId ?? 'anon');
-}
-
+// Local storage is the live copy. Signed-in play also merges with Supabase
+// (core/learnerStats) so a second device keeps the higher XP and best scores.
 function loadStats(studentId: string | null): GameStats {
-  if (typeof localStorage === 'undefined') return { ...EMPTY_STATS };
-  try {
-    const raw = localStorage.getItem(statsKey(studentId));
-    if (!raw) return { ...EMPTY_STATS };
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return { ...EMPTY_STATS, ...(parsed as Partial<GameStats>) };
-    }
-    return { ...EMPTY_STATS };
-  } catch {
-    return { ...EMPTY_STATS };
-  }
+  return readStoredStats(studentId);
 }
 
-function saveStats(stats: GameStats, studentId: string | null): void {
-  if (typeof localStorage === 'undefined') return;
-  try {
-    localStorage.setItem(statsKey(studentId), JSON.stringify(stats));
-  } catch {
-    // ignore quota / privacy errors
-  }
+function saveStats(stats: GameStats, studentId: string | null, syncRemote = true): void {
+  writeStoredStats(stats, studentId);
+  if (syncRemote) scheduleLearnerStatsPush(studentId, stats);
 }
 
 // Mid-run Daily is namespaced per student, same scheme as stats. A kid who
 // banks two of five and taps Home must resume on question 3 after a reload.
-const DAILY_RUN_KEY_PREFIX = 'wondral:dailyRun:v1:';
-
-function dailyRunKey(studentId: string | null): string {
-  return DAILY_RUN_KEY_PREFIX + (studentId ?? 'anon');
-}
 
 function loadDailyRun(studentId: string | null): DailyRun | null {
   if (typeof localStorage === 'undefined') return null;
@@ -357,11 +339,6 @@ function persistDailyRun(run: DailyRun | null, studentId: string | null): void {
 
 // Last Rush recap is namespaced per student, same scheme as Daily mid-run.
 // Home / result Remember chips must be the real last run — not a Starter dump.
-const RUSH_RECAP_KEY_PREFIX = 'wondral:rushRecap:v1:';
-
-function rushRecapKey(studentId: string | null): string {
-  return RUSH_RECAP_KEY_PREFIX + (studentId ?? 'anon');
-}
 
 function loadRushRecap(studentId: string | null): RushRecap | null {
   if (typeof localStorage === 'undefined') return null;
@@ -576,6 +553,11 @@ interface WondralStore {
   dismissCelebration: () => void;
   resetProgress: () => void;
   hydrateFromServer: (rows: LessonProgressRow[], studentId: string | null) => void;
+  /**
+   * Fold stats reconciled from another device into this learner. Does not
+   * schedule a push unless the on-device blob is still ahead of `incoming`.
+   */
+  applySyncedStats: (incoming: GameStats, studentId: string | null) => void;
 
   // Gamification — derived from learning + quiz activity, persisted per student.
   stats: GameStats;
@@ -823,7 +805,14 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     // add form for an upgrade card before this is reachable; returning null (not
     // throwing) keeps any other path a no-op rather than an error dead-end.
     if (!canAddStudent(s.students.length, s.entitlement)) return null;
+    const isFirst = s.students.length === 0;
     const student = await addStudentProfile(parentId, { nickname, avatar });
+    if (isFirst) {
+      // Inherit this browser's free-play before the roster updates, so the
+      // dashboard's first refresh already counts the carried roots.
+      carryFreePlayLocal(student.id);
+      await adoptFreePlayRemote(student.id);
+    }
     set((s) => ({ students: [...s.students, student] }));
     return student;
   },
@@ -834,6 +823,8 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
   removeStudent: async (id) => {
     await deleteStudentProfile(id);
     removeLocalProgress(id);
+    removeLearnerLocal(id);
+    cancelLearnerStatsPush(id);
     set((s) => ({ students: s.students.filter((stu) => stu.id !== id) }));
     if (get().activeStudentId === id) get().setActiveStudent(null);
   },
@@ -1062,7 +1053,21 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     saveProgress(merged, studentId);
     set({ progress: merged, completedRoots: completedIdSet(merged) });
   },
+  applySyncedStats: (incoming, studentId) => {
+    const merged = mergeGameStats(loadStats(studentId), incoming);
+    const aheadOfRemote = !statsEqual(merged, incoming);
+    saveStats(merged, studentId, false);
+    if (get().activeStudentId === studentId) set({ stats: merged });
+    if (aheadOfRemote) scheduleLearnerStatsPush(studentId, merged);
+  },
 }));
+
+// A remote merge that beats this device updates local stats without scheduling
+// another push from inside saveStats (that would loop). If this device moved
+// ahead during the round-trip, applySyncedStats schedules one follow-up.
+bindLearnerStatsWriter((studentId, incoming) => {
+  useWondralStore.getState().applySyncedStats(incoming, studentId);
+});
 
 // Dev-only handle so the preview harness + console debugging can drive the store.
 if (import.meta.env.DEV) {
