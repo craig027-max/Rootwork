@@ -33,20 +33,46 @@ describe('parentDoor', () => {
 
 describe('paywallPath', () => {
   it('keeps checkout closed when purchases are off', () => {
-    const steps = paywallPath(false);
+    const steps = paywallPath({ purchasesOpen: false, signedIn: false, consented: false });
     expect(steps.map((step) => step.id)).toEqual(['gate', 'plan', 'checkout', 'unlocked']);
     expect(steps[0]).toMatchObject({ state: 'done', detail: 'Done' });
     expect(steps[1]).toMatchObject({ state: 'now', label: 'Single Scholar' });
     expect(steps[2]).toMatchObject({ state: 'closed', detail: 'Not open yet' });
-    expect(steps[3]).toMatchObject({ label: 'Unlocked', detail: 'Then add one student' });
+    expect(steps[3]).toMatchObject({ label: 'Unlocked', detail: 'After checkout or a code' });
     expect(JSON.stringify(steps)).not.toMatch(/\$|Choose|49/);
   });
 
-  it('points at the button when purchases are open', () => {
-    const checkout = paywallPath(true)[2];
-    expect(checkout).toMatchObject({
-      state: 'later',
+  it('points at the button when purchases are open and the account is ready', () => {
+    const steps = paywallPath({ purchasesOpen: true, signedIn: true, consented: true });
+    expect(steps[1]).toMatchObject({ state: 'done', detail: 'This screen' });
+    expect(steps[2]).toMatchObject({
+      state: 'now',
       detail: 'The button below starts it',
+    });
+    expect(steps[3]).toMatchObject({ detail: 'Then add one student' });
+  });
+
+  it('tells a signed-out parent to finish the account first', () => {
+    const steps = paywallPath({ purchasesOpen: true, signedIn: false, consented: false });
+    expect(steps[1]).toMatchObject({
+      state: 'now',
+      detail: 'Sign in or create an account below',
+    });
+    expect(steps[2]).toMatchObject({
+      state: 'later',
+      detail: 'After your account is ready',
+    });
+  });
+
+  it('waits on consent before checkout when signed in but not consented', () => {
+    const steps = paywallPath({ purchasesOpen: true, signedIn: true, consented: false });
+    expect(steps[1]).toMatchObject({
+      state: 'now',
+      detail: 'Parental consent when you choose',
+    });
+    expect(steps[2]).toMatchObject({
+      state: 'later',
+      detail: 'After parental consent',
     });
   });
 });
