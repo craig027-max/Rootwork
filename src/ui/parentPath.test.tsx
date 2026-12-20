@@ -159,7 +159,7 @@ describe('first launch reaches the plan', () => {
     expect(path?.querySelector('[data-step="checkout"]')?.getAttribute('data-state')).toBe('closed');
     expect(path?.textContent).toContain('1.');
     expect(path?.textContent).toContain('4.');
-    expect(path?.querySelector('[data-step="unlocked"]')?.textContent).toContain('Then add one student');
+    expect(path?.querySelector('[data-step="unlocked"]')?.textContent).toContain('After checkout or a code');
     const buttons = [...(plan?.querySelectorAll('button') ?? [])];
     expect(buttons.map((button) => button.textContent)).toEqual([
       'Sign in',

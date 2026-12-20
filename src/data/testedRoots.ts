@@ -160,6 +160,9 @@ export const TESTED_ROOTS: Readonly<Record<string, TestedRoot>> = {
   'Lumin': { school: false, satAct: true },
 };
 
+/** Roots that earn the ★ Test badge — size is safe for parent copy on the plan. */
+export const TESTED_ROOT_IDS: ReadonlySet<string> = new Set(Object.keys(TESTED_ROOTS));
+
 /** Chip pill text. */
 export const TESTED_PILL = '★ Test';
 

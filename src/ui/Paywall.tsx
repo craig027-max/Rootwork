@@ -6,6 +6,11 @@ import { checkoutEnabled } from '../core/checkoutEnabled';
 import { resolveEntryView } from '../core/consentGate';
 import { getEntitlement, isEntitlementActive } from '../core/entitlement';
 import { paywallPath } from '../core/parentPath';
+import {
+  paywallCarryOverLine,
+  paywallHasLearnerProgress,
+  paywallValueHighlights,
+} from '../core/paywallSummary';
 import { useOnline, hasSupabaseConfig } from '../app/hooks';
 import { Button } from './components/Button';
 import { Card } from './components/Card';
@@ -61,11 +66,21 @@ export function Paywall() {
   const [info, setInfo] = useState<string | null>(null);
   const purchasesOpen = checkoutEnabled();
   const signedIn = Boolean(authUser && !authUser.isAnonymous);
-  const steps = paywallPath(purchasesOpen);
+  const profile = useWondralStore((s) => s.profile);
+  const consented = Boolean(profile?.role === 'parent' && profile.consent_at);
+  const completedRootCount = useWondralStore((s) => s.completedRoots.size);
+  const stats = useWondralStore((s) => s.stats);
+  const learnerProgress = {
+    completedRootCount,
+    xp: stats.xp,
+    streakCurrent: stats.streakCurrent,
+  };
+  const carryOver = paywallCarryOverLine(learnerProgress);
+  const valueHighlights = paywallValueHighlights(ROOTS.length);
+  const steps = paywallPath({ purchasesOpen, signedIn, consented });
 
   const unavailable = !hasSupabaseConfig || !online;
   const authStatus = useWondralStore((s) => s.authStatus);
-  const profile = useWondralStore((s) => s.profile);
   const entitlement = useWondralStore((s) => s.entitlement);
   const checkoutNotice = useWondralStore((s) => s.checkoutNotice);
   const recording =
@@ -275,6 +290,25 @@ export function Paywall() {
           {error}
         </div>
       ) : null}
+
+      {carryOver ? (
+        <div className="ww-notice ww-paywall-carry" role="status" data-screen="paywall-progress">
+          {carryOver}
+        </div>
+      ) : null}
+
+      <div
+        className="ww-paywall-value"
+        data-screen="paywall-value"
+        data-progress={paywallHasLearnerProgress(learnerProgress) ? 'active' : 'none'}
+      >
+        <p className="ww-eyebrow">What you unlock</p>
+        <ul className="ww-includes">
+          {valueHighlights.map((item) => (
+            <li key={item.id}>{item.text}</li>
+          ))}
+        </ul>
+      </div>
 
       {/* Price, then the next tap, then the agreement. The four steps stay on
           the page. On a phone or a sideways tablet they used to sit under this

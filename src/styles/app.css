@@ -237,6 +237,15 @@
   color: var(--text-muted);
 }
 
+.ww-paywall-value {
+  display: grid;
+  gap: 6px;
+}
+.ww-paywall-carry {
+  border-color: rgba(120, 220, 180, 0.45);
+  color: var(--text-primary);
+}
+
 .ww-paywall-tiers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -293,6 +302,9 @@
 }
 .ww-path li[data-state='closed'] {
   color: var(--text-muted);
+}
+.ww-path li[data-state='done'] .ww-path-detail {
+  color: var(--text-secondary);
 }
 .ww-path-detail {
   color: var(--text-muted);
