@@ -24,6 +24,7 @@ const detail = readFileSync(join(process.cwd(), 'src/ui/home/detailVM.tsx'), 'ut
 const menu = readFileSync(join(process.cwd(), 'src/ui/home/menu.ts'), 'utf8');
 const css = readFileSync(join(process.cwd(), 'src/styles/quiz.css'), 'utf8');
 const appCss = readFileSync(join(process.cwd(), 'src/styles/app.css'), 'utf8');
+const learnerLocal = readFileSync(join(process.cwd(), 'src/core/learnerLocal.ts'), 'utf8');
 
 function mediaBlock(source: string, query: string): string {
   const start = source.indexOf(`@media (${query})`);
@@ -181,7 +182,8 @@ describe('Rush recap is Remember — not a grade-only / Bio → Geo dump', () =>
     expect(rush).not.toContain('onClick={() => openRoot(rootId(q.root))}');
     expect(store).toContain('rememberRushHit');
     expect(store).toContain('applyRushHit');
-    expect(store).toContain('wondral:rushRecap:v1:');
+    expect(learnerLocal).toContain('wondral:rushRecap:v1:');
+    expect(store).toContain('rushRecapKey');
     expect(store).toContain('parseRushRecap');
     expect(home).toContain('liveRushRecap');
     expect(home).toContain('todayRushRecap');

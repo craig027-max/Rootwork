@@ -15,6 +15,7 @@ import { paletteVars } from '../components/styleVars';
 import {
   indexChipKind,
   indexChipMark,
+  indexChipTestAria,
   indexHeading,
   indexRootsMissFirst,
   indexSub,
@@ -24,6 +25,7 @@ import {
   indexTierSub,
 } from './indexChip';
 import { SCENE_EMOJI } from '../scenes';
+import { TESTED_PILL, isTestedRoot } from '../../data/testedRoots';
 import { sceneForRoot } from '../sceneForRoot';
 import {
   INDEX_SEARCH_PLACEHOLDER,
@@ -228,6 +230,8 @@ export function RootIndex({
                   const mark = wordHit ? null : indexChipMark(kind);
                   const hint = wordHit ? null : indexChipHint(match);
                   const emoji = SCENE_EMOJI[sceneForRoot(root)] ?? '✨';
+                  // ★ Test: open chips only — never on a locked chip, never on a word hit.
+                  const tested = !locked && !wordHit && isTestedRoot(root.root);
                   return (
                     <button
                       key={id}
@@ -238,16 +242,24 @@ export function RootIndex({
                         wordHit ? ' is-word' : ''
                       }${wordHit && indexChipWordLong(face.title) ? ' is-long' : ''}${
                         hint ? ' is-hit' : ''
-                      }`}
+                      }${tested ? ' has-test' : ''}`}
                       style={paletteVars(palRgb(root), (PALETTES[root.pal] ?? PALETTES.green!).grad)}
                       onClick={() => onPick(id, face.word ?? undefined)}
-                      aria-label={indexChipAria({
-                        root: root.root,
-                        kind,
-                        word: face.word,
-                        locked,
-                      })}
+                      aria-label={indexChipTestAria(
+                        indexChipAria({
+                          root: root.root,
+                          kind,
+                          word: face.word,
+                          locked,
+                        }),
+                        tested,
+                      )}
                     >
+                      {tested ? (
+                        <span className="ww-ichip-test" aria-hidden="true">
+                          {TESTED_PILL}
+                        </span>
+                      ) : null}
                       <div className="ir">
                         <span className="ww-ichip-emoji" aria-hidden="true">
                           {emoji}

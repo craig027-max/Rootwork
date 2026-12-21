@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root as ReactRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isEntitlementActive } from '../core/entitlement';
+import { formatLicenseEnd } from '../core/redeem';
 import type { Entitlement } from '../core/supabase';
 
 vi.mock('../app/hooks', async (importOriginal) => {
@@ -158,7 +159,7 @@ describe('first launch reaches the plan', () => {
     expect(path?.querySelector('[data-step="checkout"]')?.getAttribute('data-state')).toBe('closed');
     expect(path?.textContent).toContain('1.');
     expect(path?.textContent).toContain('4.');
-    expect(path?.querySelector('[data-step="unlocked"]')?.textContent).toContain('Then add one student');
+    expect(path?.querySelector('[data-step="unlocked"]')?.textContent).toContain('After checkout or a code');
     const buttons = [...(plan?.querySelectorAll('button') ?? [])];
     expect(buttons.map((button) => button.textContent)).toEqual([
       'Sign in',
@@ -215,7 +216,11 @@ describe('first launch reaches the plan', () => {
     });
     expect(useWondralStore.getState().pendingRestore).toBe(false);
     expect(useWondralStore.getState().view).toBe('dashboard');
-    expect(document.body.textContent).toContain('This account is already unlocked');
+    const endDay = formatLicenseEnd(row.expires_at ?? '');
+    const unlocked = document.querySelector('[data-screen="unlocked"]');
+    expect(unlocked?.textContent).toContain(`already unlocked until ${endDay}`);
+    expect(unlocked?.textContent).toContain('Nothing renews');
+    expect(unlocked?.textContent).not.toMatch(/\$/);
     expect(document.body.textContent).not.toContain('$49');
     expect(document.body.textContent).not.toContain('Choose');
   });
@@ -262,8 +267,11 @@ describe('first launch reaches the plan', () => {
 
     await passGate();
     const unlocked = document.querySelector('[data-screen="unlocked"]');
-    expect(unlocked?.textContent).toContain('You’re unlocked');
+    const endDay = formatLicenseEnd(row.expires_at ?? '');
+    expect(unlocked?.textContent).toContain(`You’re unlocked until ${endDay}`);
+    expect(unlocked?.textContent).toContain('It ends on its own. Nothing renews.');
     expect(unlocked?.textContent).toContain('one student');
+    expect(unlocked?.textContent).not.toMatch(/\$/);
     expect(document.body.textContent).toContain('Add student');
     expect(document.body.textContent).not.toContain('See the plan');
     expect(document.body.textContent).not.toContain('$49');
@@ -274,5 +282,98 @@ describe('first launch reaches the plan', () => {
       (button) => button.textContent === 'Add student' || button.textContent === 'Back to learning',
     );
     for (const button of buttons) expect(button.className).not.toContain('btn-sm');
+  });
+
+  it('tells a grown-up the year ended, and keeps the date behind the check', async () => {
+    const row = entitlement();
+    row.expires_at = '2026-01-02T00:00:00.000Z';
+    const endDay = formatLicenseEnd(row.expires_at);
+    useWondralStore.setState({
+      authStatus: 'authenticated',
+      authUser: { id: 'parent', email: 'parent@example.com', isAnonymous: false },
+      entitlement: row,
+      entitlementLoaded: true,
+    });
+    await show();
+    await clickText('For grown-ups');
+    const offer = document.querySelector('[data-screen="scholar-offer"]');
+    expect(offer?.textContent).not.toContain('ended');
+    expect(offer?.textContent).not.toContain('refunded');
+    expect(offer?.textContent).not.toMatch(/\$/);
+
+    await clickText('Continue');
+    const gate = document.querySelector('[data-screen="parent-gate"]');
+    expect(gate?.textContent).not.toContain('ended');
+    expect(gate?.textContent).not.toMatch(/\$/);
+
+    await passGate();
+    const term = document.querySelector('[data-screen="paywall"] [data-screen="access-term"]');
+    expect(term?.textContent).toBe(
+      `This year ended on ${endDay}. The full set is locked again. The free starter roots stay free.`,
+    );
+    expect(term?.textContent).not.toMatch(/\$|Choose|buy/i);
+    expect(document.body.textContent).toContain('Purchases aren’t open yet');
+    expect(document.body.textContent).toContain('Paid plans are nonrefundable');
+    expect(document.body.textContent).not.toContain('Choose');
+    const planButtons = [
+      ...(document.querySelector('[data-screen="paywall"]')?.querySelectorAll('button') ?? []),
+    ];
+    for (const button of planButtons) expect(button.className).not.toContain('btn-sm');
+    const price = document.querySelector('[data-screen="paywall"] h2');
+    const actions = document.querySelector('[data-screen="paywall-actions"]');
+    expect(
+      price && actions && (price.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBeTruthy();
+    expect(
+      actions && term && (actions.compareDocumentPosition(term) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBeTruthy();
+
+    await clickText('Parent account');
+    await clickText('Dashboard');
+    const learners = document.querySelector('[data-screen="access-term"]');
+    expect(learners?.textContent).toContain(`This year ended on ${endDay}`);
+    expect(document.body.textContent).not.toContain('$49');
+    expect(document.body.textContent).toContain('See the plan');
+    const seePlan = [...document.querySelectorAll('button')].find((button) => button.textContent === 'See the plan');
+    expect(seePlan?.className).not.toContain('btn-sm');
+  });
+
+  it('says a refund locked the full set, with no price on the learners screen', async () => {
+    const row = entitlement();
+    row.status = 'refunded';
+    useWondralStore.setState({
+      authStatus: 'authenticated',
+      authUser: { id: 'parent', email: 'parent@example.com', isAnonymous: false },
+      entitlement: row,
+      entitlementLoaded: true,
+      view: 'dashboard',
+    });
+    await show();
+    expect(document.querySelector('[data-screen="access-term"]')).toBeNull();
+    expect(document.body.textContent).not.toContain('refunded');
+    await passGate();
+    expect(document.querySelector('[data-screen="access-term"]')?.textContent).toBe(
+      'This purchase was refunded. The full set is locked. The free starter roots stay free.',
+    );
+    expect(document.body.textContent).not.toMatch(/\$49|Choose/);
+    expect(document.body.textContent).toContain('See the plan');
+  });
+
+  it('does not call last year over while a new payment is still recording', async () => {
+    const row = entitlement();
+    row.expires_at = '2026-01-02T00:00:00.000Z';
+    useWondralStore.setState({
+      authStatus: 'authenticated',
+      authUser: { id: 'parent', email: 'parent@example.com', isAnonymous: false },
+      entitlement: row,
+      entitlementLoaded: true,
+      view: 'dashboard',
+      parentGateAt: Date.now(),
+      checkoutNotice: 'unlocked',
+    });
+    await show();
+    expect(document.body.textContent).toContain('You’re unlocked');
+    expect(document.body.textContent).not.toContain('ended');
+    expect(document.querySelector('[data-screen="unlocked"]')?.textContent).not.toMatch(/\$/);
   });
 });

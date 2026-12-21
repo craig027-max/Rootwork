@@ -43,7 +43,7 @@ describe('sceneForRoot', () => {
   });
 
   it('leaves catalog scene keys intact when no override applies', () => {
-    const geo = ROOTS.find((r) => r.root === 'Viru');
+    const geo = ROOTS.find((r) => r.root === 'Sal');
     expect(geo).toBeTruthy();
     expect(sceneForRoot(geo!)).toBe(geo!.scene);
   });

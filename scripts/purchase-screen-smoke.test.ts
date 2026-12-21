@@ -154,8 +154,32 @@ const PAGE = {
       return 'ok';
     })()`;
   },
+  mail: `(() => {
+    const link = document.querySelector('[data-action="email-receipt"]');
+    if (!(link instanceof HTMLAnchorElement)) return null;
+    const rect = link.getBoundingClientRect();
+    return {
+      href: link.href,
+      text: (link.textContent || '').replace(/\\s+/g, ' ').trim(),
+      height: Math.round(rect.height),
+      width: Math.round(rect.width),
+    };
+  })()`,
+  showMail: `(() => {
+    document.querySelector('[data-action="email-receipt"]')?.scrollIntoView({ block: 'center' });
+    return 'ok';
+  })()`,
+  yearFirst: `(() => {
+    const notice = document.querySelector('[data-screen="unlocked"]');
+    const receipt = document.querySelector('[data-screen="parent-receipt"]');
+    if (!notice || !receipt) return false;
+    const text = notice.textContent || '';
+    if (!text.includes('Nothing renews') || text.includes('$')) return false;
+    notice.scrollIntoView({ block: 'start' });
+    return Boolean(notice.compareDocumentPosition(receipt) & Node.DOCUMENT_POSITION_FOLLOWING);
+  })()`,
   heights: `(() => {
-    const nodes = [...document.querySelectorAll('#ww-main button, #ww-main input, #ww-main .chip, .ww-brand')];
+    const nodes = [...document.querySelectorAll('#ww-main button, #ww-main input, #ww-main .chip, #ww-main [data-action="email-receipt"], .ww-brand')];
     return nodes.map((el) => {
       const rect = el.getBoundingClientRect();
       const style = getComputedStyle(el);
@@ -165,6 +189,53 @@ const PAGE = {
     });
   })()`,
   resources: `performance.getEntriesByType('resource').map((entry) => entry.name)`,
+  receiptActions: `(() => {
+    const root = document.querySelector('[data-screen="parent-receipt"]');
+    return [...(root?.querySelectorAll('button, a') ?? [])].map((el) => (el.textContent || '').replace(/\\s+/g, ' ').trim());
+  })()`,
+  saveReceipt: `(() => {
+    window.__copied = '';
+    const record = async (text) => { window.__copied = String(text); };
+    const clip = navigator.clipboard;
+    let wrapped = false;
+    if (clip && clip.writeText) {
+      try {
+        const write = clip.writeText.bind(clip);
+        clip.writeText = async (text) => {
+          window.__copied = String(text);
+          void write(text).catch(() => {});
+        };
+        wrapped = true;
+      } catch (err) { /* the clipboard object can refuse a replacement */ }
+    }
+    if (!wrapped) {
+      try {
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: record } });
+      } catch (err) {
+        return 'no-clipboard';
+      }
+    }
+    const orig = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (blob) => {
+      window.__pdfBlob = blob;
+      return orig(blob);
+    };
+    const copy = [...document.querySelectorAll('button')].find((el) => (el.textContent || '').trim() === 'Copy receipt');
+    copy?.click();
+    const download = [...document.querySelectorAll('button')].find((el) => (el.textContent || '').trim() === 'Download PDF');
+    download?.click();
+    return copy && download ? 'ok' : 'missing';
+  })()`,
+  readSaved: `(async () => {
+    const blob = window.__pdfBlob;
+    let pdf = '';
+    if (blob) {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      for (const b of bytes) pdf += String.fromCharCode(b);
+    }
+    const copy = [...document.querySelectorAll('button')].find((el) => el.getAttribute('data-action') === 'copy-receipt');
+    return { copied: window.__copied || '', pdf, label: (copy?.textContent || '').trim() };
+  })()`,
 };
 
 function assertTall(controls: { text: string; height: number; width: number; visible: boolean }[], where: string) {
@@ -265,6 +336,9 @@ describe.skipIf(!chromeBin)('test-mode purchase on a real screen', () => {
     expect(gated).not.toContain('$49');
     expect(gated).not.toContain('Visa');
     expect(gated).not.toContain('Choose');
+    expect(gated).not.toContain('Email this receipt');
+    expect(gated).not.toContain('Copy receipt');
+    expect(gated).not.toContain('parent@example.com');
     await shot(session, 'purchase-gate');
 
     expect(await evaluate<string>(session, PAGE.passGate)).toBe('ok');
@@ -273,8 +347,39 @@ describe.skipIf(!chromeBin)('test-mode purchase on a real screen', () => {
     expect(receipt).toContain('Visa ****4242');
     expect(receipt).toContain(purchase.receipt.receipt_number);
     expect(receipt).toContain('You’re unlocked');
+    expect(receipt).toContain('It ends on its own. Nothing renews.');
     expect(receipt).toContain('one student');
+    expect(receipt).toContain('Parent account');
+    expect(receipt).toContain('parent@example.com');
+    expect(receipt).toContain('Email this receipt');
+    expect(receipt).toContain('Copy receipt number');
     expect(receipt).not.toContain('Choose');
+    const actions = await evaluate<string[]>(session, PAGE.receiptActions);
+    expect(actions).toContain('Download PDF');
+    expect(actions).toContain('Copy receipt');
+    expect(actions).toContain('Copy receipt number');
+    expect(actions).toContain('Email this receipt');
+    const yearFirst = await evaluate<boolean>(session, PAGE.yearFirst);
+    expect(yearFirst).toBe(true);
+    await shot(session, 'purchase-year-notice');
+    const mail = await evaluate<{ href: string; text: string; height: number; width: number } | null>(
+      session,
+      PAGE.mail,
+    );
+    expect(mail?.text).toBe('Email this receipt');
+    expect(mail && mail.height >= 44 && mail.width >= 44).toBe(true);
+    const decoded = decodeURIComponent(mail?.href ?? '');
+    expect(decoded.startsWith('mailto:support@thompsoneducationapps.com?')).toBe(true);
+    expect(decoded).toContain(purchase.receipt.receipt_number);
+    expect(decoded).toContain('Parent account parent@example.com');
+    expect(decoded.indexOf('Parent account parent@example.com')).toBeGreaterThan(decoded.indexOf('Student name'));
+    expect(decoded.indexOf('Contact support@thompsoneducationapps.com')).toBeGreaterThan(
+      decoded.indexOf('Parent account parent@example.com'),
+    );
+    expect(decoded).toContain('$49.00');
+    expect(decoded).toContain('Visa ****4242');
+    expect(decoded.toLowerCase()).not.toContain('refund');
+    expect(await evaluate<string>(session, PAGE.showMail)).toBe('ok');
     const desktop = await evaluate<{ text: string; height: number; width: number; visible: boolean }[]>(
       session,
       PAGE.heights,
@@ -288,6 +393,7 @@ describe.skipIf(!chromeBin)('test-mode purchase on a real screen', () => {
       deviceScaleFactor: 1,
       mobile: true,
     });
+    expect(await evaluate<string>(session, PAGE.showMail)).toBe('ok');
     const phone = await evaluate<{ text: string; height: number; width: number; visible: boolean }[]>(
       session,
       PAGE.heights,
@@ -296,16 +402,78 @@ describe.skipIf(!chromeBin)('test-mode purchase on a real screen', () => {
     await shot(session, 'purchase-receipt-phone');
     await session.send('Emulation.clearDeviceMetricsOverride');
 
+    expect(await evaluate<string>(session, PAGE.saveReceipt)).toBe('ok');
+    const saveStarted = Date.now();
+    let saved = { copied: '', pdf: '', label: '' };
+    while (Date.now() - saveStarted < 5000) {
+      saved = await evaluate<{ copied: string; pdf: string; label: string }>(session, PAGE.readSaved);
+      if (
+        saved.label === 'Copied' &&
+        saved.copied.includes('Parent account parent@example.com') &&
+        saved.pdf.includes('Parent account parent@example.com')
+      ) {
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    expect(saved.label).toBe('Copied');
+    expect(saved.copied.indexOf('Parent account parent@example.com')).toBeGreaterThan(saved.copied.indexOf('Student name'));
+    expect(saved.copied.indexOf('Contact support@thompsoneducationapps.com')).toBeGreaterThan(
+      saved.copied.indexOf('Parent account parent@example.com'),
+    );
+    expect(saved.copied).toContain('$49.00');
+    expect(saved.copied).toContain('Visa ****4242');
+    expect(saved.pdf.indexOf('Parent account parent@example.com')).toBeGreaterThan(saved.pdf.indexOf('Student name'));
+    expect(saved.pdf.indexOf('Contact support@thompsoneducationapps.com')).toBeGreaterThan(
+      saved.pdf.indexOf('Parent account parent@example.com'),
+    );
+    expect(saved.pdf).toContain('Visa ****4242');
+    expect(saved.pdf).not.toMatch(/mailing address|EIN/);
+
     expect(await evaluate<string>(session, PAGE.fillNick)).toBe('ok');
     const added = await waitForText(session, 'Ada');
     expect(added).toContain('This plan includes one student profile, and it is in use.');
     expect(added).toContain('Tap Start to open every root for this student.');
+    expect(added).toContain('Use Ada on this receipt');
+    await session.send('Emulation.setDeviceMetricsOverride', {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    const useOnPhone = await evaluate<{ height: number; width: number; className: string } | null>(session, `(() => {
+      const button = [...document.querySelectorAll('[data-action="use-learner"]')].find((el) => el.textContent.trim() === 'Use Ada on this receipt');
+      if (!(button instanceof HTMLElement)) return null;
+      const rect = button.getBoundingClientRect();
+      return { height: Math.round(rect.height), width: Math.round(rect.width), className: button.className };
+    })()`);
+    expect(useOnPhone?.className).not.toContain('btn-sm');
+    expect(useOnPhone && useOnPhone.height >= 44 && useOnPhone.width >= 44).toBe(true);
+    await evaluate(session, `document.querySelector('[data-action="use-learner"]')?.scrollIntoView({ block: 'center' })`);
+    await shot(session, 'purchase-use-learner-phone');
+    await session.send('Emulation.clearDeviceMetricsOverride');
     const withStudent = await evaluate<{ text: string; height: number; width: number; visible: boolean }[]>(
       session,
       PAGE.heights,
     );
     assertTall(withStudent, 'after adding the student');
     await shot(session, 'purchase-student');
+
+    expect(await evaluate<string>(session, PAGE.click('Use Ada on this receipt'))).toBe('ok');
+    const studentStarted = Date.now();
+    let studentLine = '';
+    while (Date.now() - studentStarted < 5000) {
+      studentLine = await evaluate<string>(session, `(() => {
+        const term = [...document.querySelectorAll('dt')].find((el) => el.textContent === 'Student name');
+        return term?.nextElementSibling?.textContent ?? '';
+      })()`);
+      if (studentLine === 'Ada') break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    expect(studentLine).toBe('Ada');
+    const named = await evaluate<string>(session, 'document.body ? document.body.innerText : ""');
+    expect(named).not.toContain('Use Ada on this receipt');
+    await shot(session, 'purchase-learner-on-receipt');
 
     expect(await evaluate<string>(session, PAGE.click('Download PDF'))).toBe('ok');
     const afterPdf = await waitForText(session, purchase.receipt.receipt_number);

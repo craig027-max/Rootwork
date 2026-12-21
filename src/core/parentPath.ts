@@ -29,19 +29,81 @@ export interface PathStep {
   state: PathStepState;
 }
 
+export interface PaywallPathContext {
+  purchasesOpen: boolean;
+  signedIn: boolean;
+  /** Parent profile has a recorded VPC consent timestamp. */
+  consented: boolean;
+}
+
 /**
  * The four beats on the plan screen. The price stays on the plan card,
  * above these steps, so a phone still shows the price and the next tap.
  * Checkout stays closed until both checkout flags are the string `true`.
  */
-export function paywallPath(purchasesOpen: boolean): PathStep[] {
+export function paywallPath(ctx: PaywallPathContext): PathStep[] {
+  const { purchasesOpen, signedIn, consented } = ctx;
+  const accountReady = signedIn;
+  const unlockReady = accountReady && consented;
+
+  let plan: PathStep;
+  if (!accountReady) {
+    plan = {
+      id: 'plan',
+      label: 'Single Scholar',
+      detail: 'Sign in or create an account below',
+      state: 'now',
+    };
+  } else if (!consented) {
+    plan = {
+      id: 'plan',
+      label: 'Single Scholar',
+      detail: 'Parental consent when you choose',
+      state: 'now',
+    };
+  } else {
+    plan = {
+      id: 'plan',
+      label: 'Single Scholar',
+      detail: 'This screen',
+      state: 'done',
+    };
+  }
+
+  let checkout: PathStep;
+  if (!purchasesOpen) {
+    checkout = {
+      id: 'checkout',
+      label: 'Checkout',
+      detail: 'Not open yet',
+      state: 'closed',
+    };
+    if (plan.state === 'done') {
+      plan = { ...plan, state: 'now' };
+    }
+  } else if (!unlockReady) {
+    checkout = {
+      id: 'checkout',
+      label: 'Checkout',
+      detail: accountReady ? 'After parental consent' : 'After your account is ready',
+      state: 'later',
+    };
+  } else {
+    checkout = {
+      id: 'checkout',
+      label: 'Checkout',
+      detail: 'The button below starts it',
+      state: 'now',
+    };
+  }
+
+  const unlockedDetail = unlockReady ? 'Then add one student' : 'After checkout or a code';
+
   return [
     { id: 'gate', label: 'Grown-up check', detail: 'Done', state: 'done' },
-    { id: 'plan', label: 'Single Scholar', detail: 'This screen', state: 'now' },
-    purchasesOpen
-      ? { id: 'checkout', label: 'Checkout', detail: 'The button below starts it', state: 'later' }
-      : { id: 'checkout', label: 'Checkout', detail: 'Not open yet', state: 'closed' },
-    { id: 'unlocked', label: 'Unlocked', detail: 'Then add one student', state: 'later' },
+    plan,
+    checkout,
+    { id: 'unlocked', label: 'Unlocked', detail: unlockedDetail, state: 'later' },
   ];
 }
 

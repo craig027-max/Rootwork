@@ -117,6 +117,11 @@ function missedChromeName(root: string, missAsked?: string): string {
   return name ? `Missed ${name}` : 'Missed';
 }
 
+/** New-card caption. "watch the scene" becomes "tap the scene" once the scene has played. */
+export function introCaption(emoji: string, caption: string, tapHint: boolean): string {
+  return `${emoji} ${tapHint && caption === 'watch the scene' ? 'tap the scene' : caption}`;
+}
+
 /** Scene caption — Missed Geo, not watch the scene / Remember Geo as a stale recap. */
 export function deckCaption(opts: {
   emoji: string;
@@ -131,6 +136,8 @@ export function deckCaption(opts: {
   quizTitle?: string;
   /** Replayed Rush miss — -graph, not Photo over that piece. */
   missAsked?: string;
+  /** The scene is tappable and has played once: say so instead of "watch". */
+  tapHint?: boolean;
 }): string {
   if (opts.missed) return `${opts.emoji} ${missedChromeName(opts.root, opts.missAsked)}`;
   const name = cleanName(opts.root);
@@ -139,7 +146,9 @@ export function deckCaption(opts: {
   if (opts.remembering) return name ? `${opts.emoji} Remember ${name}` : `${opts.emoji} Remember`;
   const asked = cleanName(opts.quizTitle);
   if (asked) return `${opts.emoji} ${asked}`;
-  if (opts.studying) return `${opts.emoji} watch the scene`;
+  if (opts.studying) {
+    return `${opts.emoji} ${opts.tapHint ? 'tap the scene' : 'watch the scene'}`;
+  }
   return `${opts.emoji} ${opts.mean} — ${opts.alt}`;
 }
 

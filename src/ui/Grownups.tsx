@@ -2,6 +2,7 @@ import { useWondralStore } from '../app/store';
 import { useShowUpgrade } from '../app/hooks';
 import { Button } from './components/Button';
 import { LegalLink } from './components/LegalLink';
+import { TESTED_LEGEND } from '../data/testedRoots';
 
 /**
  * The only in-app door to account, plan, and purchase. Reached from Home’s
@@ -27,6 +28,7 @@ export function Grownups() {
             ? 'The plan is next. Kids keep the free starter roots either way.'
             : 'Your learners and receipt are on the dashboard. Kids keep the free starter roots either way.'}
         </p>
+        <p className="ww-muted ww-test-legend">{TESTED_LEGEND}</p>
         {!signedIn ? <p>Sign in or create account</p> : null}
       </div>
       <div className="ww-row" style={{ flexWrap: 'wrap' }}>

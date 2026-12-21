@@ -5,8 +5,10 @@ import {
   bumpStreak,
   endedStreakPhrase,
   gradeForPct,
+  isStatsEmpty,
   levelForXp,
   liveStreakCount,
+  mergeGameStats,
   recordDailyComplete,
   recordDailyHit,
   recordRootLearned,
@@ -16,6 +18,7 @@ import {
   xpForRun,
   XP_PER_DAILY,
   XP_PER_ROOT,
+  type GameStats,
 } from './stats';
 
 describe('starsForPct / gradeForPct', () => {
@@ -244,5 +247,95 @@ describe('recordDailyComplete', () => {
     expect(next.streakCurrent).toBe(2);
     expect(next.lastDailyDay).toBe('2026-08-14');
     expect(next.xp).toBe(XP_PER_DAILY * 2);
+  });
+});
+
+function played(partial: Partial<GameStats>): GameStats {
+  return { ...EMPTY_STATS, ...partial };
+}
+
+describe('mergeGameStats', () => {
+  it('keeps the higher XP and best scores without adding the two devices together', () => {
+    const phone = played({
+      xp: 40,
+      totalStars: 6,
+      questionsAnswered: 10,
+      questionsCorrect: 9,
+      bestStars: 4,
+      bestPct: 90,
+      bestScore: 100,
+      runs: 2,
+    });
+    const tablet = played({
+      xp: 25,
+      totalStars: 9,
+      questionsAnswered: 4,
+      questionsCorrect: 4,
+      bestStars: 5,
+      bestPct: 100,
+      bestScore: 400,
+      runs: 3,
+    });
+    const merged = mergeGameStats(phone, tablet);
+    expect(merged.xp).toBe(40);
+    expect(merged.totalStars).toBe(9);
+    expect(merged.questionsAnswered).toBe(10);
+    expect(merged.questionsCorrect).toBe(9);
+    expect(merged.bestStars).toBe(5);
+    expect(merged.bestPct).toBe(100);
+    expect(merged.bestScore).toBe(400);
+    expect(merged.runs).toBe(3);
+    expect(mergeGameStats(tablet, phone)).toEqual(merged);
+  });
+
+  it('does not let a higher correct-count exceed the higher question-count', () => {
+    const merged = mergeGameStats(
+      played({ questionsAnswered: 4, questionsCorrect: 4 }),
+      played({ questionsAnswered: 10, questionsCorrect: 2 }),
+    );
+    expect(merged.questionsAnswered).toBe(10);
+    expect(merged.questionsCorrect).toBe(4);
+  });
+
+  it('follows the newer streak day and keeps the longest run', () => {
+    const older = played({
+      streakCurrent: 8,
+      streakLongest: 8,
+      lastActiveDay: '2026-12-10',
+      lastDailyDay: '2026-12-10',
+      xp: 80,
+    });
+    const newer = played({
+      streakCurrent: 2,
+      streakLongest: 2,
+      lastActiveDay: '2026-12-17',
+      lastDailyDay: '2026-12-16',
+      xp: 20,
+    });
+    const merged = mergeGameStats(older, newer);
+    expect(merged.streakCurrent).toBe(2);
+    expect(merged.streakLongest).toBe(8);
+    expect(merged.lastActiveDay).toBe('2026-12-17');
+    expect(merged.lastDailyDay).toBe('2026-12-16');
+    expect(merged.xp).toBe(80);
+    expect(mergeGameStats(newer, older)).toEqual(merged);
+  });
+
+  it('takes the longer same-day streak and does not double XP', () => {
+    const merged = mergeGameStats(
+      played({ xp: 30, streakCurrent: 4, streakLongest: 4, lastActiveDay: '2026-12-17' }),
+      played({ xp: 30, streakCurrent: 4, streakLongest: 9, lastActiveDay: '2026-12-17' }),
+    );
+    expect(merged.xp).toBe(30);
+    expect(merged.streakCurrent).toBe(4);
+    expect(merged.streakLongest).toBe(9);
+  });
+
+  it('treats an empty device as the other device’s stats', () => {
+    const full = played({ xp: 15, bestScore: 80, streakCurrent: 1, lastActiveDay: '2026-12-01' });
+    expect(mergeGameStats(EMPTY_STATS, full)).toEqual(mergeGameStats(full, EMPTY_STATS));
+    expect(mergeGameStats(EMPTY_STATS, full).xp).toBe(15);
+    expect(isStatsEmpty(EMPTY_STATS)).toBe(true);
+    expect(isStatsEmpty(full)).toBe(false);
   });
 });

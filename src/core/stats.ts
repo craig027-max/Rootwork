@@ -2,10 +2,12 @@
  * Gamification stats — pure, testable scoring + streak logic for Wondral Words.
  *
  * Kept free of I/O and `Date` so the rules are locked by unit tests
- * (`stats.test.ts`); the store injects the calendar day and persists the result
- * (localStorage today, Supabase later — mirrors how `progress` is handled). This
- * is what lights up the profile band (streak / stars / accuracy / level) with
- * real numbers instead of the design's placeholders.
+ * (`stats.test.ts`); the store injects the calendar day and persists the result.
+ * Signed-in play also syncs the same blob (`learnerStats.ts`). Merging two
+ * devices keeps the higher XP and best scores and the newer streak day — it
+ * never adds the two histories together. This is what lights up the profile
+ * band (streak / stars / accuracy / level) with real numbers instead of the
+ * design's placeholders.
  */
 
 export interface GameStats {
@@ -238,5 +240,114 @@ export function recordDailyComplete(stats: GameStats, input: { day: string }): G
     xp: stats.xp + XP_PER_DAILY,
     lastDailyDay: input.day,
     ...bumpStreak(stats, input.day),
+  };
+}
+
+const STAT_INT_MAX = 2_000_000_000;
+
+function clampCount(value: unknown): number {
+  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(Math.round(n), STAT_INT_MAX);
+}
+
+/** YYYY-MM-DD, or null. Lexicographic order matches calendar order. */
+export function isStatsDay(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+/**
+ * Fill missing fields and drop junk so an older local blob or a remote row
+ * can be merged without inventing progress.
+ */
+export function coerceGameStats(raw: Partial<GameStats> | null | undefined): GameStats {
+  const src = raw ?? {};
+  const questionsAnswered = clampCount(src.questionsAnswered);
+  const questionsCorrect = Math.min(questionsAnswered, clampCount(src.questionsCorrect));
+  const streakCurrent = clampCount(src.streakCurrent);
+  const lastActiveDay = isStatsDay(src.lastActiveDay) ? src.lastActiveDay : null;
+  const lastDailyDay = isStatsDay(src.lastDailyDay) ? src.lastDailyDay : null;
+  return {
+    xp: clampCount(src.xp),
+    totalStars: clampCount(src.totalStars),
+    questionsAnswered,
+    questionsCorrect,
+    bestStars: Math.min(5, clampCount(src.bestStars)),
+    bestPct: Math.min(100, clampCount(src.bestPct)),
+    bestScore: clampCount(src.bestScore),
+    runs: clampCount(src.runs),
+    streakCurrent,
+    streakLongest: Math.max(clampCount(src.streakLongest), streakCurrent),
+    lastActiveDay,
+    lastDailyDay,
+  };
+}
+
+/** No XP, scores, runs, or streak day. Safe to overwrite with free-play. */
+export function isStatsEmpty(stats: GameStats): boolean {
+  return statsEqual(stats, EMPTY_STATS);
+}
+
+export function statsEqual(a: GameStats, b: GameStats): boolean {
+  const left = coerceGameStats(a);
+  const right = coerceGameStats(b);
+  return (Object.keys(EMPTY_STATS) as (keyof GameStats)[]).every((key) => left[key] === right[key]);
+}
+
+function laterDay(a: string | null, b: string | null): string | null {
+  if (!a) return b;
+  if (!b) return a;
+  return a >= b ? a : b;
+}
+
+/**
+ * Reconcile two devices. Counters and bests keep the higher value (never the
+ * sum — a shared history must not be scored twice). The current streak follows
+ * the newer active day; the longest streak is kept either way.
+ */
+export function mergeGameStats(a: GameStats, b: GameStats): GameStats {
+  const left = coerceGameStats(a);
+  const right = coerceGameStats(b);
+  const questionsAnswered = Math.max(left.questionsAnswered, right.questionsAnswered);
+  const questionsCorrect = Math.min(
+    questionsAnswered,
+    Math.max(left.questionsCorrect, right.questionsCorrect),
+  );
+
+  let lastActiveDay: string | null;
+  let streakCurrent: number;
+  if (!left.lastActiveDay && !right.lastActiveDay) {
+    lastActiveDay = null;
+    streakCurrent = 0;
+  } else if (!right.lastActiveDay) {
+    lastActiveDay = left.lastActiveDay;
+    streakCurrent = left.streakCurrent;
+  } else if (!left.lastActiveDay) {
+    lastActiveDay = right.lastActiveDay;
+    streakCurrent = right.streakCurrent;
+  } else if (left.lastActiveDay === right.lastActiveDay) {
+    lastActiveDay = left.lastActiveDay;
+    streakCurrent = Math.max(left.streakCurrent, right.streakCurrent);
+  } else if (left.lastActiveDay > right.lastActiveDay) {
+    lastActiveDay = left.lastActiveDay;
+    streakCurrent = left.streakCurrent;
+  } else {
+    lastActiveDay = right.lastActiveDay;
+    streakCurrent = right.streakCurrent;
+  }
+
+  return {
+    xp: Math.max(left.xp, right.xp),
+    totalStars: Math.max(left.totalStars, right.totalStars),
+    questionsAnswered,
+    questionsCorrect,
+    bestStars: Math.max(left.bestStars, right.bestStars),
+    bestPct: Math.max(left.bestPct, right.bestPct),
+    bestScore: Math.max(left.bestScore, right.bestScore),
+    runs: Math.max(left.runs, right.runs),
+    streakCurrent,
+    streakLongest: Math.max(left.streakLongest, right.streakLongest, streakCurrent),
+    lastActiveDay,
+    lastDailyDay: laterDay(left.lastDailyDay, right.lastDailyDay),
   };
 }

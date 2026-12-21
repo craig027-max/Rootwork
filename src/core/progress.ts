@@ -301,6 +301,53 @@ function readPendingPushes(): PendingEntry[] {
   }
 }
 
+/**
+ * Point queued free-play retries at a new student. Lessons already queued for
+ * that student are left as they are — the free-play copy is dropped so a flush
+ * cannot write the same root twice.
+ */
+export function retargetFreePlayPending(studentId: string): void {
+  if (!studentId) return;
+  const all = readPendingPushes();
+  const kept = all.filter((entry) => entry.studentId === studentId);
+  const owned = new Set(kept.map((entry) => entry.lessonId));
+  const others = all.filter((entry) => entry.studentId !== null && entry.studentId !== studentId);
+  const moved = all
+    .filter((entry) => entry.studentId === null && !owned.has(entry.lessonId))
+    .map((entry) => ({ ...entry, studentId }));
+  writePendingPushes([...others, ...kept, ...moved]);
+}
+
+/**
+ * Give a brand-new student the free-play rows already stored for this parent
+ * (student_id null). No-op when the student already has any progress row, so a
+ * second pass cannot copy the same roots again or cover an existing profile.
+ */
+export async function adoptFreePlayProgress(
+  studentId: string,
+): Promise<'adopted' | 'skipped'> {
+  if (!hasSupabaseConfig || !studentId) return 'skipped';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'skipped';
+  const user = await getCurrentUser();
+  if (!user) return 'skipped';
+
+  const existing = await getProgress(studentId, user.id);
+  if (existing.length > 0) return 'skipped';
+
+  const { error } = await supabase
+    .from('lesson_progress')
+    .update({ student_id: studentId })
+    .eq('user_id', user.id)
+    .is('student_id', null);
+
+  if (error) {
+    if (error.code === '23505') return 'skipped';
+    throw error;
+  }
+  retargetFreePlayPending(studentId);
+  return 'adopted';
+}
+
 function writePendingPushes(entries: PendingEntry[]): void {
   if (typeof localStorage === 'undefined') return;
   try {

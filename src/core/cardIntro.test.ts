@@ -96,6 +96,30 @@ describe('a new card gives context before the questions', () => {
     expect(salt.lines.join(' ')).not.toContain('Salad');
   });
 
+  it('explains the root card in plain words, with prefix and suffix wording', () => {
+    const line2 = (name: string): string => {
+      const root = ROOTS.find((r) => r.root === name);
+      expect(root, name).toBeTruthy();
+      return rootIntroCopy(root!).lines[1] ?? '';
+    };
+    const root = 'This root is a piece of a word. It helps build bigger words. Watch the scene, then find words that use it.';
+    const prefix = 'This prefix is a piece that goes at the start of a word. It helps build bigger words. Watch the scene, then find words that use it.';
+    const suffix = 'This suffix is a piece that goes at the end of a word. It helps build bigger words. Watch the scene, then find words that use it.';
+    expect(line2('Geo')).toBe(root + ' Say it JEE-oh.');
+    expect(line2('Bio').startsWith(root)).toBe(true);
+    for (const name of ['Un', 'An-', 'Pre', 'Non', 'Vice']) {
+      expect(line2(name).startsWith(prefix), name).toBe(true);
+    }
+    for (const name of ['Able', 'Ous', 'Less', 'Ist', 'Ate']) {
+      expect(line2(name).startsWith(suffix), name).toBe(true);
+    }
+    for (const r of ROOTS) {
+      const text = rootIntroCopy(r).lines.join(' ');
+      expect(text, r.root).not.toMatch(/longer names|moving picture|sets its world/);
+      expect((rootIntroCopy(r).lines[1] ?? '').length, r.root).toBeGreaterThan(20);
+    }
+  });
+
   it('introduces Salary from a Browse search without the meaning', () => {
     const copy = wordIntroCopy({
       word: 'Salary',

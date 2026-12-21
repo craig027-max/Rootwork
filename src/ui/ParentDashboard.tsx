@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useWondralStore } from '../app/store';
 import { useShowUpgrade } from '../app/hooks';
+import { accessTerm, dashboardNotice } from '../core/accessTerm';
 import { isEntitlementActive, seatLimit } from '../core/entitlement';
 import { hydrateActiveStudent } from '../core/hydrate';
 import { getAllStudentProgress } from '../core/progress';
+import { paywallCarryOverLine } from '../core/paywallSummary';
 import { getLatestReceipt, type StoredReceipt } from '../core/receipts';
 import { pollLatestReceipt } from '../core/receiptWatch';
 import { AVATARS, DEFAULT_AVATAR } from '../data/avatars';
@@ -14,6 +16,8 @@ import { Chip } from './components/Chip';
 import { ReceiptPanel } from './ReceiptPanel';
 import { LegalLink } from './components/LegalLink';
 
+type InlineAction = { studentId: string; mode: 'rename' | 'remove' };
+
 /**
  * Parent dashboard — the roster of student profiles. Add / rename / remove
  * students and pick who is "learning as" right now (which namespaces progress).
@@ -22,6 +26,8 @@ import { LegalLink } from './components/LegalLink';
 export function ParentDashboard() {
   const students = useWondralStore((s) => s.students);
   const activeStudentId = useWondralStore((s) => s.activeStudentId);
+  const completedRootCount = useWondralStore((s) => s.completedRoots.size);
+  const stats = useWondralStore((s) => s.stats);
   const setActiveStudent = useWondralStore((s) => s.setActiveStudent);
   const addStudent = useWondralStore((s) => s.addStudent);
   const renameStudent = useWondralStore((s) => s.renameStudent);
@@ -36,14 +42,29 @@ export function ParentDashboard() {
   const openAuth = useWondralStore((s) => s.openAuth);
   const showUpgrade = useShowUpgrade();
   const unlocked = isEntitlementActive(entitlement) || checkoutNotice === 'unlocked';
-  const [receipt, setReceipt] = useState<StoredReceipt | null>(null);
-  const [receiptError, setReceiptError] = useState(false);
-  const [receiptAttempt, setReceiptAttempt] = useState(0);
   const purchaseReturn =
     checkoutNotice === 'unlocking' ||
     checkoutNotice === 'unlocked' ||
     checkoutNotice === 'pending' ||
     checkoutNotice === 'needs-sign-in';
+  const notice = dashboardNotice({
+    unlocked,
+    purchaseReturn,
+    hasStudents: students.length > 0,
+    alreadyUnlocked: purchaseLookup === 'unlocked',
+    term: accessTerm(entitlement),
+  });
+  const carryOver =
+    students.length === 0
+      ? paywallCarryOverLine({
+          completedRootCount,
+          xp: stats.xp,
+          streakCurrent: stats.streakCurrent,
+        })
+      : null;
+  const [receipt, setReceipt] = useState<StoredReceipt | null>(null);
+  const [receiptError, setReceiptError] = useState(false);
+  const [receiptAttempt, setReceiptAttempt] = useState(0);
 
   // New purchases are one student. A stored row can still carry more seats
   // (an older multi grant). At the cap the add form is replaced by a notice.
@@ -55,6 +76,13 @@ export function ParentDashboard() {
   const [avatar, setAvatar] = useState<string>(DEFAULT_AVATAR);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [inline, setInline] = useState<InlineAction | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [inlineBusy, setInlineBusy] = useState(false);
+  const [inlineError, setInlineError] = useState<string | null>(null);
+  const renameInputRef = useRef<HTMLInputElement>(null);
+  const addStudentId = useId();
 
   useEffect(() => {
     if (!authUser || authUser.isAnonymous) return;
@@ -101,6 +129,30 @@ export function ParentDashboard() {
     };
   }, [students.length]);
 
+  useEffect(() => {
+    if (inline?.mode !== 'rename') return;
+    const input = renameInputRef.current;
+    input?.focus();
+    input?.select();
+  }, [inline?.studentId, inline?.mode]);
+
+  function closeInline() {
+    setInline(null);
+    setInlineError(null);
+    setRenameDraft('');
+  }
+
+  function beginRename(id: string, current: string) {
+    setInline({ studentId: id, mode: 'rename' });
+    setRenameDraft(current);
+    setInlineError(null);
+  }
+
+  function beginRemove(id: string) {
+    setInline({ studentId: id, mode: 'remove' });
+    setInlineError(null);
+  }
+
   async function add() {
     const name = nickname.trim();
     if (!name) return;
@@ -125,29 +177,43 @@ export function ParentDashboard() {
     setView('home');
   }
 
-  async function rename(id: string, current: string) {
-    const next = window.prompt('Rename student', current);
-    if (next && next.trim() && next.trim() !== current) {
-      try {
-        await renameStudent(id, next.trim());
-      } catch {
-        /* ignore */
-      }
+  async function saveRename(id: string, original: string) {
+    const next = renameDraft.trim();
+    if (!next) {
+      setInlineError('Enter a nickname.');
+      return;
+    }
+    if (next === original) {
+      closeInline();
+      return;
+    }
+    setInlineBusy(true);
+    setInlineError(null);
+    try {
+      await renameStudent(id, next);
+      closeInline();
+    } catch (err) {
+      setInlineError((err as Error).message || 'Could not rename student.');
+    } finally {
+      setInlineBusy(false);
     }
   }
 
-  async function remove(id: string, name: string) {
-    if (window.confirm(`Remove ${name}? Their progress will be deleted.`)) {
-      try {
-        await removeStudent(id);
-      } catch {
-        /* ignore */
-      }
+  async function confirmRemoveStudent(id: string) {
+    setInlineBusy(true);
+    setInlineError(null);
+    try {
+      await removeStudent(id);
+      closeInline();
+    } catch (err) {
+      setInlineError((err as Error).message || 'Could not remove student.');
+    } finally {
+      setInlineBusy(false);
     }
   }
 
   return (
-    <div className="ww-stack" style={{ maxWidth: 760, margin: '0 auto' }}>
+    <div className="ww-stack ww-parent-dashboard" style={{ maxWidth: 760, margin: '0 auto' }}>
       <div>
         <p className="ww-eyebrow">Parent dashboard</p>
         <h1 className="text-gradient-hero">Your learners</h1>
@@ -174,8 +240,18 @@ export function ParentDashboard() {
         </Card>
       ) : null}
 
+      {notice ? (
+        <div className="ww-notice" data-screen={notice.screen} role="status">
+          {notice.text}
+        </div>
+      ) : null}
+
       {receipt ? (
-        <ReceiptPanel row={receipt} onSaved={setReceipt} />
+        <ReceiptPanel
+          row={receipt}
+          onSaved={setReceipt}
+          learners={students.map((stu) => ({ id: stu.id, name: stu.nickname }))}
+        />
       ) : purchaseReturn || receiptError ? (
         <Card className="ww-stack" data-screen="receipt-pending">
           <div>
@@ -193,58 +269,134 @@ export function ParentDashboard() {
         </Card>
       ) : null}
 
-      {students.length === 0 ? (
-        <div className="ww-notice" data-screen={unlocked ? 'unlocked' : 'learners-empty'} role="status">
-          {unlocked
-            ? purchaseLookup === 'unlocked'
-              ? 'This account is already unlocked. Add the one student on this plan, then start learning.'
-              : 'You’re unlocked. Add the one student on this plan, then start learning.'
-            : 'No students yet. Add your first learner below to start tracking their progress.'}
-        </div>
-      ) : unlocked ? (
-        <div className="ww-notice" data-screen="unlocked" role="status">
-          You’re unlocked. Tap Start to open every root for this student.
-        </div>
-      ) : null}
       {students.length > 0 ? (
         <div className="ww-stack">
-          {students.map((stu) => (
-            <Card key={stu.id} className="ww-row" style={{ justifyContent: 'space-between' }}>
-              <div className="ww-row">
-                <span aria-hidden="true" style={{ fontSize: 28 }}>
-                  {stu.avatar}
-                </span>
-                <div>
-                  <strong style={{ fontFamily: 'var(--font-display)' }}>{stu.nickname}</strong>
-                  <div className="ww-lock">{counts[stu.id] ?? 0} roots learned</div>
+          {students.map((stu) => {
+            const renameFieldId = `${addStudentId}-rename-${stu.id}`;
+            const removeTitleId = `${addStudentId}-remove-title-${stu.id}`;
+            const isInline = inline?.studentId === stu.id;
+            return (
+              <Card key={stu.id} className="ww-student-card ww-stack" data-student-card={stu.id}>
+                <div className="ww-student-card__main">
+                  <div className="ww-row ww-student-card__identity">
+                    <span className="ww-student-avatar" aria-hidden="true">
+                      {stu.avatar}
+                    </span>
+                    <div>
+                      <strong className="ww-student-name">{stu.nickname}</strong>
+                      <div className="ww-lock">{counts[stu.id] ?? 0} roots learned</div>
+                    </div>
+                    {activeStudentId === stu.id ? (
+                      <Badge variant="solid" jewel="jade">
+                        Learning as
+                      </Badge>
+                    ) : null}
+                  </div>
                 </div>
-                {activeStudentId === stu.id ? (
-                  <Badge variant="solid" jewel="jade">
-                    Learning as
-                  </Badge>
-                ) : null}
-              </div>
-              <div className="ww-row">
-                <Button size="sm" onClick={() => startLearning(stu.id)}>
-                  Start
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void rename(stu.id, stu.nickname)}
-                >
-                  Rename
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void remove(stu.id, stu.nickname)}
-                >
-                  Remove
-                </Button>
-              </div>
-            </Card>
-          ))}
+
+                {isInline && inline.mode === 'rename' ? (
+                  <form
+                    className="ww-student-inline ww-stack"
+                    data-inline="rename"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void saveRename(stu.id, stu.nickname);
+                    }}
+                  >
+                    <label className="ww-sr" htmlFor={renameFieldId}>
+                      Rename {stu.nickname}
+                    </label>
+                    <input
+                      ref={renameInputRef}
+                      id={renameFieldId}
+                      className="ww-input"
+                      value={renameDraft}
+                      maxLength={30}
+                      disabled={inlineBusy}
+                      onChange={(e) => setRenameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          e.preventDefault();
+                          closeInline();
+                        }
+                      }}
+                    />
+                    {inlineError ? (
+                      <div className="ww-notice is-error" role="alert">
+                        {inlineError}
+                      </div>
+                    ) : null}
+                    <div className="ww-student-card__actions">
+                      <Button type="submit" disabled={inlineBusy || !renameDraft.trim()}>
+                        {inlineBusy ? 'Saving…' : 'Save'}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        disabled={inlineBusy}
+                        onClick={closeInline}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </form>
+                ) : isInline && inline.mode === 'remove' ? (
+                  <div
+                    className="ww-student-inline ww-stack"
+                    data-inline="remove"
+                    role="alertdialog"
+                    aria-labelledby={removeTitleId}
+                  >
+                    <p id={removeTitleId}>
+                      Remove {stu.nickname}? Their progress will be deleted.
+                    </p>
+                    {inlineError ? (
+                      <div className="ww-notice is-error" role="alert">
+                        {inlineError}
+                      </div>
+                    ) : null}
+                    <div className="ww-student-card__actions">
+                      <Button
+                        type="button"
+                        disabled={inlineBusy}
+                        onClick={() => void confirmRemoveStudent(stu.id)}
+                      >
+                        {inlineBusy ? 'Removing…' : 'Confirm remove'}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        disabled={inlineBusy}
+                        onClick={closeInline}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="ww-student-card__actions">
+                    <Button size="sm" onClick={() => startLearning(stu.id)}>
+                      Start
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => beginRename(stu.id, stu.nickname)}
+                    >
+                      Rename
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => beginRemove(stu.id)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                )}
+              </Card>
+            );
+          })}
         </div>
       ) : null}
 
@@ -258,34 +410,48 @@ export function ParentDashboard() {
           </div>
         </Card>
       ) : (
-        <Card className="ww-stack">
+        <Card className="ww-stack ww-parent-add" data-screen="parent-add-student">
           <p className="ww-eyebrow">Add a student</p>
+          {carryOver ? (
+            <div className="ww-notice" role="status" data-callout="free-play-carry">
+              {carryOver}
+            </div>
+          ) : null}
           {error ? (
             <div className="ww-notice is-error" role="alert">
               {error}
             </div>
           ) : null}
-          <label className="ww-sr" htmlFor="ww-student-nick">
-            Nickname
-          </label>
-          <input
-            id="ww-student-nick"
-            className="ww-input"
-            placeholder="Nickname"
-            value={nickname}
-            maxLength={30}
-            onChange={(e) => setNickname(e.target.value)}
-          />
-          <div className="ww-row">
-            {AVATARS.map((a) => (
-              <Chip key={a} selected={avatar === a} onClick={() => setAvatar(a)}>
-                {a}
-              </Chip>
-            ))}
-          </div>
-          <Button disabled={busy || !nickname.trim()} onClick={() => void add()}>
-            {busy ? 'Adding…' : 'Add student'}
-          </Button>
+          <form
+            className="ww-stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void add();
+            }}
+          >
+            <label className="ww-sr" htmlFor="ww-student-nick">
+              Nickname
+            </label>
+            <input
+              id="ww-student-nick"
+              className="ww-input"
+              placeholder="Nickname"
+              value={nickname}
+              maxLength={30}
+              disabled={busy}
+              onChange={(e) => setNickname(e.target.value)}
+            />
+            <div className="ww-row ww-parent-add__avatars">
+              {AVATARS.map((a) => (
+                <Chip key={a} selected={avatar === a} onClick={() => setAvatar(a)}>
+                  {a}
+                </Chip>
+              ))}
+            </div>
+            <Button type="submit" disabled={busy || !nickname.trim()}>
+              {busy ? 'Adding…' : 'Add student'}
+            </Button>
+          </form>
         </Card>
       )}
 

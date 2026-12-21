@@ -24,6 +24,20 @@ describe('scene registry', () => {
     expect(missing).toEqual([]);
   });
 
+  it('gives no two roots the same chip emoji, and never the grown-ups acorn', () => {
+    const norm = (e: string): string => e.replace(/\uFE0F/g, '');
+    const byEmoji = new Map<string, string[]>();
+    for (const r of ROOTS) {
+      const e = SCENE_EMOJI[sceneForRoot(r)];
+      expect(e, r.root + ' emoji').toBeTruthy();
+      const k = norm(e ?? '');
+      byEmoji.set(k, [...(byEmoji.get(k) ?? []), r.root]);
+    }
+    const shared = [...byEmoji.entries()].filter(([, roots]) => roots.length > 1);
+    expect(shared).toEqual([]);
+    expect(byEmoji.has('🌰')).toBe(false);
+  });
+
   it('has an emoji for every registered scene', () => {
     const missing = Object.keys(SCENES).filter((k) => !SCENE_EMOJI[k]);
     expect(missing).toEqual([]);

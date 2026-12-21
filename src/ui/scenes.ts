@@ -676,6 +676,71 @@ import { fin } from './sceneFin';
 import { lev } from './sceneLev';
 import { stat } from './sceneStat';
 import { osteo } from './sceneOsteo';
+import { odont } from './sceneOdont';
+import { dign } from './sceneDign';
+import { dol } from './sceneDol';
+import { dub } from './sceneDub';
+import { dulc } from './sceneDulc';
+import { fulg } from './sceneFulg';
+import { hap } from './sceneHap';
+import { joc } from './sceneJoc';
+import { lav } from './sceneLav';
+import { lud } from './sceneLud';
+import { moll } from './sceneMoll';
+import { oner } from './sceneOner';
+import { palp } from './scenePalp';
+import { par } from './scenePar';
+import { pau } from './scenePau';
+import { quie } from './sceneQuie';
+import { rami } from './sceneRami';
+import { rub } from './sceneRub';
+import { sag } from './sceneSag';
+import { salv } from './sceneSalv';
+import { sua } from './sceneSua';
+import { summ } from './sceneSumm';
+import { tac } from './sceneTac';
+import { ult } from './sceneUlt';
+import { ut } from './sceneUt';
+import { verd } from './sceneVerd';
+import { vil } from './sceneVil';
+import { ard } from './sceneArd';
+import { burs } from './sceneBurs';
+import { pec } from './scenePec';
+import { acer } from './sceneAcer';
+import { ferv } from './sceneFerv';
+import { lumin } from './sceneLumin';
+import { nil } from './sceneNull';
+import { put } from './scenePut';
+import { rog } from './sceneRog';
+import { noc } from './sceneNoc';
+import { eu } from './sceneEu';
+import { dys } from './sceneDys';
+import { xeno } from './sceneXeno';
+import { pyr } from './scenePyr';
+import { necro } from './sceneNecro';
+import { onym } from './sceneOnym';
+import { cata } from './sceneCata';
+import { pseudo } from './scenePseudo';
+import { ichthy } from './sceneIchthy';
+import { sesqui } from './sceneSesqui';
+import { chthon } from './sceneChthon';
+import { phren } from './scenePhren';
+import { gloss } from './sceneGloss';
+import { thanato } from './sceneThanato';
+import { caco } from './sceneCaco';
+import { calli } from './sceneCalli';
+import { pan } from './scenePan';
+import { proto } from './sceneProto';
+import { mnem } from './sceneMnem';
+import { cephal } from './sceneCephal';
+import { hetero } from './sceneHetero';
+import { sangu } from './sceneSangu';
+import { agog } from './sceneAgog';
+import { ptero } from './scenePtero';
+import { fatu } from './sceneFatu';
+import { nihil } from './sceneNihil';
+import { torp } from './sceneTorp';
+import { viru } from './sceneViru';
 import {
   back,
   beside,
@@ -1898,6 +1963,71 @@ export const SCENES: Record<string, SceneFn> = {
   lev,
   stat,
   osteo,
+  odont,
+  dign,
+  dol,
+  dub,
+  dulc,
+  fulg,
+  hap,
+  joc,
+  lav,
+  lud,
+  moll,
+  oner,
+  palp,
+  par,
+  pau,
+  quie,
+  rami,
+  rub,
+  sag,
+  salv,
+  sua,
+  summ,
+  tac,
+  ult,
+  ut,
+  verd,
+  vil,
+  ard,
+  burs,
+  pec,
+  acer,
+  ferv,
+  lumin,
+  nil,
+  put,
+  rog,
+  noc,
+  eu,
+  dys,
+  xeno,
+  pyr,
+  necro,
+  onym,
+  cata,
+  pseudo,
+  ichthy,
+  sesqui,
+  chthon,
+  phren,
+  gloss,
+  thanato,
+  caco,
+  calli,
+  pan,
+  proto,
+  mnem,
+  cephal,
+  hetero,
+  sangu,
+  agog,
+  ptero,
+  fatu,
+  nihil,
+  torp,
+  viru,
   dna,
   globe,
   light,
@@ -2229,7 +2359,7 @@ export const SCENES: Record<string, SceneFn> = {
 /** Emoji used on the deck strip + scene caption, keyed by scene name. */
 export const SCENE_EMOJI: Record<string, string> = {
   bio: '🌱',
-  aqua: '🐠',
+  aqua: '💧',
   photo: '📷',
   therm: '🌡️',
   geo: '🌎',
@@ -2248,7 +2378,7 @@ export const SCENE_EMOJI: Record<string, string> = {
   ped: '👣',
   pre: '⏰',
   re: '🔄',
-  anim: '🐣',
+  anim: '🧬',
   dec: '🔟',
   flor: '🌸',
   avi: '🪶',
@@ -2258,7 +2388,7 @@ export const SCENE_EMOJI: Record<string, string> = {
   rupt: '🌋',
   manu: '✋',
   equ: '⚖️',
-  min: '🔍',
+  min: '🔎',
   dis: '🔌',
   mis: '🎯',
   co: '🤝',
@@ -2267,13 +2397,13 @@ export const SCENE_EMOJI: Record<string, string> = {
   super: '🦸',
   semi: '🌗',
   anti: '🛡️',
-  form: '⭐',
+  form: '🔷',
   fort: '🏰',
   circum: '⭕',
   contra: '↔️',
-  fract: '🧊',
-  sect: '🍊',
-  quad: '🐕',
+  fract: '💥',
+  sect: '🔪',
+  quad: '4️⃣',
   pent: '⭐',
   hex: '🐝',
   sept: '🌈',
@@ -2285,7 +2415,7 @@ export const SCENE_EMOJI: Record<string, string> = {
   prim: '🥇',
   post: '🌦️',
   herb: '🐇',
-  chlor: '🍃',
+  chlor: '🟩',
   dendr: '🌳',
   vor: '🐟',
   saur: '🦕',
@@ -2298,24 +2428,24 @@ export const SCENE_EMOJI: Record<string, string> = {
   aur: '👂',
   lingu: '👅',
   gust: '🍦',
-  capit: '👑',
+  capit: '🗿',
   cerebr: '🧠',
   dent: '🦷',
   brachi: '💪',
-  gastr: '🍽️',
+  gastr: '🥣',
   pulmo: '🫁',
   pod: '🦶',
   dom: '🏡',
   famil: '👪',
   frater: '👬',
   sen: '👴',
-  juven: '🐣',
+  juven: '🧒',
   ami: '☂️',
   pac: '🕊️',
   doc: '🧑‍🏫',
   schol: '🏫',
   via: '🛣️',
-  medi: '⚖️',
+  medi: '◐',
   san: '🌷',
   can: '🐶',
   fel: '🐈',
@@ -2334,7 +2464,7 @@ export const SCENE_EMOJI: Record<string, string> = {
   gran: '🌾',
   mel: '🍯',
   ole: '🫒',
-  sacchar: '🧂',
+  sacchar: '🍬',
   flam: '🔥',
   fum: '🚂',
   cand: '🕯️',
@@ -2342,28 +2472,28 @@ export const SCENE_EMOJI: Record<string, string> = {
   bib: '🥤',
   tex: '🧶',
   fil: '🕸️',
-  lin: '🌸',
+  lin: '🧣',
   vest: '👕',
   plic: '📄',
   cinct: '👖',
   strict: '🪢',
   tect: '🍃',
-  punct: '🎈',
+  punct: '📌',
   acu: '🪡',
-  lig: '🎁',
+  lig: '🔗',
   nod: '🧵',
   mont: '🏔️',
   insul: '🏝️',
   sylv: '🌲',
-  agr: '🌾',
+  agr: '🚜',
   glac: '🧊',
   gel: '🍨',
   cav: '🦇',
   riv: '🏞️',
   und: '🌊',
-  plan: '📏',
+  plan: '⬜',
   scend: '🧗',
-  cumul: '☁️',
+  cumul: '⛰️',
   curr: '🦊',
   ambul: '🚶',
   sult: '🐸',
@@ -2376,15 +2506,15 @@ export const SCENE_EMOJI: Record<string, string> = {
   sed: '🪑',
   cub: '🐣',
   clin: '🌻',
-  aug: '🌱',
+  aug: '📈',
   long: '🐕',
-  brev: '✏️',
+  brev: '🤏',
   celer: '☄️',
   tard: '🐌',
   grav: '🏋️',
   journ: '🌅',
-  dur: '🌳',
-  termin: '🚂',
+  dur: '⏳',
+  termin: '🚧',
   plen: '🪣',
   matur: '🍅',
   merid: '☀️',
@@ -2400,12 +2530,12 @@ export const SCENE_EMOJI: Record<string, string> = {
   mut: '🦋',
   clar: '🪟',
   clam: '📣',
-  liber: '🕊️',
+  liber: '🗽',
   serv: '🍽️',
   reg: '👑',
   sat: '🥟',
-  grat: '☂️',
-  vol: '🌼',
+  grat: '🙏',
+  vol: '🌠',
   tim: '🐭',
   ira: '🫖',
   celebr: '🏅',
@@ -2413,11 +2543,11 @@ export const SCENE_EMOJI: Record<string, string> = {
   leg: '📜',
   ord: '📶',
   narr: '📖',
-  fab: '🏰',
+  fab: '📚',
   laud: '👏',
-  plor: '🍦',
+  plor: '😢',
   quer: '🔦',
-  nunci: '🕊',
+  nunci: '📨',
   salut: '👋',
   simil: '🧤',
   scal: '🪜',
@@ -2428,16 +2558,16 @@ export const SCENE_EMOJI: Record<string, string> = {
   abPre: '🎈',
   adPre: '🧲',
   dePre: '🛷',
-  exPre: '🐣',
+  exPre: '📤',
   inPre: '🖼️',
   unPre: '🤖',
   nonPre: '🐹',
-  proPre: '🚀',
+  proPre: '➡️',
   antePre: '🚪',
-  enPre: '🫙',
-  overPre: '🥤',
+  enPre: '📥',
+  overPre: '🫗',
   forePre: '🔭',
-  midPre: '🪢',
+  midPre: '🔵',
   underPre: '⚓',
   ablePre: '🛩️',
   ousPre: '🍿',
@@ -2592,7 +2722,7 @@ export const SCENE_EMOJI: Record<string, string> = {
   corp: '🐳',
   sanct: '🛖',
   tort: '🌪️',
-  nat: '🪹',
+  nat: '🫏',
   pug: '🐏',
   ven: '🏕️',
   cede: '🏖️',
@@ -2603,6 +2733,71 @@ export const SCENE_EMOJI: Record<string, string> = {
   lev: '🛗',
   stat: '🦩',
   osteo: '⛏️',
+  odont: '🐊',
+  dign: '🪭',
+  dol: '🧸',
+  dub: '🙀',
+  dulc: '🎵',
+  fulg: '🌟',
+  hap: '🍀',
+  joc: '🃏',
+  lav: '🦝',
+  lud: '🦦',
+  moll: '🦔',
+  oner: '🐪',
+  palp: '💞',
+  par: '👯',
+  pau: '🐿️',
+  quie: '🦗',
+  rami: '🪸',
+  rub: '🍓',
+  sag: '🐘',
+  salv: '🙌',
+  sua: '🫴',
+  summ: '🎄',
+  tac: '🦥',
+  ult: '🍁',
+  ut: '🐦‍⬛',
+  verd: '☘️',
+  vil: '🦨',
+  ard: '⚒️',
+  burs: '🦘',
+  pec: '💰',
+  acer: '🍋',
+  ferv: '♨️',
+  lumin: '🪼',
+  nil: '🎣',
+  put: '🧐',
+  rog: '🦭',
+  noc: '🍄',
+  eu: '😌',
+  dys: '🪫',
+  xeno: '🐻‍❄️',
+  pyr: '🎇',
+  necro: '🦫',
+  onym: '📛',
+  cata: '💦',
+  pseudo: '🫥',
+  ichthy: '🦈',
+  sesqui: '🧀',
+  chthon: '🪱',
+  phren: '🛌',
+  gloss: '👄',
+  thanato: '🌨️',
+  caco: '🐓',
+  calli: '🪩',
+  pan: '🧑‍🤝‍🧑',
+  proto: '🔰',
+  mnem: '🔖',
+  cephal: '🦤',
+  hetero: '🪅',
+  sangu: '🪹',
+  agog: '🐺',
+  ptero: '🦖',
+  fatu: '🥴',
+  nihil: '🏜️',
+  torp: '🐨',
+  viru: '🤧',
   dna: '🧬',
   globe: '🌍',
   light: '☀️',
