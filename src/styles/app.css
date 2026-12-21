@@ -4350,6 +4350,43 @@ button.ww-schip:focus-visible {
 }
 
 
+/* Parent dashboard — student roster + inline rename/remove */
+.ww-parent-dashboard .ww-student-card {
+  gap: var(--space-3);
+}
+.ww-student-card__main {
+  width: 100%;
+}
+.ww-student-card__identity {
+  flex-wrap: wrap;
+}
+.ww-student-avatar {
+  font-size: 28px;
+  line-height: 1;
+}
+.ww-student-name {
+  font-family: var(--font-display);
+}
+.ww-student-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+.ww-student-inline {
+  width: 100%;
+}
+.ww-parent-add__avatars {
+  flex-wrap: wrap;
+}
+.ww-parent-dashboard .ww-input {
+  min-height: 44px;
+}
+.ww-parent-dashboard .ww-student-card__actions .btn {
+  min-height: 44px;
+}
+
 /* Shared how-to note on a new root card: collapsed by default. */
 .ww-how {
   margin-top: 6px;
