@@ -265,6 +265,7 @@ describe('test-mode parent purchase', () => {
       source: 'stripe',
       stripe_payment_intent_id: 'pi_test_1',
     });
+    expect(ent?.granted_at).toBe(new Date(CREATED * 1000).toISOString());
     const granted = Date.parse(String(ent?.granted_at));
     const expires = Date.parse(String(ent?.expires_at));
     expect(expires - granted).toBeGreaterThan(360 * 24 * 60 * 60 * 1000);
