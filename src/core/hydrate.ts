@@ -1,4 +1,4 @@
-import { useWondralStore } from '../app/store';
+import { restorePersistedAuthIntent, useWondralStore } from '../app/store';
 import { ROOTS, isRootOpenable, moduleIdOfRoot, resumeRootId, rootId } from '../data/roots';
 import { getCurrentUser, getSession, onAuthStateChange, signInAnonymously } from './auth';
 import {
@@ -59,6 +59,9 @@ export async function bootstrapProgress(): Promise<void> {
 
   onAuthStateChange((event, session) => {
     useWondralStore.getState().applyAuthUser(session?.user ?? null);
+    if (session?.user && !session.user.is_anonymous) {
+      restorePersistedAuthIntent();
+    }
 
     if (event === 'PASSWORD_RECOVERY') {
       useWondralStore.getState().beginPasswordRecovery();
@@ -110,6 +113,7 @@ async function loadProfileIntoStore(userId?: string): Promise<void> {
   try {
     const id = userId ?? (await getCurrentUser())?.id;
     if (!id) return;
+    restorePersistedAuthIntent();
     const profile = await getProfile(id);
     const store = useWondralStore.getState();
     store.setProfile(profile);
