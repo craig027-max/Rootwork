@@ -2,6 +2,12 @@ import { create } from 'zustand';
 import type { User } from '@supabase/supabase-js';
 import { initialView } from './routes';
 import { isRootOpenable, moduleIdOfRoot, ROOTS } from '../data/roots';
+import {
+  clearAuthIntent,
+  consumeAuthIntent,
+  readAuthIntent,
+  saveAuthIntent,
+} from '../core/authIntentStorage';
 import { signOut as libSignOut } from '../core/auth';
 import { resolveEntryView, resumeUpgrade, type EntryState } from '../core/consentGate';
 import { canAddStudent, gateEntitled, isEntitlementActive } from '../core/entitlement';
@@ -184,8 +190,13 @@ function readPendingUpgrade(): boolean {
 function writePendingUpgrade(on: boolean): void {
   try {
     if (!globalThis.sessionStorage) return;
-    if (on) sessionStorage.setItem(PENDING_UPGRADE_KEY, '1');
-    else sessionStorage.removeItem(PENDING_UPGRADE_KEY);
+    if (on) {
+      sessionStorage.setItem(PENDING_UPGRADE_KEY, '1');
+      saveAuthIntent('upgrade');
+    } else {
+      sessionStorage.removeItem(PENDING_UPGRADE_KEY);
+      clearAuthIntent();
+    }
   } catch {
     // private mode / blocked storage
   }
@@ -210,6 +221,27 @@ export const PENDING_RESTORE_KEY = 'wondral:pendingRestore:v1';
  * Home, the logo, and sign-out drop it.
  */
 export const PENDING_REDEEM_KEY = 'wondral:pendingRedeem:v1';
+
+/** Non-PII: the grown-up was redeeming before sign-in (code may be gone after email confirm). */
+export const PENDING_REDEEM_INTENT_KEY = 'wondral:pendingRedeemIntent:v1';
+
+function readPendingRedeemIntent(): boolean {
+  try {
+    return globalThis.sessionStorage?.getItem(PENDING_REDEEM_INTENT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writePendingRedeemIntent(on: boolean): void {
+  try {
+    if (!globalThis.sessionStorage) return;
+    if (on) sessionStorage.setItem(PENDING_REDEEM_INTENT_KEY, '1');
+    else sessionStorage.removeItem(PENDING_REDEEM_INTENT_KEY);
+  } catch {
+    // private mode / blocked storage
+  }
+}
 
 function readPendingRedeem(): { code: string; email: string } | null {
   try {
@@ -249,8 +281,13 @@ function readPendingRestore(): boolean {
 function writePendingRestore(on: boolean): void {
   try {
     if (!globalThis.sessionStorage) return;
-    if (on) sessionStorage.setItem(PENDING_RESTORE_KEY, '1');
-    else sessionStorage.removeItem(PENDING_RESTORE_KEY);
+    if (on) {
+      sessionStorage.setItem(PENDING_RESTORE_KEY, '1');
+      saveAuthIntent('restore');
+    } else {
+      sessionStorage.removeItem(PENDING_RESTORE_KEY);
+      clearAuthIntent();
+    }
   } catch {
     // private mode / blocked storage
   }
@@ -474,6 +511,8 @@ interface WondralStore {
   /** The code and order email typed on /redeem while signed out. Survive sign-in and consent. */
   pendingRedeemCode: string | null;
   pendingRedeemEmail: string | null;
+  /** Non-PII: return to /redeem after account email confirm when code/email were lost. */
+  pendingRedeemIntent: boolean;
   holdRedeem: (code: string, email?: string) => void;
   /** The token from an emailed /redeem?confirm= link. In memory only; the page uses it once. */
   confirmToken: string | null;
@@ -601,6 +640,8 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       writePendingCheckout(false);
       writePendingRestore(false);
       writePendingRedeem(null);
+      writePendingRedeemIntent(false);
+      clearAuthIntent();
     }
     set({
       view: v,
@@ -611,6 +652,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       pendingRestore: v === 'home' ? false : s.pendingRestore,
       pendingRedeemCode: v === 'home' ? null : s.pendingRedeemCode,
       pendingRedeemEmail: v === 'home' ? null : s.pendingRedeemEmail,
+      pendingRedeemIntent: v === 'home' ? false : s.pendingRedeemIntent,
       purchaseLookup: v === 'home' ? null : s.purchaseLookup,
       authIntent: v === 'auth' ? s.authIntent : 'sign-in',
     });
@@ -665,29 +707,44 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
   },
   clearPendingRestore: () => {
     writePendingRestore(false);
+    clearAuthIntent();
     set({ pendingRestore: false });
   },
   purchaseLookup: null,
   setPurchaseLookup: (result) => set({ purchaseLookup: result }),
   pendingRedeemCode: readPendingRedeem()?.code || null,
   pendingRedeemEmail: readPendingRedeem()?.email || null,
+  pendingRedeemIntent: readPendingRedeemIntent(),
   confirmToken: null,
   setConfirmToken: (token) => set({ confirmToken: token }),
   holdRedeem: (code, email = '') => {
     const held = { code: code.trim().slice(0, 64), email: email.trim().slice(0, 254) };
     writePendingRedeem(held);
-    set({ pendingRedeemCode: held.code || null, pendingRedeemEmail: held.email || null });
+    writePendingRedeemIntent(true);
+    saveAuthIntent('redeem');
+    set({
+      pendingRedeemCode: held.code || null,
+      pendingRedeemEmail: held.email || null,
+      pendingRedeemIntent: true,
+    });
   },
   clearPendingRedeem: () => {
     writePendingRedeem(null);
-    set({ pendingRedeemCode: null, pendingRedeemEmail: null });
+    writePendingRedeemIntent(false);
+    clearAuthIntent();
+    set({ pendingRedeemCode: null, pendingRedeemEmail: null, pendingRedeemIntent: false });
   },
   resumePendingRedeem: () => {
     const s = get();
-    if (!(s.pendingRedeemCode || s.pendingRedeemEmail) || s.authStatus !== 'authenticated') return false;
+    if (
+      !(s.pendingRedeemCode || s.pendingRedeemEmail || s.pendingRedeemIntent) ||
+      s.authStatus !== 'authenticated'
+    )
+      return false;
     if (s.view === 'privacy' || s.view === 'terms' || s.view === 'support') return false;
     // A code is redeemed by a consented parent account. Consent comes first.
     get().setView(s.profile?.role === 'parent' ? 'redeem' : 'consent');
+    clearAuthIntent();
     return true;
   },
   pendingUpgrade: readPendingUpgrade(),
@@ -710,6 +767,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     if (step.kind === 'idle' || step.kind === 'wait') return false;
     if (step.kind === 'done') {
       writePendingUpgrade(false);
+      clearAuthIntent();
       set({ pendingUpgrade: false });
       const view = get().view;
       if (view === 'auth' || view === 'consent') get().setView('home');
@@ -717,6 +775,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     }
     if (step.kind === 'plan') {
       writePendingUpgrade(false);
+      clearAuthIntent();
       set({ pendingUpgrade: false });
       get().setView('paywall');
       return true;
@@ -727,6 +786,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
   clearPendingUpgrade: () => {
     writePendingUpgrade(false);
     writePendingCheckout(false);
+    clearAuthIntent();
     set({ pendingUpgrade: false, pendingCheckout: false });
   },
   pendingCheckout: readPendingCheckout(),
@@ -774,12 +834,15 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       pendingRestore: false,
       pendingRedeemCode: null,
       pendingRedeemEmail: null,
+      pendingRedeemIntent: false,
       purchaseLookup: null,
     });
     writePendingUpgrade(false);
     writePendingCheckout(false);
     writePendingRestore(false);
     writePendingRedeem(null);
+    writePendingRedeemIntent(false);
+    clearAuthIntent();
   },
 
   students: [],
@@ -872,6 +935,8 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     writePendingCheckout(false);
     writePendingRestore(false);
     writePendingRedeem(null);
+    writePendingRedeemIntent(false);
+    clearAuthIntent();
     set({
       currentRootId: null,
       view: 'home',
@@ -887,6 +952,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       pendingRestore: false,
       pendingRedeemCode: null,
       pendingRedeemEmail: null,
+      pendingRedeemIntent: false,
       purchaseLookup: null,
     });
   },
@@ -1068,6 +1134,32 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
 bindLearnerStatsWriter((studentId, incoming) => {
   useWondralStore.getState().applySyncedStats(incoming, studentId);
 });
+
+/**
+ * After email confirmation (fresh page load), sessionStorage intents are gone.
+ * Fold a saved localStorage intent back into the session-scoped store flags.
+ */
+export function restorePersistedAuthIntent(): void {
+  const s = useWondralStore.getState();
+  if (s.authStatus !== 'authenticated' || s.authUser?.isAnonymous) return;
+  const kind = readAuthIntent();
+  if (!kind) return;
+  if (kind === 'upgrade' && !s.pendingUpgrade) {
+    writePendingUpgrade(true);
+    useWondralStore.setState({ pendingUpgrade: true });
+  } else if (kind === 'restore' && !s.pendingRestore) {
+    writePendingRestore(true);
+    useWondralStore.setState({ pendingRestore: true });
+  } else if (
+    kind === 'redeem' &&
+    !s.pendingRedeemIntent &&
+    !(s.pendingRedeemCode || s.pendingRedeemEmail)
+  ) {
+    writePendingRedeemIntent(true);
+    useWondralStore.setState({ pendingRedeemIntent: true });
+  }
+  consumeAuthIntent();
+}
 
 // Dev-only handle so the preview harness + console debugging can drive the store.
 if (import.meta.env.DEV) {

@@ -118,6 +118,16 @@ export function onAuthStateChange(listener: AuthListener): Subscription {
  * detectSessionInUrl exchanges the token and fires PASSWORD_RECOVERY — see the
  * recovery handling in hydrate.ts + AuthScreen's set-new-password step.
  */
+/** Ask Supabase to resend the sign-up confirmation email for an unconfirmed account. */
+export async function resendConfirmationEmail(email: string): Promise<void> {
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email,
+    options: { emailRedirectTo: getSiteUrl() },
+  });
+  if (error) throw error;
+}
+
 export async function resetPasswordForEmail(email: string): Promise<void> {
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: getSiteUrl(),

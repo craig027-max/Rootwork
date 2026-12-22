@@ -1,16 +1,32 @@
 import { useState } from 'react';
 import { useWondralStore } from '../app/store';
 import {
+  resendConfirmationEmail,
   signIn,
   signUp,
   resetPasswordForEmail,
   updateUserPassword,
 } from '../core/auth';
+import { saveAuthIntent } from '../core/authIntentStorage';
 import { hasSupabaseConfig } from '../app/hooks';
 import { Button } from './components/Button';
 import { LegalLink } from './components/LegalLink';
 
 type Mode = 'sign-in' | 'sign-up' | 'forgot';
+
+function isEmailNotConfirmed(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  if (err.message.toLowerCase().includes('email not confirmed')) return true;
+  const code = (err as { code?: string }).code;
+  return code === 'email_not_confirmed';
+}
+
+function persistAuthIntentFromStore(): void {
+  const s = useWondralStore.getState();
+  if (s.pendingUpgrade) saveAuthIntent('upgrade');
+  else if (s.pendingRestore) saveAuthIntent('restore');
+  else if (s.pendingRedeemCode || s.pendingRedeemEmail || s.pendingRedeemIntent) saveAuthIntent('redeem');
+}
 
 /**
  * Sign-in / sign-up / password-recovery. The parent is the account root (COPPA):
@@ -35,12 +51,38 @@ export function AuthScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [awaitingEmailConfirm, setAwaitingEmailConfirm] = useState(false);
+  const [showResendForSignInError, setShowResendForSignInError] = useState(false);
+  const [resendBusy, setResendBusy] = useState(false);
+  const [resendInfo, setResendInfo] = useState<string | null>(null);
+  const [resendError, setResendError] = useState<string | null>(null);
+
+  function clearResendState() {
+    setResendInfo(null);
+    setResendError(null);
+    setShowResendForSignInError(false);
+  }
+
+  function switchMode(next: Mode) {
+    setMode(next);
+    setError(null);
+    setInfo(null);
+    setAwaitingEmailConfirm(false);
+    clearResendState();
+  }
 
   function leaveAuth() {
     const s = useWondralStore.getState();
     // Home would drop a Go Premium or Already bought? request. The profile
     // load continues it. A paid return stays put until the grant is read.
-    if (s.pendingUpgrade || s.pendingRestore || s.pendingRedeemCode || s.pendingRedeemEmail) return;
+    if (
+      s.pendingUpgrade ||
+      s.pendingRestore ||
+      s.pendingRedeemCode ||
+      s.pendingRedeemEmail ||
+      s.pendingRedeemIntent
+    )
+      return;
     if (
       s.checkoutNotice === 'needs-sign-in' ||
       s.checkoutNotice === 'unlocking' ||
@@ -51,10 +93,30 @@ export function AuthScreen() {
     setView('home');
   }
 
+  async function resendConfirmation() {
+    const address = email.trim();
+    if (!address) {
+      setResendError('Enter your parent email above, then try again.');
+      return;
+    }
+    setResendBusy(true);
+    setResendInfo(null);
+    setResendError(null);
+    try {
+      await resendConfirmationEmail(address);
+      setResendInfo('Confirmation email resent — check your inbox.');
+    } catch (err) {
+      setResendError((err as Error).message || 'Could not resend the confirmation email.');
+    } finally {
+      setResendBusy(false);
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setInfo(null);
+    clearResendState();
     setBusy(true);
     try {
       if (passwordRecovery) {
@@ -69,8 +131,10 @@ export function AuthScreen() {
         return;
       }
       if (mode === 'sign-up') {
+        persistAuthIntentFromStore();
         const { session } = await signUp({ email, password });
         if (!session) {
+          setAwaitingEmailConfirm(true);
           setInfo('Account created — check your email to confirm, then sign in.');
           return;
         }
@@ -82,6 +146,8 @@ export function AuthScreen() {
       await signIn({ email, password });
       leaveAuth();
     } catch (err) {
+      const unconfirmed = isEmailNotConfirmed(err);
+      setShowResendForSignInError(unconfirmed);
       setError((err as Error).message || 'Something went wrong. Please try again.');
     } finally {
       setBusy(false);
@@ -110,6 +176,8 @@ export function AuthScreen() {
       : mode === 'forgot'
         ? 'Reset your password'
         : 'Sign in or create account';
+
+  const showPostSignupResend = awaitingEmailConfirm && mode === 'sign-up' && !passwordRecovery;
 
   return (
     <form className="ww-form" onSubmit={(e) => void submit(e)}>
@@ -146,14 +214,14 @@ export function AuthScreen() {
           <Button
             type="button"
             variant={mode === 'sign-in' ? 'spark' : 'ghost'}
-            onClick={() => setMode('sign-in')}
+            onClick={() => switchMode('sign-in')}
           >
             Sign in
           </Button>
           <Button
             type="button"
             variant={mode === 'sign-up' ? 'spark' : 'ghost'}
-            onClick={() => setMode('sign-up')}
+            onClick={() => switchMode('sign-up')}
           >
             Create account
           </Button>
@@ -165,9 +233,29 @@ export function AuthScreen() {
           {error}
         </div>
       ) : null}
+      {showResendForSignInError && mode === 'sign-in' ? (
+        <Button type="button" block disabled={resendBusy} onClick={() => void resendConfirmation()}>
+          {resendBusy ? 'Sending…' : 'Resend confirmation email'}
+        </Button>
+      ) : null}
       {info ? (
         <div className="ww-notice" role="status">
           {info}
+        </div>
+      ) : null}
+      {showPostSignupResend ? (
+        <Button type="button" block disabled={resendBusy} onClick={() => void resendConfirmation()}>
+          {resendBusy ? 'Sending…' : 'Resend confirmation email'}
+        </Button>
+      ) : null}
+      {resendInfo ? (
+        <div className="ww-notice" role="status">
+          {resendInfo}
+        </div>
+      ) : null}
+      {resendError ? (
+        <div className="ww-notice is-error" role="alert">
+          {resendError}
         </div>
       ) : null}
 
@@ -221,12 +309,12 @@ export function AuthScreen() {
       </Button>
 
       {!passwordRecovery && mode === 'sign-in' ? (
-        <Button variant="ghost" type="button" onClick={() => setMode('forgot')}>
+        <Button variant="ghost" type="button" onClick={() => switchMode('forgot')}>
           Forgot password?
         </Button>
       ) : null}
       {!passwordRecovery && mode === 'forgot' ? (
-        <Button variant="ghost" type="button" onClick={() => setMode('sign-in')}>
+        <Button variant="ghost" type="button" onClick={() => switchMode('sign-in')}>
           Back to sign in
         </Button>
       ) : null}
