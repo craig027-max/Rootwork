@@ -117,6 +117,12 @@ export function Redeem() {
         </p>
       ) : null}
 
+      {!online && !showSignIn && !confirming && !done && !pending ? (
+        <div className="ww-notice" role="status" data-state="offline">
+          You’re offline. Reconnect to use your code.
+        </div>
+      ) : null}
+
       {done || pending ? null : (
         <form className="ww-stack" onSubmit={(e) => void submit(e)} data-screen="redeem-form">
           <label className="ww-gate-label" htmlFor="ww-redeem-code">

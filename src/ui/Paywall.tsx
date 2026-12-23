@@ -117,6 +117,18 @@ export function Paywall() {
     };
   }, []);
 
+  function routeCheckoutAuth(opts: { expired: boolean }) {
+    const store = useWondralStore.getState();
+    store.holdUpgrade();
+    store.holdCheckout();
+    if (opts.expired) {
+      store.beginSessionExpiredReauth();
+      store.openAuth('sign-in');
+    } else {
+      store.setView('auth');
+    }
+  }
+
   function entryNow() {
     const store = useWondralStore.getState();
     return resolveEntryView({
@@ -203,9 +215,12 @@ export function Paywall() {
     if ('error' in res) {
       // The purchase IS the COPPA consent — an anonymous user must sign up first.
       if (res.error === 'account_required') {
-        useWondralStore.getState().holdUpgrade();
-        useWondralStore.getState().holdCheckout();
-        setView('auth');
+        routeCheckoutAuth({ expired: false });
+        return;
+      }
+      // 401 from create-checkout-session — the client still looked signed in.
+      if (res.error === 'unauthenticated') {
+        routeCheckoutAuth({ expired: true });
         return;
       }
       // 409 from the double-purchase guard: this account already paid (stale tab

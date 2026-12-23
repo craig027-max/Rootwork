@@ -194,6 +194,28 @@ describe('/redeem', () => {
     return el;
   }
 
+  it('shows an offline notice while disconnected and hides it when back online', async () => {
+    signedInParent();
+    await openRedeemDirect();
+    await typeInto('#ww-redeem-code', 'WW-TEST-CODE');
+    await typeInto('#ww-redeem-email', 'parent@example.com');
+    await act(async () => {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+      window.dispatchEvent(new Event('offline'));
+    });
+    expect(document.querySelector('[data-state="offline"]')?.textContent).toContain(
+      'Reconnect to use your code',
+    );
+    const submit = buttonWith('Email me a link');
+    expect(submit?.disabled).toBe(true);
+    await act(async () => {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(document.querySelector('[data-state="offline"]')).toBeNull();
+    expect(buttonWith('Email me a link')?.disabled).toBe(false);
+  });
+
   it('is behind the grown-up gate and shows the signed-out state, with no price', async () => {
     await openRedeemDirect();
     expect(document.querySelector('[data-state="sign-in-needed"]')).toBeTruthy();

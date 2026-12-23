@@ -41,10 +41,12 @@ export function AuthScreen() {
   const pendingRestore = useWondralStore((s) => s.pendingRestore);
   const checkoutNotice = useWondralStore((s) => s.checkoutNotice);
   const authIntent = useWondralStore((s) => s.authIntent);
+  const sessionExpiredReauth = useWondralStore((s) => s.sessionExpiredReauth);
+  const clearSessionExpiredReauth = useWondralStore((s) => s.clearSessionExpiredReauth);
   const endPasswordRecovery = useWondralStore((s) => s.endPasswordRecovery);
 
   const [mode, setMode] = useState<Mode>(
-    pendingUpgrade && !passwordRecovery ? 'sign-up' : authIntent,
+    pendingUpgrade && !passwordRecovery && !sessionExpiredReauth ? 'sign-up' : authIntent,
   );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -144,6 +146,7 @@ export function AuthScreen() {
         return;
       }
       await signIn({ email, password });
+      clearSessionExpiredReauth();
       leaveAuth();
     } catch (err) {
       const unconfirmed = isEmailNotConfirmed(err);
@@ -183,7 +186,11 @@ export function AuthScreen() {
     <form className="ww-form" onSubmit={(e) => void submit(e)}>
       <p className="ww-eyebrow">Parent account</p>
       <h1 className="text-gradient-hero">{title}</h1>
-      {pendingUpgrade && !passwordRecovery && mode !== 'forgot' ? (
+      {sessionExpiredReauth && !passwordRecovery && mode !== 'forgot' ? (
+        <p className="ww-muted" data-screen="session-expired-return">
+          Your sign-in expired. Sign in again and we’ll bring you back to the plan.
+        </p>
+      ) : pendingUpgrade && !passwordRecovery && mode !== 'forgot' ? (
         <p className="ww-muted" data-screen="upgrade-return">
           {mode === 'sign-up'
             ? 'After you create the account, we’ll bring you back to the plan.'

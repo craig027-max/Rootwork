@@ -527,6 +527,13 @@ interface WondralStore {
   /** Keep the request when checkout has to send the parent to sign in first. */
   holdUpgrade: () => void;
   /**
+   * True when checkout rejected the session (expired/revoked) and the parent
+   * must sign in again before resumePendingUpgrade may continue.
+   */
+  sessionExpiredReauth: boolean;
+  beginSessionExpiredReauth: () => void;
+  clearSessionExpiredReauth: () => void;
+  /**
    * When the parent gate was passed, in epoch ms. Null when locked.
    * In-memory only: a reload locks it, leaving the grown-up area locks it,
    * and a few minutes locks it even if they stay.
@@ -655,6 +662,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       pendingRedeemIntent: v === 'home' ? false : s.pendingRedeemIntent,
       purchaseLookup: v === 'home' ? null : s.purchaseLookup,
       authIntent: v === 'auth' ? s.authIntent : 'sign-in',
+      sessionExpiredReauth: v === 'home' ? false : s.sessionExpiredReauth,
     });
   },
   authIntent: 'sign-in',
@@ -761,6 +769,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
   resumePendingUpgrade: () => {
     const s = get();
     if (!s.pendingUpgrade || s.authStatus !== 'authenticated') return false;
+    if (s.sessionExpiredReauth) return false;
     // Legal pages stay put. The request is still there when they come back.
     if (s.view === 'privacy' || s.view === 'terms' || s.view === 'support') return false;
     const step = resumeUpgrade(true, upgradeEntry(s));
@@ -787,7 +796,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     writePendingUpgrade(false);
     writePendingCheckout(false);
     clearAuthIntent();
-    set({ pendingUpgrade: false, pendingCheckout: false });
+    set({ pendingUpgrade: false, pendingCheckout: false, sessionExpiredReauth: false });
   },
   pendingCheckout: readPendingCheckout(),
   holdCheckout: () => {
@@ -802,6 +811,9 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     writePendingUpgrade(true);
     set({ pendingUpgrade: true });
   },
+  sessionExpiredReauth: false,
+  beginSessionExpiredReauth: () => set({ sessionExpiredReauth: true }),
+  clearSessionExpiredReauth: () => set({ sessionExpiredReauth: false }),
   signOut: async () => {
     await libSignOut();
     saveActiveStudentId(null);
@@ -836,6 +848,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       pendingRedeemEmail: null,
       pendingRedeemIntent: false,
       purchaseLookup: null,
+      sessionExpiredReauth: false,
     });
     writePendingUpgrade(false);
     writePendingCheckout(false);
