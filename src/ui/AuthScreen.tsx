@@ -42,7 +42,6 @@ export function AuthScreen() {
   const checkoutNotice = useWondralStore((s) => s.checkoutNotice);
   const authIntent = useWondralStore((s) => s.authIntent);
   const sessionExpiredReauth = useWondralStore((s) => s.sessionExpiredReauth);
-  const clearSessionExpiredReauth = useWondralStore((s) => s.clearSessionExpiredReauth);
   const endPasswordRecovery = useWondralStore((s) => s.endPasswordRecovery);
 
   const [mode, setMode] = useState<Mode>(
@@ -79,6 +78,7 @@ export function AuthScreen() {
     // load continues it. A paid return stays put until the grant is read.
     if (
       s.pendingUpgrade ||
+      s.pendingCheckout ||
       s.pendingRestore ||
       s.pendingRedeemCode ||
       s.pendingRedeemEmail ||
@@ -146,7 +146,6 @@ export function AuthScreen() {
         return;
       }
       await signIn({ email, password });
-      clearSessionExpiredReauth();
       leaveAuth();
     } catch (err) {
       const unconfirmed = isEmailNotConfirmed(err);

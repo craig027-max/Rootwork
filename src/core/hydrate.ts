@@ -1,3 +1,4 @@
+import type { Session } from '@supabase/supabase-js';
 import { restorePersistedAuthIntent, useWondralStore } from '../app/store';
 import { ROOTS, isRootOpenable, moduleIdOfRoot, resumeRootId, rootId } from '../data/roots';
 import { getCurrentUser, getSession, onAuthStateChange, signInAnonymously } from './auth';
@@ -24,6 +25,12 @@ export function resolveModuleId(rootId: string): string {
 }
 
 let bootstrapped = false;
+
+/** Sync step on SIGNED_IN for a durable parent session (exported for tests). */
+export function handleParentSignedIn(session: Session | null): void {
+  if (!session?.user || session.user.is_anonymous) return;
+  useWondralStore.getState().clearSessionExpiredReauth();
+}
 
 /**
  * Boot server-backed progress. Ensures a Supabase session (anonymous if none),
@@ -61,6 +68,9 @@ export async function bootstrapProgress(): Promise<void> {
     useWondralStore.getState().applyAuthUser(session?.user ?? null);
     if (session?.user && !session.user.is_anonymous) {
       restorePersistedAuthIntent();
+      // Before loadProfileIntoStore resumes upgrade/checkout (SIGNED_IN can beat
+      // AuthScreen's signIn promise).
+      if (event === 'SIGNED_IN') handleParentSignedIn(session);
     }
 
     if (event === 'PASSWORD_RECOVERY') {
