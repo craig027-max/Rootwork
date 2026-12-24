@@ -67,6 +67,7 @@ export function disc(
   r: number,
   fill: string,
 ): void {
+  if (r <= 0) return;
   x.fillStyle = fill;
   x.beginPath();
   x.arc(px, py, r, 0, TAU);

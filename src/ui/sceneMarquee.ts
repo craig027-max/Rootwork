@@ -381,8 +381,9 @@ export const stars: SceneFn = (x, W, H, t, pal) => {
     const sx = ((i * 97.3) % 100) * 0.01 * W;
     const sy = ((i * 53.1) % 100) * 0.01 * H * 0.72;
     const tw = 0.45 + 0.55 * Math.sin(t * (0.8 + (i % 5) * 0.3) + i);
+    const pulse = Math.max(0.2, tw);
     const s = i % 9 === 0 ? 1.8 : 0.8;
-    disc(x, sx, sy, s * tw, `rgba(255,255,255,${0.25 + tw * 0.7})`);
+    disc(x, sx, sy, s * pulse, `rgba(255,255,255,${0.25 + pulse * 0.7})`);
     if (i % 11 === 0) {
       x.strokeStyle = `rgba(255,255,255,${tw * 0.55})`;
       x.lineWidth = 1;

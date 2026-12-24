@@ -1,0 +1,5 @@
+# Full per-scene exports are large; regenerate with `npm run scene-audit`.
+captures/still/
+captures/mid/
+!captures/before/
+!captures/after/
