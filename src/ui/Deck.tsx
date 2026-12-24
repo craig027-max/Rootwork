@@ -1160,7 +1160,11 @@ export function Deck() {
               </div>
               )}
               {quizRecall.picked !== null && !showReteach ? (
-                <div className={`ww-recall-teach${remembering ? ' is-remember' : ''}${missRemember ? ' is-miss' : ''}`}>
+                <div
+                  className={`ww-recall-teach is-feedback${remembering ? ' is-remember' : ''}${missRemember ? ' is-miss' : ''}`}
+                  role="status"
+                  aria-live="polite"
+                >
                   <p>
                     {remembering
                       ? rememberAskedTeach(root.root, root.mean, quizRecall.beat)

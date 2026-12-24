@@ -749,7 +749,11 @@ export function RootRush() {
         ) : null}
 
         {phase === 'play' && q ? (
-          <div className="q-card q-play">
+          <div
+            className="q-card q-play"
+            key={onExtra ? `extra-${q.ask}` : `q-${qi}`}
+            data-q-step=""
+          >
             <div className="q-hud">
               <span className="q-count">
                 Q {qi + 1} / {questions.length}
@@ -841,13 +845,18 @@ export function RootRush() {
             <div className="q-foot">
               {answered && answeredCorrect ? (
                 <>
-                  <span
-                    className={`q-fb good${q.type === 'gloss' ? ' is-gloss' : ''}${
-                      q.type === 'build' ? ' is-build' : ''
-                    }${q.type === 'word' ? ' is-word' : ''}`}
-                  >
-                    {yesLine}
-                  </span>
+                  <div className="q-fb-panel is-good" role="status" aria-live="polite">
+                    <span className="q-fb-icon" aria-hidden="true">
+                      ✓
+                    </span>
+                    <span
+                      className={`q-fb good${q.type === 'gloss' ? ' is-gloss' : ''}${
+                        q.type === 'build' ? ' is-build' : ''
+                      }${q.type === 'word' ? ' is-word' : ''}`}
+                    >
+                      {yesLine}
+                    </span>
+                  </div>
                   {wordBuilder ? (
                     <WordBuilderMoment key={wordBuilder.word} moment={wordBuilder} />
                   ) : null}
@@ -855,13 +864,18 @@ export function RootRush() {
               ) : null}
               {answered && !answeredCorrect && !showReteach ? (
                 <>
-                  <span
-                    className={`q-fb bad${q.type === 'gloss' ? ' is-gloss' : ''}${
-                      q.type === 'build' ? ' is-build' : ''
-                    }${q.type === 'word' ? ' is-word' : ''}`}
-                  >
-                    {rushTeach(q)}
-                  </span>
+                  <div className="q-fb-panel is-bad" role="status" aria-live="polite">
+                    <span className="q-fb-icon" aria-hidden="true">
+                      ✗
+                    </span>
+                    <span
+                      className={`q-fb bad${q.type === 'gloss' ? ' is-gloss' : ''}${
+                        q.type === 'build' ? ' is-build' : ''
+                      }${q.type === 'word' ? ' is-word' : ''}`}
+                    >
+                      {rushTeach(q)}
+                    </span>
+                  </div>
                   <button className="q-next" onClick={retry}>
                     {RUSH_RETRY_LABEL}
                   </button>
@@ -872,7 +886,7 @@ export function RootRush() {
         ) : null}
 
         {phase === 'result' && result ? (
-          <div className="q-card q-result">
+          <div className={`q-card q-result${rushNext.celebrateGrade ? ' is-celebrate' : ''}`} key="rush-result">
             <div className={`q-eyebrow${rushNext.missWaiting ? ' is-miss' : ''}`}>
               <span className="dot" /> {rushNext.eyebrow ?? (tier === 0 ? 'All tiers' : TIERS[tier - 1]?.n)}
             </div>
@@ -883,6 +897,8 @@ export function RootRush() {
             ) : null}
             {rushNext.title ? (
               <h2 className={`q-done-title${rushNext.missWaiting ? ' is-miss' : ''}`}>{rushNext.title}</h2>
+            ) : rushNext.celebrateGrade ? (
+              <p className="q-result-lead">Round complete</p>
             ) : null}
             <div className={`q-stars${rushNext.missWaiting ? ' is-miss' : ''}`} aria-label={`${result.stars} of 5 stars`}>
               {'★'.repeat(result.stars)}

@@ -43,7 +43,7 @@ function rocket(
   x.fill();
 }
 
-function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
+function pictogram(x: CanvasRenderingContext2D, kind: number, R: number, hull: string, fin: string): void {
   if (kind === 0) {
     x.strokeStyle = 'rgb(240,90,100)';
     x.lineWidth = Math.max(1.8, R * 0.13);
@@ -69,8 +69,8 @@ function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
     x.closePath();
     x.fill();
   } else {
-    rocket(x, 0, R * 0.3, R * 0.75, '235,235,245', '230,80,80');
-    disc(x, 0, R * 0.48, R * 0.12, 'rgb(255,170,60)');
+    rocket(x, 0, R * 0.3, R * 0.75, hull, fin);
+    disc(x, 0, R * 0.48, R * 0.12, `rgb(${fin})`);
   }
 }
 
@@ -133,7 +133,7 @@ export const puls: SceneFn = (x, W, H, t, pal, opts) => {
     S,
     spread: W * 0.3,
     t0: 4.4,
-    draw: pictogram,
+    draw: (ctx, kind, R) => pictogram(ctx, kind, R, c0, c1),
     labels: LABELS,
     reveal: opts?.reveal === true,
   });

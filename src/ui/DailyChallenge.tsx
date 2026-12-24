@@ -574,7 +574,7 @@ export function DailyChallenge() {
         ) : null}
 
         {phase === 'play' && root && beat ? (
-          <div className="q-card q-play">
+          <div className="q-card q-play" key={`daily-${qi}-${beat.ask}`} data-q-step="">
             <div className="q-hud">
               <span className="q-count">
                 {qi + 1} / {deal.length}
@@ -670,13 +670,18 @@ export function DailyChallenge() {
               {answered && answeredCorrect ? (
                 <>
                   <div className="q-hold">
-                    <span
-                      className={`q-fb good${beat.kind === 'gloss' ? ' is-gloss' : ''}${
-                        beat.kind === 'build' ? ' is-build' : ''
-                      }${beat.kind === 'word' ? ' is-word' : ''}`}
-                    >
-                      {correctLine}
-                    </span>
+                    <div className="q-fb-panel is-good" role="status" aria-live="polite">
+                      <span className="q-fb-icon" aria-hidden="true">
+                        ✓
+                      </span>
+                      <span
+                        className={`q-fb good${beat.kind === 'gloss' ? ' is-gloss' : ''}${
+                          beat.kind === 'build' ? ' is-build' : ''
+                        }${beat.kind === 'word' ? ' is-word' : ''}`}
+                      >
+                        {correctLine}
+                      </span>
+                    </div>
                     {wordBuilder ? (
                       <WordBuilderMoment key={wordBuilder.word} moment={wordBuilder} />
                     ) : null}
@@ -697,7 +702,12 @@ export function DailyChallenge() {
               ) : null}
               {answered && !answeredCorrect && !showReteach ? (
                 <>
-                  <span className="q-fb q-teach">{beat.teach}</span>
+                  <div className="q-fb-panel is-bad" role="status" aria-live="polite">
+                    <span className="q-fb-icon" aria-hidden="true">
+                      ✗
+                    </span>
+                    <span className="q-fb bad q-teach">{beat.teach}</span>
+                  </div>
                   <button className="q-next" onClick={retry}>
                     Try again ›
                   </button>
