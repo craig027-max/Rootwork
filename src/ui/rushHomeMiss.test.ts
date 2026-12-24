@@ -230,7 +230,9 @@ describe('Rush / Deck Home after a miss is Remember — not Home → over Geo', 
     expect(flow).toContain("return opts.missed ? '← Remember' : 'Home →'");
     expect(deck).toContain('rememberLeaveLabel');
     expect(deck).toContain('{ missed: missRemember }');
-    expect(deck).toContain("ww-recall-teach${remembering ? ' is-remember' : ''}${missRemember ? ' is-miss' : ''}");
+    expect(deck).toContain(
+      "ww-recall-teach is-feedback${remembering ? ' is-remember' : ''}${missRemember ? ' is-miss' : ''}",
+    );
     expect(deck).not.toContain('Home →');
     expect(quizCss).toMatch(/\.q-ghost\.is-miss/);
     expect(appCss).toMatch(/\.ww-recall-teach\.is-miss \.btn\.is-miss/);

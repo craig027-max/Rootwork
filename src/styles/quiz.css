@@ -252,8 +252,93 @@ button.q-daily-chip:focus-visible {
 .q-opt.done:hover { transform: none; border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.025); }
 .q-opt.correct, .q-opt.correct:hover { border-color: rgba(34,197,94,0.6); background: rgba(34,197,94,0.14); box-shadow: 0 0 26px rgba(34,197,94,0.22); }
 .q-opt.correct .q-key { border-color: rgba(34,197,94,0.6); color: var(--accent-green); }
+.q-opt.correct .q-lbl::before,
+.q-opt.wrong .q-lbl::before {
+  display: inline-block;
+  margin-right: 0.35em;
+  font-weight: 800;
+  line-height: 1;
+}
+.q-opt.correct .q-lbl::before { content: '✓'; color: var(--accent-green); }
+.q-opt.wrong .q-lbl::before { content: '✗'; color: var(--accent-red); }
 .q-opt.wrong, .q-opt.wrong:hover { border-color: rgba(239,68,68,0.6); background: rgba(239,68,68,0.12); }
 .q-opt.wrong .q-key { border-color: rgba(239,68,68,0.6); color: var(--accent-red); }
+.q-fb-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+}
+.q-fb-panel.is-good {
+  border-color: rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.08);
+}
+.q-fb-panel.is-bad {
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+}
+.q-fb-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-game);
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+.q-fb-panel.is-good .q-fb-icon {
+  color: var(--accent-green);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.12);
+}
+.q-fb-panel.is-bad .q-fb-icon {
+  color: var(--accent-red);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.12);
+}
+.q-fb-panel .q-fb {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-top: 6px;
+}
+.q-card.q-start,
+.q-card.q-play,
+.q-card.q-result {
+  animation: q-phase-in var(--dur-med) var(--ease-soft);
+}
+@keyframes q-phase-in {
+  from { opacity: 0.55; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.q-card.q-play[data-q-step] {
+  animation: q-step-in var(--dur-med) var(--ease-soft);
+}
+@keyframes q-step-in {
+  from { opacity: 0.65; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.q-result.is-celebrate .q-stats {
+  padding: 14px 16px 8px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(var(--qc), 0.22);
+  background: linear-gradient(180deg, rgba(var(--qc), 0.08), transparent 70%);
+}
+.q-result.is-celebrate .q-grade {
+  animation: q-grade-glow var(--dur-slow) var(--ease-soft);
+}
+@keyframes q-grade-glow {
+  from { opacity: 0.7; transform: scale(0.96); filter: drop-shadow(0 0 12px rgba(var(--qc), 0.2)); }
+  to   { opacity: 1; transform: none; filter: drop-shadow(0 0 34px rgba(var(--qc), 0.4)); }
+}
 .q-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 10px; }
 .q-hold { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
 .q-fb { font-family: var(--font-game); font-weight: 700; font-size: 1rem; flex: 1; min-width: 0; }
@@ -671,6 +756,15 @@ button.q-daily-chip:hover { background: rgba(var(--qc), 0.16); transform: transl
   .q-eyebrow .dot { animation: none; }
   .q-opt:hover, .q-go:hover, .q-next:hover { transform: none; }
   .q-big, .q-grade { filter: none; }
+  .q-card.q-start,
+  .q-card.q-play,
+  .q-card.q-result,
+  .q-card.q-play[data-q-step],
+  .q-result.is-celebrate .q-grade {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Very short windows: keep the question and every answer on screen.
