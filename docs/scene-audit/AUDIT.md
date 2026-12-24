@@ -15,10 +15,11 @@ Catalog roots map to **441** distinct scene keys via `sceneForRoot`. **79** flag
 | `ami` | Ami | near-duplicate still vs `mel` | Reduced-motion still at **6.4**; twin figures + umbrella, dry patch + edge rain vs `mel` |
 | `tex` | Tex | near-duplicate still vs `gastr` | Reduced-motion still at **6.4**; loom posts + finished drape vs `gastr` stomach |
 | `gastr` | Gastr | near-duplicate still vs `tex` | Reduced-motion still at **6.4**; stomach bean + settled bites/smile vs `tex` weave |
+| `puls` | Puls | still clipped / off-pad | Centered pad + rocket; capped lift (jewel `pal`); payoff + full rocket in frame at **6.4** |
 
-All seven story scenes use `opts.still ? 6.4 : t % 7.2` (finished story + payoff row).
+All seven story scenes use `opts.still ? 6.4 : t % 7.2` (finished story + payoff row). `puls` uses the same still time.
 
-Before/after: `captures/before/` (main baseline) → `captures/after/` (28 PNGs).
+Captures: `captures/before/` → `captures/after/` for the seven story scenes, `gastr`, and **`puls`** (still + mid, phone + tablet).
 
 ## Flagged used scenes
 

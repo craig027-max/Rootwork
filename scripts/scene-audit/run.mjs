@@ -19,6 +19,7 @@ const OUT = resolve(process.cwd(), 'docs/scene-audit');
 const onlyFilter = process.argv.find((a) => a.startsWith('--only='))?.slice(7)?.split(',').filter(Boolean);
 const outSubdir = process.argv.find((a) => a.startsWith('--out-subdir='))?.slice(13)?.replace(/[^a-z0-9_-]/gi, '') || '';
 const captureOnly = process.argv.includes('--capture-only');
+const edgeClipOnly = process.argv.includes('--edge-clip');
 
 function connectCdp(wsUrl) {
   return new Promise((resolveCdp, rejectCdp) => {
@@ -140,6 +141,20 @@ async function main() {
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
   await waitReady(cdp);
+
+  if (edgeClipOnly) {
+    const clips = await evaluate(cdp, 'window.__sceneAuditEdgeClips()');
+    console.log(JSON.stringify(clips, null, 2));
+    cdp.close();
+    try {
+      process.kill(-chrome.pid, 'SIGKILL');
+    } catch {
+      chrome.kill('SIGKILL');
+    }
+    rmSync(userData, { recursive: true, force: true });
+    await server.close();
+    return;
+  }
 
   const rows = captureOnly ? [] : await evaluate(cdp, 'window.__sceneAuditRows()');
   const keysForShots =

@@ -97,6 +97,72 @@ function emptyMetrics(flags: string[]): FrameMetrics {
   return { coverage: 0, meanLumaDelta: 0, centerOffset: 0, fingerprint: '', flags };
 }
 
+const BG_RGB = { r: 7, g: 6, b: 15 };
+
+function visibleBounds(data: ImageData, w: number, h: number): { minX: number; minY: number; maxX: number; maxY: number } | null {
+  const bgL = 0.2126 * BG_RGB.r + 0.7152 * BG_RGB.g + 0.0722 * BG_RGB.b;
+  let minX = w;
+  let minY = h;
+  let maxX = 0;
+  let maxY = 0;
+  let any = false;
+  const dw = data.width;
+  const dh = data.height;
+  for (let y = 0; y < dh; y++) {
+    for (let x = 0; x < dw; x++) {
+      const i = (y * dw + x) * 4;
+      const a = data.data[i + 3]! / 255;
+      const cr = data.data[i]! * a + BG_RGB.r * (1 - a);
+      const cg = data.data[i + 1]! * a + BG_RGB.g * (1 - a);
+      const cb = data.data[i + 2]! * a + BG_RGB.b * (1 - a);
+      const delta = Math.abs(0.2126 * cr + 0.7152 * cg + 0.0722 * cb - bgL);
+      if (delta < 10) continue;
+      any = true;
+      const lx = (x / dw) * w;
+      const ly = (y / dh) * h;
+      if (lx < minX) minX = lx;
+      if (ly < minY) minY = ly;
+      if (lx > maxX) maxX = lx;
+      if (ly > maxY) maxY = ly;
+    }
+  }
+  if (!any) return null;
+  return { minX, minY, maxX, maxY };
+}
+
+export type EdgeClipRow = {
+  key: string;
+  size: string;
+  edges: string[];
+  bounds: { minX: number; minY: number; maxX: number; maxY: number };
+};
+
+function scanEdgeClips(): EdgeClipRow[] {
+  const used = usedSceneMap();
+  const out: EdgeClipRow[] = [];
+  const margin = 1.5;
+  for (const key of [...used.keys()].sort()) {
+    const fn = SCENES[key];
+    if (!fn) continue;
+    const pal = paletteForRoots(used.get(key) ?? []);
+    for (const size of SIZES) {
+      const data = drawFrame(fn, size.w, size.h, 0, pal, true);
+      const b = visibleBounds(data, size.w, size.h);
+      if (!b) continue;
+      const spanX = b.maxX - b.minX;
+      const spanY = b.maxY - b.minY;
+      if (spanX < size.w * 0.12 || spanY < size.h * 0.12) continue;
+      const edges: string[] = [];
+      if (b.minY < margin && spanY < size.h * 0.9) edges.push('top');
+      if (b.maxY > size.h - margin && spanY < size.h * 0.9) edges.push('bottom');
+      if (b.minX < margin && spanX < size.w * 0.9) edges.push('left');
+      if (b.maxX > size.w - margin && spanX < size.w * 0.9) edges.push('right');
+      if (edges.length) out.push({ key, size: size.name, edges, bounds: b });
+    }
+  }
+  return out;
+}
+
 function auditUsedScenes(): SceneAuditRow[] {
   const phone = SIZES[0]!;
   const used = usedSceneMap();
@@ -186,6 +252,7 @@ declare global {
     __sceneAuditShots: (keys: string[], mode: 'still' | 'mid') => Promise<Record<string, string>>;
     __sceneAuditContact: () => string;
     __sceneAuditUsedCount: () => number;
+    __sceneAuditEdgeClips: () => EdgeClipRow[];
   }
 }
 
@@ -193,6 +260,7 @@ window.__sceneAuditReady = false;
 window.__sceneAuditRows = auditUsedScenes;
 window.__sceneAuditShots = exportCaptures;
 window.__sceneAuditUsedCount = () => usedSceneMap().size;
+window.__sceneAuditEdgeClips = scanEdgeClips;
 window.__sceneAuditContact = () => {
   const keys = [...usedSceneMap().keys()].sort();
   const cols = 8;
