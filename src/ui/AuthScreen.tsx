@@ -23,7 +23,8 @@ function isEmailNotConfirmed(err: unknown): boolean {
 
 function persistAuthIntentFromStore(): void {
   const s = useWondralStore.getState();
-  if (s.pendingUpgrade) saveAuthIntent('upgrade');
+  if (s.pendingUpgrade)
+    saveAuthIntent('upgrade', { pendingCheckout: s.pendingCheckout });
   else if (s.pendingRestore) saveAuthIntent('restore');
   else if (s.pendingRedeemCode || s.pendingRedeemEmail || s.pendingRedeemIntent) saveAuthIntent('redeem');
 }
