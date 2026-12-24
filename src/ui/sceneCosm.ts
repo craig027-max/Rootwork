@@ -1,6 +1,6 @@
 /* Cosm (universe · order) — a ~7s story scene: an empty black sky; separate star dots wink on everywhere, then slowly swirl inward into the arms of a spiral galaxy around a glowing core while two little planets circle; then three pictograms (Cosmos, Cosmopolitan, Microcosm) snap together. No words unless opts.reveal; reduced motion is one calm frame. */
 
-import { disc, type SceneFn } from './sceneUtil';
+import { disc, glow, p0, p1, type SceneFn } from './sceneUtil';
 import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
 
 const dot = (S: number): number => Math.min(3, Math.max(2.4, 2 * S));
@@ -35,11 +35,11 @@ function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
 const LABELS = ['Cosmos', 'Cosmopolitan', 'Microcosm'];
 
 export const cosm: SceneFn = (x, W, H, t, pal, opts) => {
-  const still = opts?.still === true;
-  const tt = still ? 6.4 : t % 7.2;
+  const tt = opts?.still === true ? 6.4 : t % 7.2;
   const S = storyScale(H);
-  void pal;
-  x.fillStyle = 'rgb(6,6,16)';
+  const c0 = p0(pal);
+  const c1 = p1(pal);
+  x.fillStyle = 'rgba(7,6,15,0.95)';
   x.fillRect(0, 0, W, H);
 
   const cx = W * 0.5;
@@ -47,11 +47,12 @@ export const cosm: SceneFn = (x, W, H, t, pal, opts) => {
   const swirl = smooth((tt - 1.4) / 2.2);
   const core = smooth((tt - 2.4) / 0.8);
   if (core > 0) {
-    disc(x, cx, cy, H * 0.14 * core, 'rgba(200,170,255,0.18)');
-    disc(x, cx, cy, H * 0.05 * core, 'rgb(255,240,200)');
+    glow(x, cx, cy, H * 0.22 * core, c1, 0.22 * core);
+    disc(x, cx, cy, H * 0.14 * core, `rgba(${c1},0.2)`);
+    disc(x, cx, cy, H * 0.06 * core, `rgb(${c0})`);
   }
   for (let i = 0; i < 60; i++) {
-    const on = smooth((tt - 0.3 - rnd(i, 1) * 1.0) / 0.3);
+    const on = smooth((tt - 0.15 - rnd(i, 1) * 0.6) / 0.28);
     if (on <= 0) continue;
     // scattered home spot
     const hx = W * rnd(i, 2);
@@ -59,24 +60,28 @@ export const cosm: SceneFn = (x, W, H, t, pal, opts) => {
     // spiral spot: two arms
     const arm = i % 2 ? Math.PI : 0;
     const t2 = (i / 60) * 2.6;
-    const a = arm + t2 * 2.2 + (still ? 0 : tt * 0.4 * swirl);
+    const a = arm + t2 * 2.2 + (opts?.still ? 0 : tt * 0.4 * swirl);
     const d = H * (0.04 + t2 * 0.1);
     const sx = cx + Math.cos(a) * d * 1.8;
     const sy = cy + Math.sin(a) * d * 0.9;
     const px = lerp(hx, sx, swirl);
     const py = Math.max(H * 0.36, lerp(hy, sy, swirl));
-    const tw = 0.6 + 0.4 * Math.sin(tt * 4 + i);
-    disc(x, px, py, dot(S), 'rgba(' + (i % 3 ? '230,230,255' : '255,220,170') + ',' + (on * tw).toFixed(3) + ')');
+    const tw = 0.65 + 0.35 * Math.sin(tt * 4 + i);
+    const col = i % 2 ? c1 : c0;
+    const sz = dot(S) * (1 + (i % 4 === 0 ? 0.35 : 0));
+    disc(x, px, py, sz, `rgba(${col},${(on * tw).toFixed(3)})`);
   }
-  const pl = smooth((tt - 3.0) / 0.5);
+  const pl = smooth((tt - 2.4) / 0.55);
   if (pl > 0) {
     for (let k = 0; k < 2; k++) {
       const a = tt * (k ? 1.2 : 0.8) + k * 2;
       const r = H * (k ? 0.26 : 0.18);
-      disc(x, cx + Math.cos(a) * r * 1.8, cy + Math.sin(a) * r * 0.7, H * 0.03 * pl, k ? 'rgb(120,200,250)' : 'rgb(240,140,100)');
+      const col = k ? c1 : c0;
+      disc(x, cx + Math.cos(a) * r * 1.8, cy + Math.sin(a) * r * 0.7, H * 0.035 * pl, `rgb(${col})`);
+      glow(x, cx + Math.cos(a) * r * 1.8, cy + Math.sin(a) * r * 0.7, H * 0.08, col, 0.18 * pl);
     }
   }
 
   payoff(x, tt, { cx: W * 0.5, cy: H * 0.17, R: Math.min(0.075 * W, 0.15 * H), S, spread: W * 0.3, t0: 4.4, draw: pictogram, labels: LABELS, reveal: opts?.reveal === true });
-  loopVeil(x, W, H, tt, 7.2, still);
+  loopVeil(x, W, H, tt, 7.2, opts?.still === true);
 };

@@ -3,7 +3,7 @@
    pictograms (gastric, gastronomy, gastropod) snap together. No words unless opts.reveal; reduced
    motion is one calm frame. */
 
-import { TAU, disc, glow, type SceneFn } from './sceneUtil';
+import { TAU, disc, glow, p0, p1, type SceneFn } from './sceneUtil';
 import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
 
 const dot = (S: number): number => Math.min(3, Math.max(2.4, 2 * S));
@@ -49,14 +49,12 @@ function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
 }
 
 const LABELS = ['Gastric', 'Gastronomy', 'Gastropod'];
-const FOOD = ['250,180,90', '140,210,120', '240,90,90', '255,220,120', '200,140,90'];
-
 export const gastr: SceneFn = (x, W, H, t, pal, opts) => {
-  const still = opts?.still === true;
-  const tt = still ? 6.4 : t % 7.2;
+  const tt = opts?.still === true ? 6.4 : t % 7.2;
   const S = storyScale(H);
-  void pal;
-  x.fillStyle = 'rgb(20,10,16)';
+  const belly = p0(pal);
+  const bite = p1(pal);
+  x.fillStyle = 'rgba(7,6,15,0.94)';
   x.fillRect(0, 0, W, H);
   const bx = W * 0.5;
   const by = H * 0.68;
@@ -64,23 +62,31 @@ export const gastr: SceneFn = (x, W, H, t, pal, opts) => {
   const a = smooth(tt / 0.8);
   const churn = tt > 2.6 && tt < 3.8 ? Math.sin(tt * 12) * 0.06 : 0;
   const happy = smooth((tt - 3.8) / 0.4);
-  if (happy > 0.01) glow(x, bx, by, s * 0.8, '255,180,190', 0.35 * happy);
-  if (tt < 0.8) glow(x, bx, by, s * 0.6, '245,150,160', 0.4);
-  bean(x, bx, by, s, churn, 'rgba(245,150,160,' + a.toFixed(3) + ')');
+  if (happy > 0.01) glow(x, bx, by, s * 0.8, belly, 0.35 * happy);
+  if (tt < 0.8) glow(x, bx, by, s * 0.6, belly, 0.42);
+  bean(x, bx, by, s, churn, `rgba(${belly},${a.toFixed(3)})`);
   // bites of food tumble down: separate dots
   for (let i = 0; i < 14; i++) {
     const st = 0.9 + i * 0.13;
     const u = (tt - st) / 0.8;
     if (u < 0 || u > 1) continue;
+    if (happy > 0.55) continue;
     const px = lerp(W * (0.2 + rnd(i, 1) * 0.6), bx + (rnd(i, 2) - 0.5) * s * 0.2, u);
     const py = lerp(-4 + rnd(i, 3) * 8, by - s * 0.3, u * u);
-    disc(x, px, py, dot(S), 'rgb(' + (FOOD[i % 5] ?? '255,255,255') + ')');
+    disc(x, px, py, dot(S) * 1.1, `rgb(${i % 2 ? bite : belly})`);
   }
   // churning bubbles inside
   if (tt > 2.6 && tt < 3.9) {
     for (let i = 0; i < 6; i++) {
       const u = ((tt - 2.6) * 1.5 + rnd(i, 4)) % 1;
-      disc(x, bx + (rnd(i, 5) - 0.5) * s * 0.5, by + s * 0.2 - u * s * 0.4, dot(S), 'rgba(255,230,235,' + (1 - u).toFixed(3) + ')');
+      disc(x, bx + (rnd(i, 5) - 0.5) * s * 0.5, by + s * 0.2 - u * s * 0.4, dot(S), `rgba(${bite},${(1 - u).toFixed(3)})`);
+    }
+  }
+  if (happy > 0.45) {
+    for (let i = 0; i < 10; i++) {
+      const px = bx + (rnd(i, 1) - 0.5) * s * 0.38;
+      const py = by + (rnd(i, 2) - 0.5) * s * 0.28;
+      disc(x, px, py, dot(S) * 1.05, `rgb(${i % 2 ? bite : belly})`);
     }
   }
   if (happy > 0.01) {
@@ -94,5 +100,5 @@ export const gastr: SceneFn = (x, W, H, t, pal, opts) => {
   }
 
   payoff(x, tt, { cx: W * 0.5, cy: H * 0.17, R: Math.min(0.075 * W, 0.15 * H), S, spread: W * 0.3, t0: 4.4, draw: pictogram, labels: LABELS, reveal: opts?.reveal === true });
-  loopVeil(x, W, H, tt, 7.2, still);
+  loopVeil(x, W, H, tt, 7.2, opts?.still === true);
 };

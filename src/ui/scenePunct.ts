@@ -3,7 +3,7 @@
    three pictograms (puncture, punctual, punctuation) snap together. No words unless opts.reveal;
    reduced motion is one calm frame. */
 
-import { TAU, disc, glow, type SceneFn } from './sceneUtil';
+import { TAU, disc, glow, p0, p1, type SceneFn } from './sceneUtil';
 import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
 
 const dot = (S: number): number => Math.min(3, Math.max(2.4, 2 * S));
@@ -43,22 +43,22 @@ function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
 }
 
 const LABELS = ['Puncture', 'Punctual', 'Punctuation'];
-const CONF = ['240,90,120', '250,210,80', '110,190,250', '140,220,140', '200,150,250'];
 
 export const punct: SceneFn = (x, W, H, t, pal, opts) => {
-  const still = opts?.still === true;
-  const tt = still ? 6.4 : t % 7.2;
+  const tt = opts?.still === true ? 6.4 : t % 7.2;
   const S = storyScale(H);
-  void pal;
-  x.fillStyle = 'rgb(12,12,22)';
+  const hot = p0(pal);
+  const cool = p1(pal);
+  x.fillStyle = 'rgba(7,6,15,0.92)';
   x.fillRect(0, 0, W, H);
+  glow(x, W * 0.55, H * 0.55, H * 0.35, hot, 0.08);
   const bx = W * 0.55;
   const by = H * 0.55 + Math.sin(tt * 2) * H * 0.03;
   const br = H * 0.26;
   const popped = tt > 2.0;
   if (!popped) {
-    glow(x, bx, by, br * 1.4, '240,90,120', 0.25);
-    x.fillStyle = 'rgb(240,90,120)';
+    glow(x, bx, by, br * 1.4, hot, 0.28);
+    x.fillStyle = `rgb(${hot})`;
     x.beginPath();
     x.ellipse(bx, by, br * 0.85, br, 0, 0, TAU);
     x.fill();
@@ -77,7 +77,7 @@ export const punct: SceneFn = (x, W, H, t, pal, opts) => {
     x.moveTo(bx, by + br * 0.8);
     x.quadraticCurveTo(bx - 8, by + br * 1.4, bx, H);
     x.stroke();
-    x.fillStyle = 'rgb(240,90,120)';
+    x.fillStyle = `rgb(${hot})`;
     x.beginPath();
     x.moveTo(bx - br * 0.2, by + br * 0.7);
     x.lineTo(bx + br * 0.15, by + br * 0.6);
@@ -95,19 +95,27 @@ export const punct: SceneFn = (x, W, H, t, pal, opts) => {
     x.moveTo(tipX - H * 0.35, by);
     x.lineTo(tipX, by);
     x.stroke();
-    disc(x, tipX - H * 0.35, by, H * 0.04, 'rgb(250,200,60)');
+    disc(x, tipX - H * 0.35, by, H * 0.045, `rgb(${cool})`);
   }
   // pop: separate confetti bits burst and flutter
   const u = (tt - 2.0) / 2.2;
   if (u > 0 && u < 1) {
-    if (u < 0.1) glow(x, bx, by, br * 1.5, '255,240,200', 0.8 * (1 - u * 10));
-    for (let i = 0; i < 22; i++) {
-      const a = (i / 22) * TAU + rnd(i, 1) * 0.3;
-      const r = br * (0.3 + Math.min(1, u * 3) * (1.2 + rnd(i, 2) * 0.8));
-      disc(x, bx + Math.cos(a) * r + Math.sin(u * 8 + i) * 4, by + Math.sin(a) * r * 0.8 + u * u * H * 0.4, dot(S), 'rgba(' + (CONF[i % 5] ?? '255,255,255') + ',' + (1 - u * 0.7).toFixed(3) + ')');
+    if (u < 0.1) glow(x, bx, by, br * 1.5, cool, 0.75 * (1 - u * 10));
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * TAU + rnd(i, 1) * 0.3;
+      const r = br * (0.35 + Math.min(1, u * 3) * (1.2 + rnd(i, 2) * 0.8));
+      const col = i % 2 ? hot : cool;
+      const size = dot(S) * (1 + (i % 3) * 0.15);
+      disc(
+        x,
+        bx + Math.cos(a) * r + Math.sin(u * 8 + i) * 4,
+        by + Math.sin(a) * r * 0.8 + u * u * H * 0.4,
+        size,
+        `rgba(${col},${(1 - u * 0.65).toFixed(3)})`,
+      );
     }
   }
 
   payoff(x, tt, { cx: W * 0.5, cy: H * 0.17, R: Math.min(0.075 * W, 0.15 * H), S, spread: W * 0.3, t0: 4.4, draw: pictogram, labels: LABELS, reveal: opts?.reveal === true });
-  loopVeil(x, W, H, tt, 7.2, still);
+  loopVeil(x, W, H, tt, 7.2, opts?.still === true);
 };
