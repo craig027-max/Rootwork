@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AUTH_INTENT_STORAGE_KEY,
   clearAuthIntent,
+  clearAuthIntentPendingCheckout,
   consumeAuthIntent,
   readAuthIntent,
+  readAuthIntentDetail,
   saveAuthIntent,
 } from './authIntentStorage';
 
@@ -30,6 +32,17 @@ describe('authIntentStorage', () => {
     expect(parsed.kind).toBe('upgrade');
     expect(parsed.exp).toBe(Date.now() + 2 * 60 * 60 * 1000);
     expect(Object.keys(parsed).sort()).toEqual(['exp', 'kind']);
+  });
+
+  it('can hold a Choose tap on upgrade without PII', () => {
+    saveAuthIntent('upgrade', { pendingCheckout: true });
+    const raw = localStorage.getItem(AUTH_INTENT_STORAGE_KEY)!;
+    expect(raw).not.toContain('@');
+    const parsed = JSON.parse(raw) as { kind: string; checkout?: boolean };
+    expect(parsed.checkout).toBe(true);
+    expect(readAuthIntentDetail()).toEqual({ kind: 'upgrade', pendingCheckout: true });
+    clearAuthIntentPendingCheckout();
+    expect(readAuthIntentDetail()).toEqual({ kind: 'upgrade', pendingCheckout: false });
   });
 
   it('round-trips upgrade, restore, and redeem', () => {

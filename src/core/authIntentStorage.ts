@@ -8,13 +8,20 @@ const TTL_MS = 2 * 60 * 60 * 1000;
 type StoredAuthIntent = {
   kind: AuthIntentKind;
   exp: number;
+  /** True when the parent tapped Choose Single Scholar before sign-up (upgrade only). */
+  checkout?: boolean;
+};
+
+export type AuthIntentDetail = {
+  kind: AuthIntentKind;
+  pendingCheckout: boolean;
 };
 
 function readRaw(): StoredAuthIntent | null {
   try {
     const raw = globalThis.localStorage?.getItem(AUTH_INTENT_STORAGE_KEY);
     if (!raw) return null;
-    const v = JSON.parse(raw) as { kind?: unknown; exp?: unknown };
+    const v = JSON.parse(raw) as { kind?: unknown; exp?: unknown; checkout?: unknown };
     if (v.kind !== 'upgrade' && v.kind !== 'restore' && v.kind !== 'redeem') {
       clearAuthIntent();
       return null;
@@ -24,26 +31,59 @@ function readRaw(): StoredAuthIntent | null {
       clearAuthIntent();
       return null;
     }
-    return { kind: v.kind, exp };
+    const checkout =
+      v.kind === 'upgrade' && v.checkout === true ? true : undefined;
+    return { kind: v.kind, exp, checkout };
   } catch {
     return null;
   }
 }
 
 /** Save which grown-up flow should resume after the parent confirms their email. */
-export function saveAuthIntent(kind: AuthIntentKind): void {
+export function saveAuthIntent(
+  kind: AuthIntentKind,
+  opts?: { pendingCheckout?: boolean },
+): void {
   try {
     if (!globalThis.localStorage) return;
-    const payload: StoredAuthIntent = { kind, exp: Date.now() + TTL_MS };
+    const existing = readRaw();
+    const exp =
+      existing?.kind === kind ? existing.exp : Date.now() + TTL_MS;
+    const payload: StoredAuthIntent = { kind, exp };
+    if (kind === 'upgrade' && opts?.pendingCheckout) {
+      payload.checkout = true;
+    }
     localStorage.setItem(AUTH_INTENT_STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // private mode / blocked storage
   }
 }
 
+/** Drop a held Choose tap on the stored upgrade intent without clearing upgrade/restore/redeem. */
+export function clearAuthIntentPendingCheckout(): void {
+  try {
+    const raw = readRaw();
+    if (!raw || raw.kind !== 'upgrade' || !raw.checkout) return;
+    const rest: StoredAuthIntent = { kind: raw.kind, exp: raw.exp };
+    localStorage.setItem(AUTH_INTENT_STORAGE_KEY, JSON.stringify(rest));
+  } catch {
+    // ignore
+  }
+}
+
 /** Read the saved intent if it has not expired. */
 export function readAuthIntent(): AuthIntentKind | null {
   return readRaw()?.kind ?? null;
+}
+
+/** Kind plus whether a Choose tap was held (upgrade only). */
+export function readAuthIntentDetail(): AuthIntentDetail | null {
+  const raw = readRaw();
+  if (!raw) return null;
+  return {
+    kind: raw.kind,
+    pendingCheckout: raw.kind === 'upgrade' && raw.checkout === true,
+  };
 }
 
 /** Read and remove the saved intent (after routing has consumed it). */

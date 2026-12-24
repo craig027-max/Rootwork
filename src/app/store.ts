@@ -4,8 +4,9 @@ import { initialView } from './routes';
 import { isRootOpenable, moduleIdOfRoot, ROOTS } from '../data/roots';
 import {
   clearAuthIntent,
+  clearAuthIntentPendingCheckout,
   consumeAuthIntent,
-  readAuthIntent,
+  readAuthIntentDetail,
   saveAuthIntent,
 } from '../core/authIntentStorage';
 import { signOut as libSignOut } from '../core/auth';
@@ -192,7 +193,7 @@ function writePendingUpgrade(on: boolean): void {
     if (!globalThis.sessionStorage) return;
     if (on) {
       sessionStorage.setItem(PENDING_UPGRADE_KEY, '1');
-      saveAuthIntent('upgrade');
+      saveAuthIntent('upgrade', { pendingCheckout: readPendingCheckout() });
     } else {
       sessionStorage.removeItem(PENDING_UPGRADE_KEY);
       clearAuthIntent();
@@ -304,8 +305,15 @@ function readPendingCheckout(): boolean {
 function writePendingCheckout(on: boolean): void {
   try {
     if (!globalThis.sessionStorage) return;
-    if (on) sessionStorage.setItem(PENDING_CHECKOUT_KEY, '1');
-    else sessionStorage.removeItem(PENDING_CHECKOUT_KEY);
+    if (on) {
+      sessionStorage.setItem(PENDING_CHECKOUT_KEY, '1');
+      if (readPendingUpgrade()) {
+        saveAuthIntent('upgrade', { pendingCheckout: true });
+      }
+    } else {
+      sessionStorage.removeItem(PENDING_CHECKOUT_KEY);
+      clearAuthIntentPendingCheckout();
+    }
   } catch {
     // private mode / blocked storage
   }
@@ -1155,11 +1163,16 @@ bindLearnerStatsWriter((studentId, incoming) => {
 export function restorePersistedAuthIntent(): void {
   const s = useWondralStore.getState();
   if (s.authStatus !== 'authenticated' || s.authUser?.isAnonymous) return;
-  const kind = readAuthIntent();
-  if (!kind) return;
+  const detail = readAuthIntentDetail();
+  if (!detail) return;
+  const { kind, pendingCheckout } = detail;
   if (kind === 'upgrade' && !s.pendingUpgrade) {
+    if (pendingCheckout) writePendingCheckout(true);
     writePendingUpgrade(true);
-    useWondralStore.setState({ pendingUpgrade: true });
+    useWondralStore.setState({
+      pendingUpgrade: true,
+      pendingCheckout: pendingCheckout || s.pendingCheckout,
+    });
   } else if (kind === 'restore' && !s.pendingRestore) {
     writePendingRestore(true);
     useWondralStore.setState({ pendingRestore: true });
