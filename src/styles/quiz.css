@@ -514,6 +514,14 @@ button.q-daily-chip:hover { background: rgba(var(--qc), 0.16); transform: transl
 
 /* result */
 .q-result { text-align: center; }
+.q-result-lead {
+  font-family: var(--font-game);
+  font-weight: 800;
+  font-size: clamp(1.25rem, 4vw, 1.65rem);
+  margin: 10px 0 4px;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
 .q-result .q-eyebrow { justify-content: center; }
 .q-grade { font-family: var(--font-game); font-weight: 900; font-size: clamp(5rem,16vw,8rem); line-height: 0.92; margin: 8px 0 2px; filter: drop-shadow(0 0 34px rgba(var(--qc),0.4)); }
 .q-stars { font-size: 1.5rem; letter-spacing: 0.16em; color: var(--accent-gold); text-shadow: 0 0 18px rgba(255,215,0,0.45); }

@@ -897,6 +897,8 @@ export function RootRush() {
             ) : null}
             {rushNext.title ? (
               <h2 className={`q-done-title${rushNext.missWaiting ? ' is-miss' : ''}`}>{rushNext.title}</h2>
+            ) : rushNext.celebrateGrade ? (
+              <p className="q-result-lead">Round complete</p>
             ) : null}
             <div className={`q-stars${rushNext.missWaiting ? ' is-miss' : ''}`} aria-label={`${result.stars} of 5 stars`}>
               {'★'.repeat(result.stars)}
