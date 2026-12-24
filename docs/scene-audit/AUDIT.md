@@ -14,9 +14,11 @@ Catalog roots map to **441** distinct scene keys via `sceneForRoot`. **79** flag
 | `mel` | Mel | near-duplicate still vs `ami` | Reduced-motion still at **6.4** (payoff pictograms); honeycomb jar + orbiting bees vs `ami` |
 | `ami` | Ami | near-duplicate still vs `mel` | Reduced-motion still at **6.4**; twin figures + umbrella, dry patch + edge rain vs `mel` |
 | `tex` | Tex | near-duplicate still vs `gastr` | Reduced-motion still at **6.4**; loom posts + finished drape vs `gastr` stomach |
-| `gastr` | Gastr | near-duplicate still vs `tex` | Reduced-motion still at **6.4**; esophagus tube + settled bites in bean vs `tex` weave |
+| `gastr` | Gastr | near-duplicate still vs `tex` | Reduced-motion still at **6.4**; stomach bean + settled bites/smile vs `tex` weave |
 
-Before/after: `captures/before/` → `captures/after/` (28 PNGs, all pairs differ).
+All seven story scenes use `opts.still ? 6.4 : t % 7.2` (finished story + payoff row).
+
+Before/after: `captures/before/` (main baseline) → `captures/after/` (28 PNGs).
 
 ## Flagged used scenes
 

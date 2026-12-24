@@ -43,9 +43,6 @@ export const tex: SceneFn = (x, W, H, t, pal, opts) => {
   const top = H * 0.36;
   const bot = H * 0.95;
   const nW = 12;
-  x.fillStyle = 'rgb(90,58,38)';
-  x.fillRect(fx0 - 18, top - 8, 10, bot - top + 14);
-  x.fillRect(fx1 + 8, top - 8, 10, bot - top + 14);
   x.fillStyle = 'rgb(120,85,55)';
   x.fillRect(fx0 - 6, top - 6, fx1 - fx0 + 12, 6);
   x.fillRect(fx0 - 6, bot, fx1 - fx0 + 12, 5);

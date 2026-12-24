@@ -64,15 +64,6 @@ export const gastr: SceneFn = (x, W, H, t, pal, opts) => {
   const happy = smooth((tt - 3.8) / 0.4);
   if (happy > 0.01) glow(x, bx, by, s * 0.8, belly, 0.35 * happy);
   if (tt < 0.8) glow(x, bx, by, s * 0.6, belly, 0.42);
-  if (tt > 0.55) {
-    x.strokeStyle = `rgba(${bite},0.65)`;
-    x.lineWidth = Math.max(2.5, s * 0.07);
-    x.beginPath();
-    x.moveTo(bx, H * 0.06);
-    x.quadraticCurveTo(bx + s * 0.22, by - s * 1.05, bx, by - s * 0.58);
-    x.stroke();
-    disc(x, bx, H * 0.1, s * 0.055, `rgb(${bite})`);
-  }
   bean(x, bx, by, s, churn, `rgba(${belly},${a.toFixed(3)})`);
   // bites of food tumble down: separate dots
   for (let i = 0; i < 14; i++) {
