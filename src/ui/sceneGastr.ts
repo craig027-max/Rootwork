@@ -4,7 +4,7 @@
    motion is one calm frame. */
 
 import { TAU, disc, glow, p0, p1, type SceneFn } from './sceneUtil';
-import { lerp, loopVeil, payoff, rnd, smooth, storyScale, storyTime } from './sceneStory';
+import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
 
 const dot = (S: number): number => Math.min(3, Math.max(2.4, 2 * S));
 
@@ -50,7 +50,7 @@ function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
 
 const LABELS = ['Gastric', 'Gastronomy', 'Gastropod'];
 export const gastr: SceneFn = (x, W, H, t, pal, opts) => {
-  const tt = storyTime(t, opts, 3.05);
+  const tt = opts?.still === true ? 6.4 : t % 7.2;
   const S = storyScale(H);
   const belly = p0(pal);
   const bite = p1(pal);
@@ -64,12 +64,22 @@ export const gastr: SceneFn = (x, W, H, t, pal, opts) => {
   const happy = smooth((tt - 3.8) / 0.4);
   if (happy > 0.01) glow(x, bx, by, s * 0.8, belly, 0.35 * happy);
   if (tt < 0.8) glow(x, bx, by, s * 0.6, belly, 0.42);
+  if (tt > 0.55) {
+    x.strokeStyle = `rgba(${bite},0.65)`;
+    x.lineWidth = Math.max(2.5, s * 0.07);
+    x.beginPath();
+    x.moveTo(bx, H * 0.06);
+    x.quadraticCurveTo(bx + s * 0.22, by - s * 1.05, bx, by - s * 0.58);
+    x.stroke();
+    disc(x, bx, H * 0.1, s * 0.055, `rgb(${bite})`);
+  }
   bean(x, bx, by, s, churn, `rgba(${belly},${a.toFixed(3)})`);
   // bites of food tumble down: separate dots
   for (let i = 0; i < 14; i++) {
     const st = 0.9 + i * 0.13;
     const u = (tt - st) / 0.8;
     if (u < 0 || u > 1) continue;
+    if (happy > 0.55) continue;
     const px = lerp(W * (0.2 + rnd(i, 1) * 0.6), bx + (rnd(i, 2) - 0.5) * s * 0.2, u);
     const py = lerp(-4 + rnd(i, 3) * 8, by - s * 0.3, u * u);
     disc(x, px, py, dot(S) * 1.1, `rgb(${i % 2 ? bite : belly})`);
@@ -79,6 +89,13 @@ export const gastr: SceneFn = (x, W, H, t, pal, opts) => {
     for (let i = 0; i < 6; i++) {
       const u = ((tt - 2.6) * 1.5 + rnd(i, 4)) % 1;
       disc(x, bx + (rnd(i, 5) - 0.5) * s * 0.5, by + s * 0.2 - u * s * 0.4, dot(S), `rgba(${bite},${(1 - u).toFixed(3)})`);
+    }
+  }
+  if (happy > 0.45) {
+    for (let i = 0; i < 10; i++) {
+      const px = bx + (rnd(i, 1) - 0.5) * s * 0.38;
+      const py = by + (rnd(i, 2) - 0.5) * s * 0.28;
+      disc(x, px, py, dot(S) * 1.05, `rgb(${i % 2 ? bite : belly})`);
     }
   }
   if (happy > 0.01) {

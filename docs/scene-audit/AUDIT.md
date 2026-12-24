@@ -11,10 +11,10 @@ Catalog roots map to **441** distinct scene keys via `sceneForRoot`. **79** flag
 | `punct` | Punct | mid sparse | Jewel balloon pop + denser confetti at mid-t |
 | `cosm` | Cosm | mid sparse | Brighter earlier spiral; palette core/planets/stars |
 | `fil` | Fil | mid sparse | Earlier dew, thicker web, palette spider |
-| `mel` | Mel | near-duplicate still vs `ami` | Still at brimming jar (4.2s); palette honey |
-| `ami` | Ami | near-duplicate still vs `mel` | Still at umbrella moment (3.15s); palette rain/figures |
-| `tex` | Tex | near-duplicate still vs `gastr` | Still at half loom (2.65s); palette weft |
-| `gastr` | Gastr | near-duplicate still vs `tex` | Still at churning stomach (3.05s); palette bites |
+| `mel` | Mel | near-duplicate still vs `ami` | Reduced-motion still at **6.4** (payoff pictograms); honeycomb jar + orbiting bees vs `ami` |
+| `ami` | Ami | near-duplicate still vs `mel` | Reduced-motion still at **6.4**; twin figures + umbrella, dry patch + edge rain vs `mel` |
+| `tex` | Tex | near-duplicate still vs `gastr` | Reduced-motion still at **6.4**; loom posts + finished drape vs `gastr` stomach |
+| `gastr` | Gastr | near-duplicate still vs `tex` | Reduced-motion still at **6.4**; esophagus tube + settled bites in bean vs `tex` weave |
 
 Before/after: `captures/before/` → `captures/after/` (28 PNGs, all pairs differ).
 

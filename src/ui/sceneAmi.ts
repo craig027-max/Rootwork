@@ -4,7 +4,7 @@
    unless opts.reveal; reduced motion is one calm frame. */
 
 import { disc, glow, p0, p1, rr, type SceneFn } from './sceneUtil';
-import { lerp, loopVeil, payoff, rnd, smooth, storyScale, storyTime } from './sceneStory';
+import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
 
 const dot = (S: number): number => Math.min(3, Math.max(2.4, 2 * S));
 
@@ -48,7 +48,7 @@ function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
 const LABELS = ['Amity', 'Amicable', 'Amicability'];
 
 export const ami: SceneFn = (x, W, H, t, pal, opts) => {
-  const tt = storyTime(t, opts, 3.15);
+  const tt = opts?.still === true ? 6.4 : t % 7.2;
   const S = storyScale(H);
   const lone = p0(pal);
   const friend = p1(pal);
@@ -64,10 +64,40 @@ export const ami: SceneFn = (x, W, H, t, pal, opts) => {
   const uy = gy - fs * 1.05;
   const ux = lerp(bx, (ax + bx) / 2, smooth((tt - 2.8) / 0.4));
   const cover = smooth((tt - 2.8) / 0.4);
-  brolly(x, ux, uy, fs * lerp(0.9, 1.35, cover), `rgb(${friend})`);
-  if (cover > 0.01) glow(x, (ax + bx) / 2, gy - fs * 0.5, fs, friend, 0.38 * cover);
-  // rain: separate drops; the ones over the umbrella stop
   const half = fs * lerp(0.45, 0.8, cover);
+  const bscale = fs * lerp(0.9, 1.35, cover);
+  brolly(x, ux, uy, bscale, `rgb(${friend})`);
+  if (cover > 0.01) glow(x, (ax + bx) / 2, gy - fs * 0.5, fs, friend, 0.38 * cover);
+  if (cover > 0.45) {
+    x.fillStyle = `rgba(${friend},0.14)`;
+    x.beginPath();
+    x.ellipse(ux, gy - fs * 0.12, half * 1.15, fs * 0.28, 0, 0, Math.PI);
+    x.fill();
+    const ly = gy - fs * 0.38;
+    x.strokeStyle = `rgba(${friend},0.55)`;
+    x.lineWidth = Math.max(2, 2.2 * S);
+    x.beginPath();
+    x.moveTo(ax + fs * 0.18, ly);
+    x.quadraticCurveTo((ax + bx) / 2, ly - fs * 0.12, bx - fs * 0.18, ly);
+    x.stroke();
+    disc(x, (ax + bx) / 2, ly - fs * 0.06, fs * 0.07, `rgba(${friend},0.75)`);
+  }
+  if (cover > 0.75) {
+    for (let side = 0; side < 2; side++) {
+      const edge = side ? W * 0.92 : W * 0.08;
+      for (let i = 0; i < 10; i++) {
+        const py = (rnd(i + side * 20, 1) * 0.7 + 0.1) * H;
+        disc(x, edge + (side ? -1 : 1) * rnd(i, 2) * W * 0.04, py, dot(S), `rgba(${lone},0.35)`);
+        x.strokeStyle = `rgba(${lone},0.25)`;
+        x.lineWidth = 1;
+        x.beginPath();
+        x.moveTo(edge, py - 8);
+        x.lineTo(edge, py + 6);
+        x.stroke();
+      }
+    }
+  }
+  // rain: separate drops; the ones over the umbrella stop
   const rain = 1 - smooth((tt - 3.9) / 0.5);
   for (let i = 0; i < 24; i++) {
     const sp = 1.2 + rnd(i, 1) * 0.6;

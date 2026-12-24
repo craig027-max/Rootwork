@@ -4,7 +4,7 @@
    opts.reveal; reduced motion is one calm frame. */
 
 import { TAU, disc, glow, p0, p1, type SceneFn } from './sceneUtil';
-import { lerp, loopVeil, payoff, rnd, smooth, storyScale, storyTime } from './sceneStory';
+import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
 
 const dot = (S: number): number => Math.min(3, Math.max(2.4, 2 * S));
 
@@ -58,7 +58,7 @@ function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
 const LABELS = ['Filament', 'Filigree', 'Profile'];
 
 export const fil: SceneFn = (x, W, H, t, pal, opts) => {
-  const tt = storyTime(t, opts, 3.5);
+  const tt = opts?.still === true ? 6.4 : t % 7.2;
   const S = storyScale(H);
   const c0 = p0(pal);
   const c1 = p1(pal);
