@@ -3,19 +3,28 @@
    until the jar brims and shines; then three pictograms (mellifluous, Melissa, melliferous) snap
    together. No words unless opts.reveal; reduced motion is one calm frame. */
 
-import { TAU, disc, glow, rr, type SceneFn } from './sceneUtil';
-import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
+import { TAU, disc, glow, p0, p1, rr, type SceneFn } from './sceneUtil';
+import { lerp, loopVeil, payoff, rnd, smooth, storyScale, storyTime } from './sceneStory';
 
 const dot = (S: number): number => Math.min(3, Math.max(2.4, 2 * S));
 
-function jar(x: CanvasRenderingContext2D, px: number, py: number, s: number, fill: number): void {
-  x.fillStyle = 'rgba(230,240,255,0.2)';
+function jar(
+  x: CanvasRenderingContext2D,
+  px: number,
+  py: number,
+  s: number,
+  fill: number,
+  glass: string,
+  honey: string,
+  lid: string,
+): void {
+  x.fillStyle = `rgba(${glass},0.22)`;
   rr(x, px - s * 0.35, py - s * 0.75, s * 0.7, s * 0.75, s * 0.15);
   x.fill();
-  x.fillStyle = 'rgb(240,170,40)';
+  x.fillStyle = `rgb(${honey})`;
   rr(x, px - s * 0.33, py - s * 0.73 * fill, s * 0.66, s * 0.73 * fill, s * 0.13);
   x.fill();
-  x.fillStyle = 'rgb(200,140,70)';
+  x.fillStyle = `rgb(${lid})`;
   x.fillRect(px - s * 0.3, py - s * 0.85, s * 0.6, s * 0.1);
 }
 
@@ -69,12 +78,13 @@ function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
 const LABELS = ['Mellifluous', 'Melissa', 'Melliferous'];
 
 export const mel: SceneFn = (x, W, H, t, pal, opts) => {
-  const still = opts?.still === true;
-  const tt = still ? 6.4 : t % 7.2;
+  const tt = storyTime(t, opts, 4.2);
   const S = storyScale(H);
-  void pal;
-  x.fillStyle = 'rgb(18,12,8)';
+  const honey = p1(pal);
+  const glass = p0(pal);
+  x.fillStyle = 'rgba(7,6,15,0.92)';
   x.fillRect(0, 0, W, H);
+  glow(x, W * 0.5, H * 0.72, H * 0.45, honey, 0.14);
   const gy = H * 0.95;
   const jx = W * 0.5;
   const s = H * 0.62;
@@ -82,8 +92,8 @@ export const mel: SceneFn = (x, W, H, t, pal, opts) => {
   const lift = smooth((tt - 0.4) / 0.6);
   const dx = jx - s * 0.02;
   const dy = lerp(gy - s * 0.5, gy - s * 0.98, lift);
-  if (tt < 0.8) glow(x, jx, gy - s * 0.6, s * 0.5, '255,190,80', 0.5);
-  jar(x, jx, gy, s, fill);
+  if (tt < 0.8) glow(x, jx, gy - s * 0.6, s * 0.5, honey, 0.5);
+  jar(x, jx, gy, s, fill, glass, honey, glass);
   dipper(x, dx, dy, s);
   // drops: separate golden drops falling one at a time, each a dot
   for (let i = 0; i < 18; i++) {
@@ -92,18 +102,18 @@ export const mel: SceneFn = (x, W, H, t, pal, opts) => {
     if (u < 0 || u > 1.3) continue;
     const top = dy + s * 0.08;
     const bot = gy - s * 0.73 * fill;
-    if (u <= 1) disc(x, dx + (rnd(i, 1) - 0.5) * 3, lerp(top, bot, u * u), dot(S), 'rgb(250,180,50)');
-    else glow(x, dx, bot, s * 0.15, '255,200,90', 0.6 * (1.3 - u) / 0.3);
+    if (u <= 1) disc(x, dx + (rnd(i, 1) - 0.5) * 3, lerp(top, bot, u * u), dot(S) * 1.2, `rgb(${honey})`);
+    else glow(x, dx, bot, s * 0.15, honey, 0.6 * (1.3 - u) / 0.3);
   }
   const shine = smooth((tt - 3.6) / 0.4);
   if (shine > 0.01) {
-    glow(x, jx, gy - s * 0.4, s * 0.7, '255,200,90', 0.35 * shine);
+    glow(x, jx, gy - s * 0.4, s * 0.7, honey, 0.38 * shine);
     for (let k = 0; k < 3; k++) {
       const tw = Math.max(0, Math.sin((tt - 3.6 - k * 0.25) * 3));
-      disc(x, jx + (k - 1) * s * 0.25, gy - s * (0.3 + (k % 2) * 0.25), (2 + 3 * tw) * S, 'rgba(255,250,220,' + (shine * tw).toFixed(3) + ')');
+      disc(x, jx + (k - 1) * s * 0.25, gy - s * (0.3 + (k % 2) * 0.25), (2 + 3 * tw) * S, `rgba(${honey},${(shine * tw).toFixed(3)})`);
     }
   }
 
   payoff(x, tt, { cx: W * 0.5, cy: H * 0.17, R: Math.min(0.075 * W, 0.15 * H), S, spread: W * 0.3, t0: 4.4, draw: pictogram, labels: LABELS, reveal: opts?.reveal === true });
-  loopVeil(x, W, H, tt, 7.2, still);
+  loopVeil(x, W, H, tt, 7.2, opts?.still === true);
 };

@@ -27,6 +27,11 @@ export const twinkle = (v: number, pow = 8): number => Math.pow(Math.max(0, Math
 /** Overall scale for a story scene: the short phone card is ~106px tall. */
 export const storyScale = (H: number): number => Math.min(1.8, Math.max(0.65, H / 135));
 
+/** Reduced-motion picks a calm story beat; live loops wrap at `period`. */
+export function storyTime(t: number, opts: { still?: boolean } | undefined, stillAt: number, period = 7.2): number {
+  return opts?.still === true ? stillAt : t % period;
+}
+
 /** Four-point sparkle with a soft glow. */
 export function star(x: CanvasRenderingContext2D, px: number, py: number, L: number, a: number): void {
   if (a <= 0.01) return;

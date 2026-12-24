@@ -230,8 +230,8 @@ export const high: SceneFn = (x, W, H, t, pal) => {
 };
 
 /** A capital letter drawn stroke by stroke — letter. */
-export const letter: SceneFn = (x, W, H, t, pal, opts) => {
-  const draw = opts?.still ? 1 : (t * 0.35) % 1;
+export const letter: SceneFn = (x, W, H, t, pal) => {
+  const draw = ((t * 0.35) % 1);
   x.strokeStyle = `rgba(${p1(pal)},0.95)`;
   x.lineWidth = 8;
   x.lineCap = 'round';

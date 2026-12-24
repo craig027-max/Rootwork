@@ -259,10 +259,9 @@ export const against: SceneFn = (x, W, H, t, pal) => {
     x.closePath();
     x.fill();
   }
-  glow(x, W / 2, cy, 30, p0(pal), 0.1 + p * 0.08);
   arrow(W * 0.06, left, p0(pal));
   arrow(W * 0.94, right, p1(pal));
-  if (p > 0.85) glow(x, W / 2, cy, 36, p1(pal), 0.35);
+  if (p > 0.85) glow(x, W / 2, cy, 36, '255,255,255', 0.4);
 };
 
 /** A candle flame that dims and goes out — death, factual, not spooky. */
@@ -562,9 +561,9 @@ export const fresh: SceneFn = (x, W, H, t, pal) => {
     cy = H / 2;
   const p = (t * 0.45) % 1;
   const appear = p < 0.35 ? p / 0.35 : 1;
-  const s = Math.max(0.42, appear * appear * (3 - 2 * appear));
-  glow(x, cx, cy, 28 + s * 44, p1(pal), 0.22 + s * 0.38);
-  disc(x, cx, cy, 8 + s * 16, `rgba(${p0(pal)},0.95)`);
+  const s = appear * appear * (3 - 2 * appear);
+  glow(x, cx, cy, 20 + s * 40, p1(pal), 0.15 + s * 0.35);
+  disc(x, cx, cy, 4 + s * 14, `rgba(${p0(pal)},0.95)`);
   x.strokeStyle = `rgba(${p1(pal)},${0.3 + s * 0.6})`;
   x.lineWidth = 2;
   for (let i = 0; i < 6; i++) {
@@ -2988,21 +2987,15 @@ export const short: SceneFn = (x, W, H, t, pal) => {
 };
 
 /** A streak racing across — swift, with no walking figure. */
-export const swift: SceneFn = (x, W, H, t, pal, opts) => {
+export const swift: SceneFn = (x, W, H, t, pal) => {
   const p = (t * 0.7) % 1;
-  const cy = H * 0.5;
-  const cx = opts?.still ? W * 0.5 : W * (0.28 + p * 0.44);
-  glow(x, cx, cy, 32, p0(pal), 0.12);
-  x.strokeStyle = `rgba(${p0(pal)},0.55)`;
-  x.lineWidth = 5;
+  const cx = W * (0.12 + p * 0.76);
+  x.strokeStyle = `rgba(${p0(pal)},0.35)`;
+  x.lineWidth = 3;
   x.lineCap = 'round';
-  line(x, cx - 56, cy, cx - 10, cy);
-  for (let i = 0; i < 4; i++) {
-    const tx = cx - 46 + i * 14;
-    disc(x, tx, cy, 2.5, `rgba(${p0(pal)},${0.35 - i * 0.06})`);
-  }
-  disc(x, cx, cy, 10, `rgba(${p1(pal)},0.95)`);
-  glow(x, cx, cy, 24, p1(pal), 0.28);
+  line(x, cx - 48, H * 0.5, cx - 8, H * 0.5);
+  disc(x, cx, H * 0.5, 7, `rgba(${p1(pal)},0.95)`);
+  glow(x, cx, H * 0.5, 18, p1(pal), 0.2);
 };
 
 /** A small shape creeping — slow, barely moving. */
@@ -3045,13 +3038,7 @@ export const day: SceneFn = (x, W, H, t, pal) => {
 
 /** A block that stays put while marks around it fade — lasting. */
 export const lasting: SceneFn = (x, W, H, t, pal) => {
-  x.fillStyle = `rgba(${p0(pal)},0.88)`;
   rr(x, W * 0.38, H * 0.38, W * 0.24, H * 0.28, 6);
-  x.fill();
-  x.strokeStyle = `rgba(${p1(pal)},0.75)`;
-  x.lineWidth = 2;
-  rr(x, W * 0.38, H * 0.38, W * 0.24, H * 0.28, 6);
-  x.stroke();
   const fade = 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.6));
   disc(x, W * 0.22, H * 0.32, 5, `rgba(${p0(pal)},${fade})`);
   disc(x, W * 0.78, H * 0.3, 4, `rgba(${p0(pal)},${1 - fade})`);
@@ -3198,21 +3185,12 @@ export const trade: SceneFn = (x, W, H, t, pal) => {
 };
 
 /** Dots stacking into a count — number. */
-export const number: SceneFn = (x, W, H, t, pal, opts) => {
-  const total = 5;
-  const active = opts?.still
-    ? total
-    : 1 + Math.floor((((t * 0.8) % 1) + 0.001) * total);
-  const cx = W * 0.5;
-  const baseY = H * 0.58;
-  glow(x, cx, baseY - H * 0.06, 36, p1(pal), 0.14);
-  for (let i = 0; i < total; i++) {
-    const col = i % 2 ? p1(pal) : p0(pal);
-    const px = cx + ((i % 3) - 1) * W * 0.14;
-    const py = baseY - Math.floor(i / 3) * H * 0.18;
-    const on = i < active;
-    disc(x, px, py, 11, `rgba(${col},${on ? 0.95 : 0.28})`);
+export const number: SceneFn = (x, W, H, t, pal) => {
+  const n = 1 + Math.floor(((t * 0.8) % 1) * 4);
+  for (let i = 0; i < n; i++) {
+    disc(x, W * (0.32 + (i % 3) * 0.16), H * (0.62 - Math.floor(i / 3) * 0.22), 10, `rgba(${i % 2 ? p1(pal) : p0(pal)},0.95)`);
   }
+  glow(x, W * 0.5, H * 0.5, 20, p1(pal), 0.1);
 };
 
 /** One disc splitting into two — share. */
@@ -3344,41 +3322,24 @@ export const thanks: SceneFn = (x, W, H, t, pal) => {
 
 /** A spark climbing toward a star — a wish. */
 export const wish: SceneFn = (x, W, H, t, pal) => {
-  const starX = W * 0.58;
-  const starY = H * 0.3;
-  const rise = ((t * 0.28) % 1) * H * 0.34;
-  const sparkY = H * 0.74 - rise;
-  glow(x, starX, starY, 28, p1(pal), 0.22);
-  disc(x, starX, starY, 11, `rgba(${p1(pal)},0.95)`);
-  x.strokeStyle = `rgba(${p1(pal)},0.45)`;
-  x.lineWidth = 2;
-  line(x, W * 0.42, sparkY, starX - 6, starY + 6);
-  for (let i = 0; i < 5; i++) {
-    const f = i / 5;
-    disc(x, W * 0.42 + (starX - W * 0.42) * f, sparkY + (starY - sparkY) * f, 3, `rgba(${p0(pal)},${0.15 + f * 0.35})`);
-  }
-  disc(x, W * 0.42, sparkY, 8, `rgba(${p0(pal)},0.95)`);
-  glow(x, W * 0.42, sparkY, 18, p0(pal), 0.22);
+  const rise = ((t * 0.28) % 1) * H * 0.36;
+  disc(x, W * 0.62, H * 0.28, 8, `rgba(${p1(pal)},0.95)`);
+  glow(x, W * 0.62, H * 0.28, 16, p1(pal), 0.18);
+  disc(x, W * 0.4, H * 0.72 - rise, 5, `rgba(${p0(pal)},0.95)`);
+  glow(x, W * 0.4, H * 0.72 - rise, 10, p0(pal), 0.16);
 };
 
 /** A figure leaning back from a jagged flash — alarm. */
 export const alarm: SceneFn = (x, W, H, t, pal) => {
   const flash = 0.35 + 0.65 * Math.max(0, Math.sin(t * 4));
-  glow(x, W * 0.36, H * 0.48, 32, p1(pal), 0.1 + flash * 0.2);
   person(x, W * 0.64, H * 0.8, p0(pal), t);
   x.strokeStyle = `rgba(${p1(pal)},${flash})`;
-  x.lineWidth = 5;
+  x.lineWidth = 3;
   x.lineCap = 'round';
-  line(x, W * 0.26, H * 0.28, W * 0.36, H * 0.46);
-  line(x, W * 0.36, H * 0.46, W * 0.28, H * 0.58);
-  line(x, W * 0.28, H * 0.58, W * 0.42, H * 0.72);
-  x.fillStyle = `rgba(${p1(pal)},${flash * 0.85})`;
-  x.beginPath();
-  x.moveTo(W * 0.26, H * 0.28);
-  x.lineTo(W * 0.42, H * 0.72);
-  x.lineTo(W * 0.32, H * 0.55);
-  x.closePath();
-  x.fill();
+  line(x, W * 0.28, H * 0.3, W * 0.36, H * 0.46);
+  line(x, W * 0.36, H * 0.46, W * 0.3, H * 0.58);
+  line(x, W * 0.3, H * 0.58, W * 0.4, H * 0.7);
+  glow(x, W * 0.34, H * 0.5, 14, p1(pal), 0.08 + flash * 0.16);
 };
 
 /** A shaking fist with heat lines — wrath, not a flame. */
@@ -3497,13 +3458,10 @@ export const praise: SceneFn = (x, W, H, t, pal) => {
 /** Drops falling from a bowed head — weep, not rain on a field. */
 export const weep: SceneFn = (x, W, H, t, pal) => {
   const drop = (t * 0.45) % 1;
-  const cx = W * 0.5;
-  glow(x, cx, H * 0.46, 34, p0(pal), 0.14);
-  person(x, cx, H * 0.84, p0(pal), t * 0.4);
-  disc(x, cx, H * 0.4, 9, `rgba(${p0(pal)},0.75)`);
-  disc(x, cx - 10, H * (0.44 + drop * 0.24), 7, `rgba(${p1(pal)},${0.95 - drop * 0.45})`);
-  disc(x, cx + 12, H * (0.48 + drop * 0.18), 6, `rgba(${p1(pal)},${0.85 - drop * 0.4})`);
-  glow(x, cx, H * 0.44, 22, p1(pal), 0.22);
+  person(x, W * 0.48, H * 0.84, p0(pal), t * 0.4);
+  disc(x, W * 0.42, H * (0.4 + drop * 0.28), 3, `rgba(${p1(pal)},${0.95 - drop * 0.5})`);
+  disc(x, W * 0.54, H * (0.44 + drop * 0.22), 2.5, `rgba(${p1(pal)},${0.8 - drop * 0.4})`);
+  glow(x, W * 0.48, H * 0.42, 10, p1(pal), 0.1);
 };
 
 /** A dotted path ending at a flag — a search, not a road. */
@@ -3588,39 +3546,22 @@ export const ladder: SceneFn = (x, W, H, t, pal) => {
 
 /** A key turning in a lock — a key, not a closed door. */
 export const key: SceneFn = (x, W, H, t, pal) => {
-  const spin = Math.sin(t * 1.5) * 0.35;
-  const cx = W * 0.5;
-  const cy = H * 0.5;
+  const spin = Math.sin(t * 1.5) * 0.4;
   x.save();
-  x.translate(cx, cy);
+  x.translate(W * 0.48, H * 0.48);
   x.rotate(spin);
-  glow(x, 0, 0, 22, p1(pal), 0.14);
-  x.fillStyle = `rgba(${p1(pal)},0.92)`;
-  x.strokeStyle = `rgba(${p0(pal)},0.95)`;
-  x.lineWidth = 5;
+  x.strokeStyle = `rgba(${p1(pal)},0.95)`;
+  x.lineWidth = 4;
   x.lineCap = 'round';
-  x.lineJoin = 'round';
+  disc(x, -16, 0, 10, `rgba(${p0(pal)},0)`);
   x.beginPath();
-  x.arc(-14, 0, 12, 0, TAU);
-  x.fill();
+  x.arc(-16, 0, 10, 0, TAU);
   x.stroke();
-  x.beginPath();
-  x.arc(-14, 0, 5, 0, TAU);
-  x.fillStyle = `rgba(${p0(pal)},0.35)`;
-  x.fill();
-  x.fillStyle = `rgba(${p1(pal)},0.95)`;
-  x.fillRect(-4, -5, 34, 10);
-  x.fillRect(18, -3, 7, 14);
-  x.fillRect(26, -3, 7, 18);
+  line(x, -6, 0, 22, 0);
+  line(x, 14, 0, 14, 8);
+  line(x, 22, 0, 22, 10);
   x.restore();
-  x.fillStyle = `rgba(${p0(pal)},0.65)`;
-  rr(x, cx + 20, cy - 20, 18, 40, 5);
-  x.fill();
-  x.strokeStyle = `rgba(${p1(pal)},0.8)`;
-  x.lineWidth = 2;
-  rr(x, cx + 20, cy - 20, 18, 40, 5);
-  x.stroke();
-  glow(x, cx + 28, cy, 20, p1(pal), 0.2);
+  glow(x, W * 0.48, H * 0.48, 14, p1(pal), 0.12);
 };
 
 /** One leaf drifting — a leaf, not a whole tree. */

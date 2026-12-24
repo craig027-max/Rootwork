@@ -3,7 +3,7 @@
    splits into a bright half and a dark half and the dots flip colour as they cross the line,
    then three pictograms (contradict, contrary, contrast) snap together. No words unless reveal. */
 
-import { TAU, disc, glow, line, type SceneFn } from './sceneUtil';
+import { TAU, disc, glow, type SceneFn } from './sceneUtil';
 import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
 
 function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
@@ -60,18 +60,6 @@ export const contra: SceneFn = (x, W, H, t, pal, opts) => {
   }
   const mid = W / 2;
   const rad = Math.min(3, Math.max(2.4, 2.1 * S));
-  // Faint center line so mid-loop frames stay legible between beats.
-  x.strokeStyle = `rgba(${col},0.18)`;
-  x.lineWidth = 2;
-  line(x, mid, H * 0.22, mid, H * 0.88);
-  if (tt >= 1.4 && tt <= 3.6) {
-    for (let side = 0; side < 2; side++) {
-      const px = mid + (side === 0 ? -1 : 1) * W * 0.14;
-      const c = side === 0 ? col : '120,190,255';
-      disc(x, px, H * 0.5, rad * 1.3, 'rgb(' + c + ')');
-      glow(x, px, H * 0.5, 12 * S, c, 0.22);
-    }
-  }
   for (let i = 0; i < N * 2; i++) {
     const left = i < N;
     const lane = H * (0.36 + 0.56 * rnd(i, 7));

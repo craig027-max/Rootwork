@@ -1,11 +1,12 @@
 /**
- * Renders every SCENES entry offscreen in Chrome, measures legibility,
- * writes PNGs + audit JSON under docs/scene-audit/.
+ * Audits canvas scenes that catalog roots actually render (sceneForRoot).
  *
- * Usage: node scripts/scene-audit/run.mjs [--only=key1,key2]
+ * Usage:
+ *   node scripts/scene-audit/run.mjs
+ *   node scripts/scene-audit/run.mjs --only=punct,cosm --out-subdir=before
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { createServer } from 'vite';
@@ -16,6 +17,8 @@ const chromeBin = ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/u
 
 const OUT = resolve(process.cwd(), 'docs/scene-audit');
 const onlyFilter = process.argv.find((a) => a.startsWith('--only='))?.slice(7)?.split(',').filter(Boolean);
+const outSubdir = process.argv.find((a) => a.startsWith('--out-subdir='))?.slice(13)?.replace(/[^a-z0-9_-]/gi, '') || '';
+const captureOnly = process.argv.includes('--capture-only');
 
 function connectCdp(wsUrl) {
   return new Promise((resolveCdp, rejectCdp) => {
@@ -81,8 +84,8 @@ async function main() {
     process.exit(2);
   }
 
-  mkdirSync(resolve(OUT, 'captures', 'still'), { recursive: true });
-  mkdirSync(resolve(OUT, 'captures', 'mid'), { recursive: true });
+  const captureRoot = outSubdir ? resolve(OUT, 'captures', outSubdir) : resolve(OUT, 'captures');
+  mkdirSync(captureRoot, { recursive: true });
 
   const server = await createServer({
     root: process.cwd(),
@@ -138,34 +141,48 @@ async function main() {
   await cdp.send('Runtime.enable');
   await waitReady(cdp);
 
-  const rows = await evaluate(cdp, 'window.__sceneAuditRows()');
-  const flaggedKeys = rows.filter((r) => r.flags.length > 0).map((r) => r.key);
-  const keysForShots = onlyFilter?.length ? onlyFilter : flaggedKeys;
+  const rows = captureOnly ? [] : await evaluate(cdp, 'window.__sceneAuditRows()');
+  const keysForShots =
+    onlyFilter?.length ? onlyFilter : captureOnly ? onlyFilter ?? [] : rows.filter((r) => r.flags.length > 0).map((r) => r.key);
 
-  const report = {
-    generatedAt: new Date().toISOString(),
-    sceneCount: rows.length,
-    flagged: rows.filter((r) => r.flags.length > 0),
-    all: rows,
-  };
-  writeFileSync(resolve(OUT, 'audit-report.json'), JSON.stringify(report, null, 2));
-  writeFileSync(resolve(OUT, 'AUDIT.md'), renderMarkdown(report));
+  if (!captureOnly) {
+    const summary = {
+      generatedAt: new Date().toISOString(),
+      usedSceneCount: rows.length,
+      flaggedCount: rows.filter((r) => r.flags.length > 0).length,
+      flagged: rows
+        .filter((r) => r.flags.length > 0)
+        .map((r) => ({
+          key: r.key,
+          roots: r.roots,
+          flags: r.flags,
+          duplicateOf: r.duplicateOf,
+          stillCoverage: r.still.coverage,
+          midCoverage: r.mid.coverage,
+        })),
+    };
+    try {
+      unlinkSync(resolve(OUT, 'audit-report.json'));
+    } catch {
+      /* removed bulky report from earlier pass */
+    }
+    writeFileSync(resolve(OUT, 'audit-summary.json'), JSON.stringify(summary, null, 2));
+    writeFileSync(resolve(OUT, 'AUDIT.md'), renderMarkdown(summary, rows));
 
-  if (!onlyFilter?.length) {
-    const contact = await evaluate(cdp, `window.__sceneAuditContact(${JSON.stringify(rows.map((r) => r.key))})`);
-    writeDataUrl(resolve(OUT, 'contact-sheet-still-phone.png'), contact);
+    const contact = await evaluate(cdp, 'window.__sceneAuditContact()');
+    writeDataUrl(resolve(OUT, 'contact-sheet-used-still-phone.png'), contact);
   }
 
   for (const mode of ['still', 'mid']) {
-    const sub = mode === 'still' ? 'still' : 'mid';
-    for (let i = 0; i < keysForShots.length; i += 8) {
-      const chunk = keysForShots.slice(i, i + 8);
+    for (let i = 0; i < keysForShots.length; i += 6) {
+      const chunk = keysForShots.slice(i, i + 6);
+      if (!chunk.length) continue;
       const shots = await evaluate(
         cdp,
         `window.__sceneAuditShots(${JSON.stringify(chunk)}, ${JSON.stringify(mode)})`,
       );
       for (const [name, dataUrl] of Object.entries(shots)) {
-        writeDataUrl(resolve(OUT, 'captures', sub, `${name}.png`), dataUrl);
+        writeDataUrl(resolve(captureRoot, `${name}.png`), dataUrl);
       }
     }
   }
@@ -179,43 +196,37 @@ async function main() {
   rmSync(userData, { recursive: true, force: true });
   await server.close();
 
-  console.log(`Wrote ${rows.length} scenes to ${OUT}`);
-  console.log(`Flagged: ${report.flagged.length}`);
+  if (!captureOnly) {
+    console.log(`Used scenes audited: ${rows.length}, flagged: ${rows.filter((r) => r.flags.length > 0).length}`);
+  }
+  if (keysForShots.length) console.log(`Captured ${keysForShots.length} scene(s) → ${captureRoot}`);
 }
 
-function renderMarkdown(report) {
+function renderMarkdown(summary, rows) {
   const lines = [
-    '# Scene consistency audit',
+    '# Scene consistency audit (used scenes only)',
     '',
-    `Generated: ${report.generatedAt}`,
+    `Generated: ${summary.generatedAt}`,
     '',
-    `Scenes audited: **${report.sceneCount}**. Flagged: **${report.flagged.length}**.`,
+    `Catalog roots map to **${summary.usedSceneCount}** distinct scene keys via \`sceneForRoot\`. **${summary.flaggedCount}** flagged by pixel heuristics (review off-center by eye for story scenes).`,
     '',
-    '## Flagged scenes',
+    '## Flagged used scenes',
     '',
-    '| Scene | Sample root | Flags | Notes |',
-    '| --- | --- | --- | --- |',
+    '| Scene | Roots | Flags | still cov | mid cov |',
+    '| --- | --- | --- | ---: | ---: |',
   ];
-  for (const row of report.flagged) {
-    const notes = [];
-    if (row.duplicateOf) notes.push(`similar still to \`${row.duplicateOf}\``);
-    notes.push(
-      `still cov ${(row.still.coverage * 100).toFixed(1)}%, Δluma ${row.still.meanLumaDelta.toFixed(1)}`,
-    );
+  for (const row of summary.flagged) {
     lines.push(
-      `| \`${row.key}\` | ${row.sampleRoot ?? '—'} | ${row.flags.join(', ')} | ${notes.join('; ')} |`,
+      `| \`${row.key}\` | ${row.roots.join(', ')} | ${row.flags.join(', ')} | ${(row.stillCoverage * 100).toFixed(1)}% | ${(row.midCoverage * 100).toFixed(1)}% |`,
     );
   }
   lines.push(
     '',
-    '### Fixes in this pass',
+    '## Artifacts',
     '',
-    'See the PR description for scene code changes. Before/after phone stills live in `captures/before/` and `captures/after/`.',
-    '',
-    '## Captures',
-    '',
-    '- `contact-sheet-still-phone.png` — all scenes (still, phone thumb)',
-    '- `captures/still/` and `captures/mid/` — per-scene phone + tablet PNGs for flagged scenes',
+    '- `audit-summary.json` — compact flagged list',
+    '- `contact-sheet-used-still-phone.png` — all **used** scenes (still)',
+    '- `captures/before/` and `captures/after/` — evidence for changed scenes',
     '',
   );
   return lines.join('\n');

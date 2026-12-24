@@ -14,7 +14,7 @@ const SIZES: Size[] = [
 
 export type SceneAuditRow = {
   key: string;
-  sampleRoot: string | null;
+  roots: string[];
   pal: [string, string];
   still: FrameMetrics;
   mid: FrameMetrics;
@@ -22,8 +22,17 @@ export type SceneAuditRow = {
   duplicateOf: string | null;
 };
 
-function paletteForScene(key: string): [string, string] {
-  const root = ROOTS.find((r) => sceneForRoot(r) === key) ?? ROOTS.find((r) => r.scene === key);
+function usedSceneMap(): Map<string, string[]> {
+  const map = new Map<string, string[]>();
+  for (const r of ROOTS) {
+    const key = sceneForRoot(r);
+    map.set(key, [...(map.get(key) ?? []), r.root]);
+  }
+  return map;
+}
+
+function paletteForRoots(roots: string[]): [string, string] {
+  const root = ROOTS.find((r) => roots.includes(r.root));
   const palKey = root?.pal ?? 'violet';
   const p = PALETTES[palKey] ?? PALETTES.violet ?? PALETTES.green!;
   return p.pal as [string, string];
@@ -88,14 +97,17 @@ function emptyMetrics(flags: string[]): FrameMetrics {
   return { coverage: 0, meanLumaDelta: 0, centerOffset: 0, fingerprint: '', flags };
 }
 
-function auditAll(): SceneAuditRow[] {
+function auditUsedScenes(): SceneAuditRow[] {
   const phone = SIZES[0]!;
-  const keys = Object.keys(SCENES).sort();
+  const used = usedSceneMap();
+  const keys = [...used.keys()].sort();
   const rows: SceneAuditRow[] = [];
 
   for (const key of keys) {
-    const fn = SCENES[key]!;
-    const pal = paletteForScene(key);
+    const fn = SCENES[key];
+    if (!fn) continue;
+    const roots = used.get(key) ?? [];
+    const pal = paletteForRoots(roots);
     let stillData: ImageData;
     let midData: ImageData;
     try {
@@ -104,7 +116,7 @@ function auditAll(): SceneAuditRow[] {
     } catch (err) {
       rows.push({
         key,
-        sampleRoot: ROOTS.find((r) => sceneForRoot(r) === key)?.root ?? null,
+        roots,
         pal,
         still: emptyMetrics(['error']),
         mid: emptyMetrics(['error']),
@@ -120,10 +132,9 @@ function auditAll(): SceneAuditRow[] {
       ...still.flags.map((f) => `still:${f}`),
       ...mid.flags.map((f) => `mid:${f}`),
     ]);
-    const sample = ROOTS.find((r) => sceneForRoot(r) === key);
     rows.push({
       key,
-      sampleRoot: sample?.root ?? null,
+      roots,
       pal,
       still,
       mid,
@@ -135,12 +146,12 @@ function auditAll(): SceneAuditRow[] {
   const fpStill = rows.map((r) => r.still.fingerprint);
   for (let i = 0; i < rows.length; i++) {
     for (let j = 0; j < i; j++) {
+      if (rows[i]!.key === rows[j]!.key) continue;
       const d = fingerprintDistance(fpStill[i]!, fpStill[j]!);
       if (
         d <= 4 &&
         rows[i]!.still.coverage < 0.92 &&
-        rows[j]!.still.coverage < 0.92 &&
-        rows[i]!.key !== rows[j]!.key
+        rows[j]!.still.coverage < 0.92
       ) {
         rows[i]!.flags.push('still:near-duplicate');
         rows[i]!.duplicateOf = rows[j]!.key;
@@ -156,9 +167,11 @@ async function exportCaptures(keys: string[], mode: 'still' | 'mid'): Promise<Re
   const out: Record<string, string> = {};
   const t = mode === 'still' ? 0 : 2.5;
   const still = mode === 'still';
+  const used = usedSceneMap();
   for (const key of keys) {
-    const fn = SCENES[key]!;
-    const pal = paletteForScene(key);
+    const fn = SCENES[key];
+    if (!fn) continue;
+    const pal = paletteForRoots(used.get(key) ?? []);
     for (const size of SIZES) {
       out[`${key}__${size.name}__${mode}`] = capturePng(fn, size.w, size.h, t, pal, still);
     }
@@ -171,14 +184,17 @@ declare global {
     __sceneAuditReady: boolean;
     __sceneAuditRows: () => SceneAuditRow[];
     __sceneAuditShots: (keys: string[], mode: 'still' | 'mid') => Promise<Record<string, string>>;
-    __sceneAuditContact: (keys: string[]) => string;
+    __sceneAuditContact: () => string;
+    __sceneAuditUsedCount: () => number;
   }
 }
 
 window.__sceneAuditReady = false;
-window.__sceneAuditRows = auditAll;
+window.__sceneAuditRows = auditUsedScenes;
 window.__sceneAuditShots = exportCaptures;
-window.__sceneAuditContact = (keys: string[]) => {
+window.__sceneAuditUsedCount = () => usedSceneMap().size;
+window.__sceneAuditContact = () => {
+  const keys = [...usedSceneMap().keys()].sort();
   const cols = 8;
   const thumbW = 160;
   const thumbH = 90;
@@ -193,10 +209,12 @@ window.__sceneAuditContact = (keys: string[]) => {
   ctx.fillStyle = '#c8c4d8';
   ctx.font = '11px system-ui,sans-serif';
   ctx.textAlign = 'center';
+  const used = usedSceneMap();
 
   keys.forEach((key, i) => {
-    const fn = SCENES[key]!;
-    const pal = paletteForScene(key);
+    const fn = SCENES[key];
+    if (!fn) return;
+    const pal = paletteForRoots(used.get(key) ?? []);
     const col = i % cols;
     const row = Math.floor(i / cols);
     const x = col * thumbW;
@@ -217,6 +235,6 @@ window.__sceneAuditContact = (keys: string[]) => {
 
 const status = document.getElementById('status');
 if (status) {
-  status.textContent = `Ready — ${Object.keys(SCENES).length} scenes registered`;
+  status.textContent = `Ready — ${usedSceneMap().size} used scenes (${ROOTS.length} roots)`;
 }
 window.__sceneAuditReady = true;

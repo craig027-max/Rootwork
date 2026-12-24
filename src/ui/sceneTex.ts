@@ -3,8 +3,8 @@
    cloth grows, with separate wisps of fluff; then three pictograms (textile, texture, context)
    snap together. No words unless opts.reveal; reduced motion is one calm frame. */
 
-import { TAU, disc, rr, type SceneFn } from './sceneUtil';
-import { loopVeil, payoff, rnd, storyScale } from './sceneStory';
+import { TAU, disc, p0, p1, rr, type SceneFn } from './sceneUtil';
+import { loopVeil, payoff, rnd, storyScale, storyTime } from './sceneStory';
 
 const dot = (S: number): number => Math.min(3, Math.max(2.4, 2 * S));
 
@@ -30,14 +30,13 @@ function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
 }
 
 const LABELS = ['Textile', 'Texture', 'Context'];
-const ROWC = ['240,120,140', '120,190,240', '250,210,100', '150,220,140', '200,150,250'];
-
 export const tex: SceneFn = (x, W, H, t, pal, opts) => {
-  const still = opts?.still === true;
-  const tt = still ? 6.4 : t % 7.2;
+  const tt = storyTime(t, opts, 2.65);
   const S = storyScale(H);
-  void pal;
-  x.fillStyle = 'rgb(14,12,16)';
+  const c0 = p0(pal);
+  const c1 = p1(pal);
+  const rowCols = [c0, c1, c0, c1, c0];
+  x.fillStyle = 'rgba(7,6,15,0.93)';
   x.fillRect(0, 0, W, H);
   const fx0 = W * 0.28;
   const fx1 = W * 0.72;
@@ -64,10 +63,10 @@ export const tex: SceneFn = (x, W, H, t, pal, opts) => {
       const kk = ltr ? k : nW - 1 - k;
       if (k / nW > frac) break;
       if ((kk + r) % 2 === 0) {
-        x.fillStyle = 'rgb(' + (ROWC[r % 5] ?? '255,255,255') + ')';
+        x.fillStyle = 'rgb(' + (rowCols[r % rowCols.length] ?? c0) + ')';
         x.fillRect(fx0 + (kk / nW) * (fx1 - fx0), ry + 1, (fx1 - fx0) / nW + 0.5, rh - 2);
       } else {
-        x.fillStyle = 'rgba(' + (ROWC[r % 5] ?? '255,255,255') + ',0.55)';
+        x.fillStyle = 'rgba(' + (rowCols[r % rowCols.length] ?? c0) + ',0.55)';
         x.fillRect(fx0 + (kk / nW) * (fx1 - fx0), ry + rh * 0.3, (fx1 - fx0) / nW + 0.5, rh * 0.4);
       }
     }
@@ -85,9 +84,9 @@ export const tex: SceneFn = (x, W, H, t, pal, opts) => {
     const u = (tt - st) / 1.2;
     if (u < 0 || u > 1) continue;
     const side = i % 2 ? fx1 + 6 : fx0 - 6;
-    disc(x, side + (i % 2 ? 1 : -1) * u * W * 0.12, bot - rnd(i, 2) * (bot - top) - u * H * 0.1, dot(S), 'rgba(' + (ROWC[i % 5] ?? '255,255,255') + ',' + (1 - u).toFixed(3) + ')');
+    disc(x, side + (i % 2 ? 1 : -1) * u * W * 0.12, bot - rnd(i, 2) * (bot - top) - u * H * 0.1, dot(S), 'rgba(' + (rowCols[i % rowCols.length] ?? c0) + ',' + (1 - u).toFixed(3) + ')');
   }
 
   payoff(x, tt, { cx: W * 0.5, cy: H * 0.17, R: Math.min(0.075 * W, 0.15 * H), S, spread: W * 0.3, t0: 4.4, draw: pictogram, labels: LABELS, reveal: opts?.reveal === true });
-  loopVeil(x, W, H, tt, 7.2, still);
+  loopVeil(x, W, H, tt, 7.2, opts?.still === true);
 };

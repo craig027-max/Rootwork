@@ -1,5 +1,5 @@
-# Full per-scene exports are large; regenerate with `npm run scene-audit`.
-captures/still/
-captures/mid/
+# Ad-hoc flagged capture run writes PNGs here; keep only before/after evidence.
+captures/*
 !captures/before/
 !captures/after/
+audit-report.json

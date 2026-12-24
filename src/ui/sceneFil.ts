@@ -3,8 +3,8 @@
    then three pictograms (filament, filigree, profile) snap together. No words unless
    opts.reveal; reduced motion is one calm frame. */
 
-import { TAU, disc, type SceneFn } from './sceneUtil';
-import { lerp, loopVeil, payoff, rnd, smooth, storyScale } from './sceneStory';
+import { TAU, disc, glow, p0, p1, type SceneFn } from './sceneUtil';
+import { lerp, loopVeil, payoff, rnd, smooth, storyScale, storyTime } from './sceneStory';
 
 const dot = (S: number): number => Math.min(3, Math.max(2.4, 2 * S));
 
@@ -58,12 +58,13 @@ function pictogram(x: CanvasRenderingContext2D, kind: number, R: number): void {
 const LABELS = ['Filament', 'Filigree', 'Profile'];
 
 export const fil: SceneFn = (x, W, H, t, pal, opts) => {
-  const still = opts?.still === true;
-  const tt = still ? 6.4 : t % 7.2;
+  const tt = storyTime(t, opts, 3.5);
   const S = storyScale(H);
-  void pal;
-  x.fillStyle = 'rgb(10,12,20)';
+  const c0 = p0(pal);
+  const c1 = p1(pal);
+  x.fillStyle = 'rgba(7,6,15,0.94)';
   x.fillRect(0, 0, W, H);
+  glow(x, W * 0.5, H * 0.66, H * 0.38, c1, 0.1);
   const cx = W * 0.5;
   const cy = H * 0.66;
   const R = H * 0.3;
@@ -72,8 +73,8 @@ export const fil: SceneFn = (x, W, H, t, pal, opts) => {
   const sy = lerp(-H * 0.05, cy, drop);
   const spokes = 8;
   const spin = Math.max(0, Math.min(1, (tt - 1.4) / 1.8));
-  x.strokeStyle = 'rgba(230,235,250,0.8)';
-  x.lineWidth = 1.2;
+  x.strokeStyle = `rgba(${c0},0.75)`;
+  x.lineWidth = 1.8;
   x.beginPath();
   x.moveTo(cx, 0);
   x.lineTo(cx, sy);
@@ -107,9 +108,9 @@ export const fil: SceneFn = (x, W, H, t, pal, opts) => {
   const rr1 = spin < 1 ? R * 0.6 * Math.sin(spin * Math.PI) : 0;
   const spx = tt < 1.4 ? cx : cx + Math.cos(ang) * rr1 * 1.2;
   const spy = tt < 1.4 ? sy : cy + Math.sin(ang) * rr1;
-  disc(x, spx, spy, H * 0.045, 'rgb(60,50,70)');
-  disc(x, spx, spy - H * 0.045, H * 0.03, 'rgb(60,50,70)');
-  x.strokeStyle = 'rgb(60,50,70)';
+  disc(x, spx, spy, H * 0.05, `rgb(${c1})`);
+  disc(x, spx, spy - H * 0.05, H * 0.035, `rgb(${c0})`);
+  x.strokeStyle = `rgba(${c1},0.9)`;
   x.lineWidth = 1.5;
   x.beginPath();
   for (const sx of [-1, 1]) {
@@ -121,7 +122,7 @@ export const fil: SceneFn = (x, W, H, t, pal, opts) => {
   x.stroke();
   // dewdrops bead along the rings: separate dots appearing one by one
   for (let i = 0; i < 20; i++) {
-    const st = 3.0 + i * 0.06;
+    const st = 2.1 + i * 0.06;
     if (tt < st) continue;
     const r0 = 1 + (i % 4);
     const k = Math.floor(rnd(i, 1) * spokes);
@@ -132,9 +133,9 @@ export const fil: SceneFn = (x, W, H, t, pal, opts) => {
     const px = lerp(cx + Math.cos(a0) * rr0 * 1.2, cx + Math.cos(a1) * rr0 * 1.2, f);
     const py = lerp(cy + Math.sin(a0) * rr0, cy + Math.sin(a1) * rr0, f);
     const tw = 0.6 + 0.4 * Math.sin(tt * 4 + i);
-    disc(x, px, py, dot(S), 'rgba(190,230,255,' + tw.toFixed(3) + ')');
+    disc(x, px, py, dot(S) * 1.15, `rgba(${c1},${tw.toFixed(3)})`);
   }
 
   payoff(x, tt, { cx: W * 0.5, cy: H * 0.17, R: Math.min(0.075 * W, 0.15 * H), S, spread: W * 0.3, t0: 4.4, draw: pictogram, labels: LABELS, reveal: opts?.reveal === true });
-  loopVeil(x, W, H, tt, 7.2, still);
+  loopVeil(x, W, H, tt, 7.2, opts?.still === true);
 };
