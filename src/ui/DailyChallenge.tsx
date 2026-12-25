@@ -49,6 +49,7 @@ import { learnedRootToday, listRushMissAsked, listRushMissRemember, rootLabel } 
 import { samplePeekLabel } from './home/samplePeek';
 import { lessonPlayed, shownLineMean } from '../core/playedMean';
 import { wordBuilderForCorrectAnswer } from '../core/wordBuilder';
+import { TactileCheckmark } from './components/TactileCheckmark';
 import { WordBuilderMoment } from './components/WordBuilderMoment';
 import {
   missesFor,
@@ -469,7 +470,7 @@ export function DailyChallenge() {
     return (
       <div
         ref={dialogRef}
-        className="q-rush q-daily"
+        className="q-rush q-daily ww-overlay-stage"
         role="dialog"
         aria-modal="true"
         aria-label="Daily Challenge"
@@ -513,7 +514,7 @@ export function DailyChallenge() {
   return (
     <div
       ref={dialogRef}
-      className="q-rush q-daily"
+      className="q-rush q-daily ww-overlay-stage"
       style={{ '--qc': p.c1rgb, '--qgrad': p.grad } as CSSProperties}
       role="dialog"
       aria-modal="true"
@@ -672,7 +673,7 @@ export function DailyChallenge() {
                   <div className="q-hold">
                     <div className="q-fb-panel is-good" role="status" aria-live="polite">
                       <span className="q-fb-icon" aria-hidden="true">
-                        ✓
+                        <TactileCheckmark />
                       </span>
                       <span
                         className={`q-fb good${beat.kind === 'gloss' ? ' is-gloss' : ''}${

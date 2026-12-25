@@ -44,7 +44,7 @@ export function AskGrownup({ onBack }: { onBack: () => void }) {
 
   return (
     <div
-      className="ww-ask"
+      className="ww-ask ww-overlay-stage"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ww-ask-title"

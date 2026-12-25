@@ -7,7 +7,7 @@ Practical rules for UI work in this repo. Values below come from the live token 
 | Layer | Files |
 |---|---|
 | Tokens | `src/styles/tokens/colors.css`, `typography.css`, `spacing.css`, `motion.css`, `base.css` |
-| App chrome | `src/styles/app.css`, `src/styles/quiz.css`, `src/styles/report.css` |
+| App chrome | `src/styles/app.css`, `src/styles/quiz.css`, `src/styles/tactile.css`, `src/styles/report.css` |
 | Home | `src/ui/Home.tsx`, `src/ui/home/*` |
 | Scenes | `src/ui/Scene.tsx`, `src/ui/scene*.ts`, `src/ui/sceneStory.ts` |
 | Grown-up split | `src/ui/ForGrownups.tsx`, `src/ui/AskGrownup.tsx`, `src/ui/ParentGate.tsx`, `src/core/parentGate.ts` |
@@ -319,6 +319,35 @@ Today the paywall uses in-place button busy states (`Opening secure checkout…`
 
 ---
 
+## 6. Phase 2: Tactile micro-interactions
+
+Selective patterns adapted from [@the_luckforest](https://x.com/the_luckforest) tactile UI work. Implemented in `src/styles/tactile.css` (imported from `src/main.tsx` immediately after `quiz.css`). Keep everyday motion calm for a kid-facing literacy app — no springy DOM chrome.
+
+### Adopted
+
+| Pattern | Where | Rule |
+|---|---|---|
+| **Tabular numerals** | `font-variant-numeric: tabular-nums` on live counters | Root Rush HUD (question index, score, combo), Daily Challenge progress, Home profile stats / XP / tier progress, Progress Report counts and tables |
+| **Concentric corners** | `outerRadius = innerRadius + padding` via `--ww-radius-outer` and `--ww-radius-inner` | Jewel cards (`.q-card`, garden beds, Home mode rows), quiz option cards, sheets (Ask a grown-up, Browse index), nested keys/badges |
+| **Sliding active highlight** | GPU `transform: translate3d(...)` pill, 180–220ms `--ease-snap` | Root Rush tier chips (`.ww-segment` + `.ww-segment-pill`) |
+| **Backdrop + sheet settle** | Backdrop `opacity` fade + sheet `translateY` settle, 180–240ms | Quiz overlays (`.q-rush`), Ask a grown-up (`.ww-ask`), Browse index (`.ww-index`) |
+| **Checkmark draw** | SVG `stroke-dashoffset` ~220ms ease-out | Correct quiz/challenge feedback panels (Root Rush, Daily) |
+| **Confirmation pulse** | `transform: scale` ~220ms, no overshoot | `.q-fb-panel.is-good`, `.q-opt.correct`, `.ww-recall-opt.correct` |
+| **Error shake** | Horizontal `translateX`, ~240ms, ±4–6px | Wrong `.q-opt` / `.ww-recall-opt`, parent-gate miss input |
+
+### Skipped gimmicks (and why)
+
+- **Text-decode / scramble reveals** — distracting on a reading app; stable copy helps kids track meaning.
+- **Circular theme wipes** — feels like a demo transition, not a calm lesson flow.
+- **Cursor-chasing parallax** — wrong for touch-first kids and low-end phones; burns compositor budget.
+- **Bounce / spring on everyday buttons** — conflicts with §3 “no bounce on everyday controls”; canvas scenes and one-shot celebration stay the only exceptions.
+
+### `prefers-reduced-motion: reduce`
+
+`tactile.css` mirrors §3: sliding pill jumps instantly (no transition); overlay/sheet animations disabled with full opacity; checkmark renders at full stroke (no draw); confirmation pulse and error shake off; **44×44 CSS px** min-heights on segmented chips, quiz options, recall opts, and gate inputs unchanged.
+
+---
+
 ## 5. Review and verification checklist
 
 Use this on every UI PR.
@@ -343,6 +372,7 @@ Use this on every UI PR.
 - [ ] No bounce or spring on buttons, tabs, rows, or drawers.
 - [ ] Stagger, if any, uses a 55ms step and a total under 300ms.
 - [ ] `prefers-reduced-motion: reduce` leaves the end state visible, stops pulses and canvas loops, and keeps 44px targets.
+- [ ] Phase 2 tactile rules in `tactile.css`: tabular counts, concentric radii, sliding segment pill, overlay settle, checkmark draw / error shake with reduced-motion fallbacks (§6).
 - [ ] Hear/Yes audio behavior is unchanged. Celebration stays silent.
 
 **Copy and structure**

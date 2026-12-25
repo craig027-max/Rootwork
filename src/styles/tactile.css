@@ -1,0 +1,253 @@
+/* ============================================================
+   Phase 2 — tactile micro-interactions (DESIGN.md §6)
+   Imported after quiz.css. Does not edit app.css.
+   ============================================================ */
+
+/* --- Tabular numerals (live counters) --- */
+.ww-tabular,
+.q-hud .q-count,
+.q-hud .q-score,
+.q-combo.live,
+.q-stats b,
+.q-result-score,
+.ww-stat .v,
+.ww-stat .v .of,
+.ww-rank,
+.ww-tier-prog-label,
+.ww-report-table td:nth-child(3),
+.ww-report-table td:nth-child(4),
+.ww-report-table td:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Concentric corners: outerRadius = innerRadius + padding --- */
+:root {
+  --ww-concentric-pad: clamp(10px, 2vw, 14px);
+  --ww-radius-outer: var(--radius-xl);
+  --ww-radius-inner: calc(var(--ww-radius-outer) - var(--ww-concentric-pad));
+  --ww-radius-inner-sm: calc(var(--radius-md) - 4px);
+}
+
+.q-card,
+.ww-ask-card,
+.ww-index-inner {
+  --ww-radius-outer: var(--radius-xl);
+  --ww-radius-inner: calc(var(--ww-radius-outer) - var(--ww-concentric-pad));
+}
+
+.ww-garden-bed {
+  --ww-radius-outer: 18px;
+  --ww-radius-inner: calc(var(--ww-radius-outer) - 10px);
+}
+
+.ww-menu-row.is-mode {
+  --ww-radius-outer: var(--radius-lg);
+  --ww-radius-inner: calc(var(--ww-radius-outer) - 10px);
+}
+
+.q-opt,
+.ww-recall-opt {
+  border-radius: var(--ww-radius-inner-sm);
+}
+
+.q-opt .q-key,
+.ww-recall-opt .k {
+  border-radius: calc(var(--ww-radius-inner-sm) - 3px);
+}
+
+.q-chip {
+  border-radius: var(--radius-pill);
+}
+
+.ww-ask-card .btn,
+.ww-index-head {
+  border-radius: var(--ww-radius-inner);
+}
+
+/* --- Segmented control: sliding active pill --- */
+.ww-segment {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ww-segment-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-pill);
+  background: var(--qgrad, var(--gradient-hero));
+  box-shadow: 0 0 22px rgba(var(--qc, var(--jewel-jade-rgb)), 0.38);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 200ms var(--ease-snap),
+    width 200ms var(--ease-snap),
+    height 200ms var(--ease-snap),
+    opacity 180ms var(--ease-soft);
+  will-change: transform, width, height;
+}
+
+.ww-segment.q-chips .q-chip:not(.locked) {
+  position: relative;
+  z-index: 1;
+}
+
+.ww-segment.q-chips .q-chip.on {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #0a0a1a;
+}
+
+/* --- Overlay backdrop + sheet settle --- */
+@keyframes ww-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ww-sheet-settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.q-rush.ww-overlay-stage,
+.ww-ask.ww-overlay-stage,
+.ww-index.ww-overlay-stage {
+  animation: ww-backdrop-in 200ms var(--ease-soft) both;
+}
+
+.q-rush.ww-overlay-stage .q-stage,
+.ww-ask.ww-overlay-stage .ww-ask-card,
+.ww-index.ww-overlay-stage .ww-index-inner {
+  animation: ww-sheet-settle 220ms var(--ease-snap) both;
+}
+
+/* --- Checkmark draw + confirmation pulse --- */
+.ww-tactile-check {
+  display: block;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.ww-tactile-check-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: ww-check-draw 220ms var(--ease-snap) forwards;
+}
+
+.q-fb-panel.is-good,
+.q-opt.correct,
+.ww-recall-opt.correct {
+  animation: ww-confirm-pulse 220ms var(--ease-snap);
+}
+
+@keyframes ww-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ww-confirm-pulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.q-fb-panel.is-good {
+  transform-origin: center left;
+}
+
+/* --- Error shake --- */
+@keyframes ww-error-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.q-opt.wrong,
+.ww-recall-opt.wrong,
+.ww-input.ww-tactile-shake {
+  animation: ww-error-shake 240ms var(--ease-snap);
+}
+
+.q-opt.done.wrong:hover,
+.ww-recall-opt.done.wrong:hover {
+  transform: none;
+}
+
+.ww-input.ww-tactile-shake {
+  animation-duration: 250ms;
+}
+
+/* --- 44px targets (tactile layer must not shrink taps) --- */
+.ww-segment.q-chips .q-chip,
+.q-opt,
+.ww-recall-opt,
+.ww-ask-card .btn {
+  min-height: 44px;
+}
+
+/* --- prefers-reduced-motion --- */
+@media (prefers-reduced-motion: reduce) {
+  .ww-segment-pill {
+    transition: none;
+  }
+
+  .q-rush.ww-overlay-stage,
+  .ww-ask.ww-overlay-stage,
+  .ww-index.ww-overlay-stage,
+  .q-rush.ww-overlay-stage .q-stage,
+  .ww-ask.ww-overlay-stage .ww-ask-card,
+  .ww-index.ww-overlay-stage .ww-index-inner {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .ww-tactile-check-path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .q-fb-panel.is-good,
+  .q-opt.correct,
+  .ww-recall-opt.correct,
+  .q-opt.wrong,
+  .ww-recall-opt.wrong,
+  .ww-input.ww-tactile-shake {
+    animation: none;
+    transform: none;
+  }
+}
