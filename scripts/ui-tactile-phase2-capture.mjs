@@ -85,8 +85,16 @@ async function evaluate(cdp, expression) {
 
 const SETUP = {
   home: `(() => {
-    localStorage.clear();
-    sessionStorage.clear();
+    const ids = ['bio','geo','photo','aqua','tele','therm','graph','scope'];
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k) localStorage.removeItem(k);
+    }
+    const now = Date.now();
+    const progress = Object.fromEntries(ids.map((id) => [id, { completed: true, completedAt: now }]));
+    localStorage.setItem('wondral:stats:v1:anon', JSON.stringify({ runs: 2, streakCurrent: 3, streakBest: 3, xp: 120, level: 2 }));
+    localStorage.setItem('wondral:progress:v1', JSON.stringify(progress));
+    location.reload();
     return true;
   })()`,
   rushStartSegment: `(async () => {
@@ -131,41 +139,47 @@ const SETUP = {
 
 async function launch() {
   const userData = mkdtempSync(resolve(tmpdir(), 'ww-tactile-'));
+  const debugPort = 9200 + Math.floor(Math.random() * 400);
   const proc = spawn(
     chromeBin,
     [
       '--headless=new',
       '--disable-gpu',
       '--no-sandbox',
+      '--disable-dev-shm-usage',
+      '--no-first-run',
+      `--remote-debugging-port=${debugPort}`,
+      `--user-data-dir=${userData}`,
       '--window-size=1280,800',
-      '--remote-debugging-port=0',
-      `user-data-dir=${userData}`,
+      baseUrl,
     ],
-    { stdio: ['ignore', 'pipe', 'pipe'] },
+    { stdio: 'ignore', detached: true },
   );
-  let wsUrl = null;
+  let wsUrl = '';
   const deadline = Date.now() + 15000;
   while (!wsUrl && Date.now() < deadline) {
-    const line = await new Promise((res) => {
-      const onData = (buf) => {
-        const text = buf.toString();
-        const m = text.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-        if (m) {
-          proc.stdout?.off('data', onData);
-          res(m[1]);
-        }
-      };
-      proc.stdout?.on('data', onData);
-      setTimeout(() => res(null), 500);
-    });
-    if (line) wsUrl = line;
+    try {
+      const list = await fetch(`http://127.0.0.1:${debugPort}/json/list`).then((r) => r.json());
+      const page = list.find((t) => t.type === 'page');
+      if (page?.webSocketDebuggerUrl) wsUrl = page.webSocketDebuggerUrl;
+    } catch {
+      /* boot */
+    }
+    await sleep(100);
   }
   if (!wsUrl) {
-    proc.kill();
+    try {
+      process.kill(-proc.pid, 'SIGKILL');
+    } catch {
+      proc.kill('SIGKILL');
+    }
     rmSync(userData, { recursive: true, force: true });
-    throw new Error('no cdp');
+    throw new Error('no page target');
   }
-  return { proc, userData, cdp: await connectCdp(wsUrl) };
+  const cdp = await connectCdp(wsUrl);
+  await cdp.send('Page.enable');
+  await cdp.send('Runtime.enable');
+  return { proc, userData, cdp, debugPort };
 }
 
 async function shot(cdp, { w, h, path, setup, tag }) {
@@ -178,18 +192,32 @@ async function shot(cdp, { w, h, path, setup, tag }) {
   await cdp.send('Page.navigate', { url: `${baseUrl}${path}` });
   await sleep(800);
   await evaluate(cdp, SETUP[setup] ?? SETUP.home);
-  await sleep(setup === 'home' ? 300 : 700);
+  await sleep(setup === 'home' ? 1600 : 900);
   const png = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true });
   const file = resolve(outDir, `${prefix}-${tag}.png`);
   writeFileSync(file, Buffer.from(png.data, 'base64'));
   console.log('wrote', file);
 }
 
-const { proc, userData, cdp } = await launch();
-try {
-  for (const view of VIEWS) await shot(cdp, view);
-} finally {
-  cdp.close();
-  proc.kill();
-  rmSync(userData, { recursive: true, force: true });
+async function main() {
+  const { proc, userData, cdp } = await launch();
+  try {
+    await sleep(1200);
+    for (const view of VIEWS) {
+      await shot(cdp, view);
+    }
+  } finally {
+    cdp.close();
+    try {
+      process.kill(-proc.pid, 'SIGKILL');
+    } catch {
+      proc.kill('SIGKILL');
+    }
+    rmSync(userData, { recursive: true, force: true });
+  }
 }
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
