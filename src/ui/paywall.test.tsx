@@ -87,7 +87,7 @@ describe('parent paywall clarity', () => {
     const path = plan?.querySelector('[data-screen="parent-path"]');
     expect(path?.querySelector('[data-step="plan"]')?.getAttribute('data-state')).toBe('now');
     expect(path?.querySelector('[data-step="plan"]')?.textContent).toContain(
-      'Sign in or create an account',
+      'Sign in or create account below',
     );
   });
 

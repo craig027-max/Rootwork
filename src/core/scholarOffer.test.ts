@@ -13,7 +13,7 @@ describe('scholar offer', () => {
     expect(text).toContain('The full Root Rush quiz');
     expect(text).toContain('One student');
     expect(text).toContain('One year of access, then it ends on its own');
-    expect(text).toContain('A grown-up check is next');
+    expect(text).toContain('grown-up check');
     expect(text).not.toMatch(/\$|Choose|Sign in|Go Premium|nonrefundable/);
   });
 

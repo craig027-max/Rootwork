@@ -188,31 +188,29 @@ export function AuthScreen() {
       <h1 className="text-gradient-hero">{title}</h1>
       {sessionExpiredReauth && !passwordRecovery && mode !== 'forgot' ? (
         <p className="ww-muted" data-screen="session-expired-return">
-          Your sign-in expired. Sign in again and we’ll bring you back to the plan.
+          Sign-in expired. Sign in again to return to the plan.
         </p>
       ) : pendingUpgrade && !passwordRecovery && mode !== 'forgot' ? (
         <p className="ww-muted" data-screen="upgrade-return">
-          {mode === 'sign-up'
-            ? 'After you create the account, we’ll bring you back to the plan.'
-            : 'After you sign in, we’ll bring you back to the plan.'}
+          {mode === 'sign-up' ? 'Create the account, then back to the plan.' : 'Sign in, then back to the plan.'}
         </p>
       ) : null}
       {pendingRestore && !pendingUpgrade && !passwordRecovery ? (
         <p className="ww-muted" data-screen="restore-return">
-          After you sign in, we’ll look up a purchase on this account.
+          Sign in to look up a purchase on this account.
         </p>
       ) : null}
       {checkoutNotice === 'needs-sign-in' && !pendingUpgrade && !passwordRecovery ? (
         <p className="ww-muted" data-screen="checkout-signin">
-          Payment received. Sign in as the parent who paid, and this device will unlock.
+          Payment received. Sign in as the parent who paid to unlock this device.
         </p>
       ) : null}
 
       {!passwordRecovery && mode !== 'forgot' ? (
         <p className="ww-muted">
-          Wondral Words is a kids’ product. A parent creates the account and gives consent; children
-          learn under student profiles. By {mode === 'sign-up' ? 'creating an account' : 'signing in'}{' '}
-          you agree to the <LegalLink page="terms" /> and <LegalLink page="privacy" />.
+          Parents create the account and give consent; kids learn on student profiles. By{' '}
+          {mode === 'sign-up' ? 'creating an account' : 'signing in'} you agree to the{' '}
+          <LegalLink page="terms" /> and <LegalLink page="privacy" />.
         </p>
       ) : null}
 

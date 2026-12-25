@@ -302,13 +302,9 @@ export function listHint(opts: {
   pointer?: 'keys' | 'tap';
 } = {}): string {
   if (opts.missWaiting) {
-    return opts.pointer === 'tap'
-      ? 'Tap to preview · tap again to remember'
-      : '↑ ↓ to browse · Enter to remember';
+    return opts.pointer === 'tap' ? 'Tap preview · tap again to remember' : '↑↓ browse · Enter to remember';
   }
-  return opts.pointer === 'tap'
-    ? 'Tap to preview · tap again to start'
-    : '↑ ↓ to browse · Enter to start';
+  return opts.pointer === 'tap' ? 'Tap preview · tap again to start' : '↑↓ browse · Enter to start';
 }
 
 /** Listbox name — Remember over a miss, Choose what to play once it's done. */

@@ -200,7 +200,7 @@ describe('expired checkout session returns to sign-in', () => {
     expect(sessionStorage.getItem(PENDING_CHECKOUT_KEY)).toBe('1');
     expect(localStorage.getItem(AUTH_INTENT_STORAGE_KEY)).toContain('"kind":"upgrade"');
     expect(document.querySelector('[data-screen="session-expired-return"]')?.textContent).toContain(
-      'Your sign-in expired',
+      'Sign-in expired',
     );
     expect(document.querySelector('[data-screen="upgrade-return"]')).toBeNull();
     expect(document.body.textContent).not.toContain('Something went wrong starting checkout');

@@ -213,8 +213,8 @@ describe('Home list after a miss is Remember — not Tier 1 · Starter over Geo'
     expect(menu).toContain('missHere ? `Missed ${missName} · remember`');
     expect(tierMenu).toContain("it.missName ? ' is-miss' : ''");
     expect(tierMenu).not.toContain("it.kind === 'tier' && it.missName ? ' is-miss' : ''");
-    expect(tierMenu).toContain('it.t === 1 && !it.missName');
-    expect(tierMenu).not.toContain('it.t === 1 ? <span className="ww-tag">FREE</span>');
+    expect(tierMenu).not.toContain('ww-tag">FREE');
+    expect(tierMenu).not.toContain('ww-tag here');
     expect(css).toMatch(/\.ww-menu-row\.is-miss \.ww-menu-body \.t/);
     expect(css).toMatch(/\.ww-menu-row\.is-miss \.ww-menu-body \.sub/);
     expect(css).toMatch(/\.ww-garden-bed\.is-miss/);

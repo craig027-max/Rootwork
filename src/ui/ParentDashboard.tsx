@@ -14,6 +14,8 @@ import { Button } from './components/Button';
 import { Badge } from './components/Badge';
 import { Chip } from './components/Chip';
 import { ReceiptPanel } from './ReceiptPanel';
+import { ReceiptSkeleton } from './ReceiptSkeleton';
+import { ParentDashboardSkeleton } from './ParentDashboardSkeleton';
 import { LegalLink } from './components/LegalLink';
 
 type InlineAction = { studentId: string; mode: 'rename' | 'remove' };
@@ -36,7 +38,11 @@ export function ParentDashboard() {
   const signOut = useWondralStore((s) => s.signOut);
   const entitlement = useWondralStore((s) => s.entitlement);
   const authUser = useWondralStore((s) => s.authUser);
+  const authStatus = useWondralStore((s) => s.authStatus);
+  const entitlementLoaded = useWondralStore((s) => s.entitlementLoaded);
   const signedIn = Boolean(authUser && !authUser.isAnonymous);
+  const gateLoading =
+    authStatus === 'loading' || (authStatus === 'authenticated' && !entitlementLoaded);
   const checkoutNotice = useWondralStore((s) => s.checkoutNotice);
   const purchaseLookup = useWondralStore((s) => s.purchaseLookup);
   const openAuth = useWondralStore((s) => s.openAuth);
@@ -212,6 +218,12 @@ export function ParentDashboard() {
     }
   }
 
+  const receiptLoading = purchaseReturn && !receipt && !receiptError;
+
+  if (gateLoading) {
+    return <ParentDashboardSkeleton />;
+  }
+
   return (
     <div className="ww-stack ww-parent-dashboard" style={{ maxWidth: 760, margin: '0 auto' }}>
       <div>
@@ -252,16 +264,16 @@ export function ParentDashboard() {
           onSaved={setReceipt}
           learners={students.map((stu) => ({ id: stu.id, name: stu.nickname }))}
         />
-      ) : purchaseReturn || receiptError ? (
+      ) : receiptLoading ? (
+        <ReceiptSkeleton onRetry={() => setReceiptAttempt((n) => n + 1)} />
+      ) : receiptError ? (
         <Card className="ww-stack" data-screen="receipt-pending">
           <div>
             <p className="ww-eyebrow">Receipt</p>
             <h2 className="text-gradient">Your purchase</h2>
           </div>
           <div className="ww-notice" role="status">
-            {receiptError
-              ? 'Could not load the receipt yet. It will show here when the payment finishes recording.'
-              : 'Payment received. Your receipt will show here when it finishes recording.'}
+            Receipt not ready yet — it will appear when payment finishes recording.
           </div>
           <Button type="button" onClick={() => setReceiptAttempt((n) => n + 1)}>
             Check again

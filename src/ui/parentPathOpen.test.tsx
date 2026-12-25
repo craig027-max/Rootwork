@@ -120,7 +120,7 @@ describe('the plan starts test checkout only after the account', () => {
     await openPlan();
     const plan = document.querySelector('[data-screen="paywall"]');
     expect(plan?.textContent).toContain('$49 / year');
-    expect(plan?.textContent).toContain('After your account is ready');
+    expect(plan?.textContent).toContain('After account is ready');
     expect(plan?.querySelector('[data-step="plan"]')?.getAttribute('data-state')).toBe('now');
     expect(plan?.querySelector('[data-step="checkout"]')?.getAttribute('data-state')).toBe('later');
     const choose = [...(plan?.querySelectorAll('button') ?? [])].find((button) =>
@@ -136,7 +136,7 @@ describe('the plan starts test checkout only after the account', () => {
     expect(useWondralStore.getState().pendingUpgrade).toBe(true);
     expect(document.body.textContent).toContain('Create a parent account');
     expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
-      'bring you back to the plan',
+      'back to the plan',
     );
     expect(document.body.textContent).not.toContain('$49');
   });
@@ -154,7 +154,7 @@ describe('the plan starts test checkout only after the account', () => {
     await clickText('Choose Single Scholar');
     expect(startCheckout).toHaveBeenCalledTimes(1);
     expect(useWondralStore.getState().view).toBe('paywall');
-    expect(document.body.textContent).toContain('The button below starts it');
+    expect(document.body.textContent).toContain('Use the button below');
     expect(document.querySelector('[data-step="checkout"]')?.getAttribute('data-state')).toBe(
       'now',
     );

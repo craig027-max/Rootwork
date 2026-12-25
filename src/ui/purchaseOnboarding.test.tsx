@@ -199,7 +199,7 @@ describe('test-mode purchase on the parent screen', () => {
     await clickText('Continue');
 
     expect(document.querySelector('[data-screen="receipt-pending"]')).toBeTruthy();
-    expect(document.body.textContent).toContain('will show here');
+    expect(document.body.textContent).toContain('Loading your receipt');
     expect(document.body.textContent).not.toContain('$49');
     expect(document.body.textContent).not.toContain('4242');
     expect(document.body.textContent).toContain('You’re unlocked');
