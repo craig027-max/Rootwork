@@ -226,14 +226,7 @@ export function TierMenu({
           <span className="ww-garden-icon" aria-hidden="true">
             {locked ? '🔒' : it.icon}
           </span>
-          <span className="ww-garden-name">
-            {name}
-            {it.t === 1 && !it.missName && !locked ? <span className="ww-tag">FREE</span> : null}
-            {playNow ? <span className="ww-tag here">PLAY</span> : null}
-            {it.current && !playNow && !it.missName && !locked ? (
-              <span className="ww-tag here">HERE</span>
-            ) : null}
-          </span>
+          <span className="ww-garden-name">{name}</span>
           <span className="ww-garden-sub">{sub}</span>
         </span>
         {!it.locked && !playNow && !it.missName && it.pct === 100 ? (

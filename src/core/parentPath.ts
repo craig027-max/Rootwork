@@ -79,14 +79,14 @@ export function paywallPath(ctx: PaywallPathContext): PathStep[] {
     plan = {
       id: 'plan',
       label: 'Single Scholar',
-      detail: 'Sign in or create an account below',
+      detail: 'Sign in or create account below',
       state: 'now',
     };
   } else if (!consented) {
     plan = {
       id: 'plan',
       label: 'Single Scholar',
-      detail: 'Parental consent when you choose',
+      detail: 'Parent consent when you choose',
       state: 'now',
     };
   } else {
@@ -113,14 +113,14 @@ export function paywallPath(ctx: PaywallPathContext): PathStep[] {
     checkout = {
       id: 'checkout',
       label: 'Checkout',
-      detail: accountReady ? 'After parental consent' : 'After your account is ready',
+      detail: accountReady ? 'After parent consent' : 'After account is ready',
       state: 'later',
     };
   } else {
     checkout = {
       id: 'checkout',
       label: 'Checkout',
-      detail: 'The button below starts it',
+      detail: 'Use the button below',
       state: 'now',
     };
   }

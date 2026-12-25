@@ -15,6 +15,7 @@ import { useOnline, hasSupabaseConfig } from '../app/hooks';
 import { Button } from './components/Button';
 import { Card } from './components/Card';
 import { LegalLink } from './components/LegalLink';
+import { LinkRow } from './components/LinkRow';
 import { ROOTS } from '../data/roots';
 import { scholarIncludes } from '../core/scholarOffer';
 import { SINGLE_SCHOLAR } from '../core/singleScholar';
@@ -353,22 +354,14 @@ export function Paywall() {
 
       <div className="ww-paywall-actions" data-screen="paywall-actions">
         {signedIn ? null : (
-          <Button variant="ghost" onClick={signInPlain}>
-            Sign in
-          </Button>
+          <LinkRow onClick={signInPlain}>Sign in</LinkRow>
         )}
-        <Button variant="ghost" disabled={checking} onClick={alreadyBought}>
+        <LinkRow disabled={checking} onClick={alreadyBought}>
           {checking ? 'Checking this account…' : 'Already bought?'}
-        </Button>
-        <Button variant="ghost" onClick={() => setView('redeem')}>
-          Have a code?
-        </Button>
-        <Button variant="ghost" onClick={() => setView('grownups')}>
-          Parent account
-        </Button>
-        <Button variant="ghost" onClick={() => setView('home')}>
-          Back to learning
-        </Button>
+        </LinkRow>
+        <LinkRow onClick={() => setView('redeem')}>Have a code?</LinkRow>
+        <LinkRow onClick={() => setView('grownups')}>Parent account</LinkRow>
+        <LinkRow onClick={() => setView('home')}>Back to learning</LinkRow>
       </div>
 
       {closedText ? (

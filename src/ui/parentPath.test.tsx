@@ -48,6 +48,15 @@ function sumAnswer(root: ParentNode): string {
   return String(Number(match[1]) + Number(match[2]));
 }
 
+function buttonLabel(el: Element): string {
+  const row = el.querySelector('.ww-link-row__label');
+  return (row?.textContent ?? el.textContent ?? '').trim();
+}
+
+function findButton(label: string): HTMLButtonElement | undefined {
+  return [...document.querySelectorAll('button')].find((el) => buttonLabel(el) === label);
+}
+
 describe('first launch reaches the plan', () => {
   let reactRoot: ReactRoot | null = null;
   let host: HTMLDivElement | null = null;
@@ -96,8 +105,7 @@ describe('first launch reaches the plan', () => {
   }
 
   async function clickText(label: string) {
-    const button = [...document.querySelectorAll('button')].find((el) => el.textContent === label);
-    await click(button ?? null);
+    await click(findButton(label) ?? null);
   }
 
   async function fillGate(value: string) {
@@ -130,7 +138,7 @@ describe('first launch reaches the plan', () => {
     expect(offer?.textContent).toContain('The full set opens the other');
     expect(offer?.textContent).toContain('The full Root Rush quiz');
     expect(offer?.textContent).toContain('One student');
-    expect(offer?.textContent).toContain('A grown-up check is next');
+    expect(offer?.textContent).toContain('grown-up check');
     expect(offer?.textContent).not.toMatch(/\$|Sign in|Choose|Go Premium|Already bought/);
     const offerButtons = [...(offer?.querySelectorAll('button') ?? [])];
     expect(offerButtons.map((button) => button.textContent)).toEqual(['Continue', 'Back to learning']);
@@ -161,7 +169,7 @@ describe('first launch reaches the plan', () => {
     expect(path?.textContent).toContain('4.');
     expect(path?.querySelector('[data-step="unlocked"]')?.textContent).toContain('After checkout or a code');
     const buttons = [...(plan?.querySelectorAll('button') ?? [])];
-    expect(buttons.map((button) => button.textContent)).toEqual([
+    expect(buttons.map((button) => buttonLabel(button))).toEqual([
       'Sign in',
       'Already bought?',
       'Have a code?',
@@ -232,7 +240,7 @@ describe('first launch reaches the plan', () => {
     await passGate();
     await clickText('Parent account');
     const hub = document.querySelector('[data-screen="grownups"]');
-    expect(hub?.textContent).toContain('The plan is next');
+    expect(hub?.textContent).toContain('Plan is next');
     expect(hub?.textContent).toContain('Go Premium');
     expect(hub?.textContent).toContain('Sign in');
     expect(hub?.textContent).toContain('Create account');
@@ -245,7 +253,7 @@ describe('first launch reaches the plan', () => {
     expect(useWondralStore.getState().pendingUpgrade).toBe(true);
     expect(document.body.textContent).toContain('Create a parent account');
     expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
-      'bring you back to the plan',
+      'back to the plan',
     );
     expect(document.body.textContent).not.toContain('$49');
   });

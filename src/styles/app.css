@@ -257,20 +257,139 @@
    Every control stays at least 44px. */
 .ww-paywall-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 12px;
+  grid-template-columns: 1fr;
+  gap: 6px;
 }
-@media (min-width: 720px) {
-  .ww-paywall-actions {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.ww-paywall-check-skel {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 4px;
 }
-.ww-paywall-actions .btn {
+.ww-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   width: 100%;
   min-height: 44px;
-  padding: 10px 8px;
-  font-size: 0.92rem;
-  white-space: nowrap;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ww-link-row:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+.ww-link-row:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ww-link-row__label {
+  flex: 1;
+  min-width: 0;
+}
+.ww-link-row__chev {
+  flex: none;
+  font-family: var(--font-game);
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+.ww-link-row:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Loading skeletons — static when motion is reduced */
+.ww-skel {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.06);
+}
+.ww-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+  animation: ww-skel-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes ww-skel-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-skel::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+.ww-skel-line {
+  height: 12px;
+  border-radius: 6px;
+}
+.ww-skel-line.xs {
+  width: 32%;
+  max-width: 120px;
+  height: 10px;
+}
+.ww-skel-line.sm {
+  width: 42%;
+  max-width: 160px;
+}
+.ww-skel-line.md {
+  width: 68%;
+}
+.ww-skel-line.lg {
+  width: 78%;
+  height: 22px;
+  border-radius: 8px;
+}
+.ww-skel-input {
+  height: 44px;
+  border-radius: var(--radius-md);
+}
+.ww-skel-btn {
+  height: 44px;
+  border-radius: var(--radius-md);
+  width: 100%;
+}
+.ww-skel-btn.sm {
+  height: 40px;
+  flex: 1;
+  min-width: 72px;
+}
+.ww-skel-btn.ghost {
+  opacity: 0.65;
+}
+.ww-skel-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+}
+.ww-receipt--skel .ww-receipt-skel-row {
+  display: grid;
+  grid-template-columns: minmax(88px, 34%) 1fr;
+  gap: 10px 16px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .ww-path {
@@ -1433,6 +1552,7 @@
 .ww-detail-scene {
   position: relative;
   height: 168px;
+  aspect-ratio: 16 / 9;
   flex: none;
   overflow: hidden;
   pointer-events: none;
@@ -1441,6 +1561,7 @@
     #07060f;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
+.ww-detail-scene .ww-scene-canvas,
 .ww-detail-scene canvas {
   position: absolute;
   inset: 0;
@@ -2554,7 +2675,6 @@ button.ww-schip:focus-visible {
   height: auto;
   aspect-ratio: 16 / 9;
   max-height: min(280px, 36svh);
-  border-left: 1px solid rgba(255, 255, 255, 0.05);
   background:
     radial-gradient(ellipse 70% 80% at 50% 42%, rgba(var(--spark-rgb), 0.16), transparent 68%),
     radial-gradient(ellipse 40% 50% at 80% 80%, rgba(var(--spark-rgb), 0.08), transparent 70%),
@@ -2577,7 +2697,18 @@ button.ww-schip:focus-visible {
   pointer-events: none;
   z-index: 1;
 }
-.ww-scene2 canvas {
+.ww-scene-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+.ww-scene2 .ww-scene-canvas {
+  grid-row: 1;
+}
+.ww-scene2 canvas,
+.ww-scene-canvas canvas {
   position: relative;
   z-index: 0;
   width: 100%;
@@ -3630,11 +3761,13 @@ button.ww-schip:focus-visible {
 }
 .ww-gallery-stage {
   position: relative;
-  height: 200px;
+  min-height: 180px;
+  aspect-ratio: 16 / 9;
   background:
     radial-gradient(ellipse 70% 80% at 50% 40%, rgba(var(--spark-rgb), 0.16), transparent 70%),
     #07060f;
 }
+.ww-gallery-stage .ww-scene-canvas,
 .ww-gallery-stage canvas {
   position: absolute;
   inset: 0;
