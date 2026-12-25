@@ -6,7 +6,8 @@ import { hasSupabaseConfig } from '../core/supabase';
 /**
  * Parent door on Home. It only opens the existing grown-up check — never a
  * store, a price, or a buy button. A signed-in parent refreshes the purchase
- * first, so a grant from another device is not shown the plan.
+ * first, so a grant from another device is not shown the plan. After Checkout
+ * returns, the door stays on that purchase path even if Home is showing.
  */
 export function ForGrownupsDoor() {
   const setView = useWondralStore((s) => s.setView);
@@ -34,6 +35,8 @@ export function ForGrownupsDoor() {
         authStatus: next.authStatus,
         active: isEntitlementActive(next.entitlement),
         entitlementLoaded: next.entitlementLoaded,
+        checkoutNotice: next.checkoutNotice,
+        signedIn: Boolean(next.authUser && !next.authUser.isAnonymous),
       }),
     );
   }

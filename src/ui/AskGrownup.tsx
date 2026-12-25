@@ -7,20 +7,24 @@ import {
   LOCK_KID_LINE,
   grownupFromLock,
 } from '../core/lockHandoff';
+import { purchaseReturnView } from '../core/parentPath';
 import { Button } from './components/Button';
 
 /**
  * What a kid sees after tapping something locked. Keep playing goes back.
  * I’m a grown-up opens the price-free full set (or the learners, if this
- * account already paid). The math check still sits in front of the plan.
- * No price, no purchase, no account form, no outbound link.
+ * account already paid). After Checkout returns, that button stays on the
+ * purchase path instead of the unpaid full set. The math check still sits
+ * in front of the plan. No price, no purchase, no account form, no outbound link.
  */
 export function AskGrownup({ onBack }: { onBack: () => void }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   function openFullSet() {
     const store = useWondralStore.getState();
-    store.setView(grownupFromLock(isEntitlementActive(store.entitlement)));
+    const signedIn = Boolean(store.authUser && !store.authUser.isAnonymous);
+    const purchase = purchaseReturnView(store.checkoutNotice, signedIn);
+    store.setView(purchase ?? grownupFromLock(isEntitlementActive(store.entitlement)));
   }
 
   useEffect(() => {

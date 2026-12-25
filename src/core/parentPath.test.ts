@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppView } from '../app/store';
-import { gateContinueLine, parentDoor, paywallPath } from './parentPath';
+import { gateContinueLine, parentDoor, paywallPath, purchaseReturnView } from './parentPath';
 
 describe('parentDoor', () => {
   it('sends a first launch to the price-free full set', () => {
@@ -28,6 +28,57 @@ describe('parentDoor', () => {
     expect(
       parentDoor({ authStatus: 'authenticated', active: false, entitlementLoaded: false }),
     ).toBe('dashboard');
+  });
+
+  it('keeps a Checkout return on the purchase path instead of the unpaid full set', () => {
+    expect(
+      parentDoor({
+        authStatus: 'signed-out',
+        active: false,
+        entitlementLoaded: true,
+        checkoutNotice: 'needs-sign-in',
+        signedIn: false,
+      }),
+    ).toBe('auth');
+    expect(
+      parentDoor({
+        authStatus: 'authenticated',
+        active: false,
+        entitlementLoaded: true,
+        checkoutNotice: 'pending',
+        signedIn: true,
+      }),
+    ).toBe('dashboard');
+    expect(
+      parentDoor({
+        authStatus: 'signed-out',
+        active: false,
+        entitlementLoaded: true,
+        checkoutNotice: 'unlocking',
+        signedIn: false,
+      }),
+    ).toBe('dashboard');
+    expect(
+      parentDoor({
+        authStatus: 'signed-out',
+        active: false,
+        entitlementLoaded: true,
+        checkoutNotice: 'cancelled',
+        signedIn: false,
+      }),
+    ).toBe('offer');
+  });
+});
+
+describe('purchaseReturnView', () => {
+  it('sends a signed-out paid return to the parent account, and every other purchase notice to the learners', () => {
+    expect(purchaseReturnView('needs-sign-in', false)).toBe('auth');
+    expect(purchaseReturnView('needs-sign-in', true)).toBe('dashboard');
+    expect(purchaseReturnView('unlocking', false)).toBe('dashboard');
+    expect(purchaseReturnView('pending', true)).toBe('dashboard');
+    expect(purchaseReturnView('unlocked', true)).toBe('dashboard');
+    expect(purchaseReturnView('cancelled', false)).toBeNull();
+    expect(purchaseReturnView(null, false)).toBeNull();
   });
 });
 

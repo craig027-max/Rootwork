@@ -1,4 +1,26 @@
-import type { AppView, AuthStatus } from '../app/store';
+import type { AppView, AuthStatus, CheckoutNotice } from '../app/store';
+
+/**
+ * After Checkout returns, Home’s grown-up door must not reopen the unpaid
+ * full set. A signed-out paid return still needs the parent account. Any
+ * other purchase-return notice goes back to the learners, still behind the
+ * grown-up check. Cancelled checkout is not a purchase return.
+ */
+export function purchaseReturnView(
+  notice: CheckoutNotice,
+  signedIn: boolean,
+): 'dashboard' | 'auth' | null {
+  if (notice === 'needs-sign-in' && !signedIn) return 'auth';
+  if (
+    notice === 'unlocking' ||
+    notice === 'unlocked' ||
+    notice === 'pending' ||
+    notice === 'needs-sign-in'
+  ) {
+    return 'dashboard';
+  }
+  return null;
+}
 
 /**
  * Where “For grown-ups” goes. The math check still sits in front of the plan
@@ -7,13 +29,19 @@ import type { AppView, AuthStatus } from '../app/store';
  * Someone who has not paid lands on the price-free full-set screen first, then
  * the check, then the plan. A parent who already paid, or whose purchase is
  * still loading, lands on the dashboard so a price cannot flash before we know.
+ * A Checkout return stays on the purchase path even if this device stepped
+ * back to Home before the grant or the parent sign-in finished.
  */
 export function parentDoor(s: {
   authStatus: AuthStatus;
   /** True when `isEntitlementActive` says the current row grants access. */
   active: boolean;
   entitlementLoaded: boolean;
-}): 'offer' | 'dashboard' {
+  checkoutNotice?: CheckoutNotice;
+  signedIn?: boolean;
+}): 'offer' | 'dashboard' | 'auth' {
+  const purchase = purchaseReturnView(s.checkoutNotice ?? null, Boolean(s.signedIn));
+  if (purchase) return purchase;
   if (s.authStatus === 'loading') return 'dashboard';
   if (s.authStatus === 'authenticated' && !s.entitlementLoaded) return 'dashboard';
   if (s.active) return 'dashboard';
