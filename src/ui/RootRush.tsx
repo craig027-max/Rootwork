@@ -51,7 +51,9 @@ import {
 } from './modes/modeHandoff';
 import { samplePeekLabel } from './home/samplePeek';
 import { wordBuilderForCorrectAnswer } from '../core/wordBuilder';
+import { TactileCheckmark } from './components/TactileCheckmark';
 import { WordBuilderMoment } from './components/WordBuilderMoment';
+import { SegmentPillTrack } from './tactile/SegmentPillTrack';
 import {
   missesFor,
   repeatMissHelp,
@@ -487,7 +489,7 @@ export function RootRush() {
     return (
       <div
         ref={dialogRef}
-        className="q-rush"
+        className="q-rush ww-overlay-stage"
         style={accentStyle(HERO_ACCENT)}
         role="dialog"
         aria-modal="true"
@@ -539,7 +541,7 @@ export function RootRush() {
   return (
     <div
       ref={dialogRef}
-      className="q-rush"
+      className="q-rush ww-overlay-stage"
       style={accentStyle(accent)}
       role="dialog"
       aria-modal="true"
@@ -594,7 +596,7 @@ export function RootRush() {
             {rushStart.pickLevel ? (
               <>
                 <div className="q-lvl-label">Choose your level</div>
-                <div className="q-chips">
+                <SegmentPillTrack className="q-chips" signal={tier}>
                   {chips.map((c) =>
                     c.locked ? (
                       <button
@@ -617,7 +619,7 @@ export function RootRush() {
                       </button>
                     ),
                   )}
-                </div>
+                </SegmentPillTrack>
               </>
             ) : null}
             {rushStart.missWaiting && rushStart.rememberMiss ? (
@@ -847,7 +849,7 @@ export function RootRush() {
                 <>
                   <div className="q-fb-panel is-good" role="status" aria-live="polite">
                     <span className="q-fb-icon" aria-hidden="true">
-                      ✓
+                      <TactileCheckmark />
                     </span>
                     <span
                       className={`q-fb good${q.type === 'gloss' ? ' is-gloss' : ''}${

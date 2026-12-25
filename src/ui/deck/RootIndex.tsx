@@ -123,7 +123,7 @@ export function RootIndex({
   return (
     <div
       ref={dialogRef}
-      className={`ww-index${missHero ? ' is-miss' : ''}`}
+      className={`ww-index ww-overlay-stage${missHero ? ' is-miss' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={heading}

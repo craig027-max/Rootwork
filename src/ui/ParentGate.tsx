@@ -16,6 +16,8 @@ export function ParentGate() {
   const [sum, setSum] = useState<GrownupSum>(() => makeGrownupSum());
   const [value, setValue] = useState('');
   const [miss, setMiss] = useState(false);
+  const [shakeInput, setShakeInput] = useState(false);
+  const shakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const helpId = useId();
   const missId = useId();
@@ -24,6 +26,21 @@ export function ParentGate() {
   useEffect(() => {
     inputRef.current?.focus();
   }, [sum]);
+
+  useEffect(() => {
+    return () => {
+      if (shakeTimer.current) clearTimeout(shakeTimer.current);
+    };
+  }, []);
+
+  function pulseShake() {
+    if (shakeTimer.current) clearTimeout(shakeTimer.current);
+    setShakeInput(false);
+    requestAnimationFrame(() => {
+      setShakeInput(true);
+      shakeTimer.current = setTimeout(() => setShakeInput(false), 280);
+    });
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -34,6 +51,7 @@ export function ParentGate() {
       return;
     }
     setMiss(true);
+    pulseShake();
     setValue('');
     setSum(makeGrownupSum());
   }
@@ -53,7 +71,7 @@ export function ParentGate() {
       <input
         id="ww-gate-answer"
         ref={inputRef}
-        className="ww-input"
+        className={`ww-input${shakeInput ? ' ww-tactile-shake' : ''}`}
         inputMode="numeric"
         autoComplete="off"
         autoCapitalize="off"

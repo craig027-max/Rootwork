@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/styles.css';
 import './styles/quiz.css';
+import './styles/tactile.css';
 import { App } from './app/App';
 import { SceneGallery } from './ui/SceneGallery';
 import { bootstrapProgress } from './core/hydrate';
