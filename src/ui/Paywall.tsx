@@ -272,7 +272,8 @@ export function Paywall() {
         <p className="ww-eyebrow">Unlock everything</p>
         <h1 className="text-gradient-hero">Go Premium</h1>
         <p className="ww-muted">
-          Try the free starter set first. Single Scholar is one student for one year.
+          Try the free starter set first. Paid plans are nonrefundable. Single Scholar is one
+          student for one year.
         </p>
       </div>
 

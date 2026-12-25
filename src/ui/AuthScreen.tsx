@@ -208,9 +208,9 @@ export function AuthScreen() {
 
       {!passwordRecovery && mode !== 'forgot' ? (
         <p className="ww-muted">
-          Parents create the account and give consent; kids learn on student profiles. By{' '}
-          {mode === 'sign-up' ? 'creating an account' : 'signing in'} you agree to the{' '}
-          <LegalLink page="terms" /> and <LegalLink page="privacy" />.
+          Wondral Words is a kids’ product. A parent creates the account and gives consent; children
+          learn under student profiles. By {mode === 'sign-up' ? 'creating an account' : 'signing in'}{' '}
+          you agree to the <LegalLink page="terms" /> and <LegalLink page="privacy" />.
         </p>
       ) : null}
 
