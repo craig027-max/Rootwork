@@ -92,7 +92,7 @@ export function TierMenu({
     return allItems.findIndex((row) => row.key === it.key);
   }
 
-  function renderMode(it: ModeItem) {
+  function renderMode(it: ModeItem, modeIndex: number) {
     const i = indexOf(it);
     if (i < 0) return null;
     const sel = i === selectedIndex;
@@ -110,7 +110,9 @@ export function TierMenu({
         className={`ww-menu-row is-mode${sel ? ' sel' : ''}${
           it.preview && it.preview.length > 0 ? ' has-preview' : ''
         }${it.missName ? ' is-miss' : ''}`}
-        style={jewelVarsOf(it.jewel)}
+        style={
+          { ...jewelVarsOf(it.jewel), '--mode-i': modeIndex } as CSSProperties
+        }
         onClick={() => {
           if (sel) onActivate(it);
           else onSelect(i);
@@ -258,7 +260,7 @@ export function TierMenu({
 
   return (
     <div className="ww-menu" role="listbox" aria-label={listAria({ missWaiting })} onKeyDown={onKeyDown}>
-      {leadingModes.map((it) => renderMode(it))}
+      {leadingModes.map((it, modeIndex) => renderMode(it, modeIndex))}
       <div
         className={`ww-garden${nextPlay ? ' is-first' : ''}${beds.length === 1 ? ' is-solo' : ''}`}
         data-screen="root-garden"
@@ -270,7 +272,7 @@ export function TierMenu({
           {beds.map((it, bedIndex) => renderBed(it, bedIndex))}
         </div>
       </div>
-      {trailingModes.map((it) => renderMode(it))}
+      {trailingModes.map((it, ti) => renderMode(it, leadingModes.length + ti))}
     </div>
   );
 }
