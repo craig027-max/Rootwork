@@ -49,7 +49,7 @@ export function Redeem() {
     void confirmActivation(token).then(async (result) => {
       setShown(result);
       setConfirming(false);
-      if (redeemMessage(result, '').error) pulseCodeShake();
+      if (redeemMessage(result, '')?.error) pulseCodeShake();
       if (result.status === 'redeemed' || result.status === 'already_active') {
         const store = useWondralStore.getState();
         const parentId = store.authUser && !store.authUser.isAnonymous ? store.authUser.id : null;
