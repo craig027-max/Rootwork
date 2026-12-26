@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import '../styles/report.css';
 
 /**
  * The shared "how it works" note on a new root card. Collapsed by default so
@@ -16,9 +17,9 @@ export function HowRootsWork({ text, label }: { text: string; label: string }) {
         aria-controls={id}
         onClick={() => setOpen((cur) => !cur)}
       >
-        <span>{label}</span>
-        <span className="ww-how-caret" aria-hidden="true">
-          {open ? '▴' : '▾'}
+        <span className="ww-how-toggle__label">{label}</span>
+        <span className="ww-how-chevron" aria-hidden="true">
+          ›
         </span>
       </button>
       {open ? (

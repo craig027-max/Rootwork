@@ -16,7 +16,10 @@
 .ww-tier-prog-label,
 .ww-report-table td:nth-child(3),
 .ww-report-table td:nth-child(4),
-.ww-report-table td:last-child {
+.ww-report-table td:last-child,
+.ww-report .ww-tabular,
+#ww-report-from,
+#ww-report-to {
   font-variant-numeric: tabular-nums;
 }
 

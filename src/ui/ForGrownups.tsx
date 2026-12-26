@@ -2,6 +2,7 @@ import { useWondralStore } from '../app/store';
 import { getEntitlement, isEntitlementActive } from '../core/entitlement';
 import { parentDoor } from '../core/parentPath';
 import { hasSupabaseConfig } from '../core/supabase';
+import '../styles/report.css';
 
 /**
  * Parent door on Home. It only opens the existing grown-up check — never a
@@ -43,7 +44,7 @@ export function ForGrownupsDoor() {
 
   return (
     <div className="ww-for-grownups">
-      <button type="button" onClick={() => void open()}>
+      <button type="button" aria-label="For grown-ups" onClick={() => void open()}>
         <span className="ww-for-grownups-icon" aria-hidden="true">
           <svg viewBox="0 0 20 20" width="18" height="18" focusable="false">
             <circle cx="10" cy="6.25" r="3.1" fill="currentColor" />

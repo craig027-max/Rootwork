@@ -5,6 +5,7 @@ import { getEntitlement } from '../core/entitlement';
 import { confirmActivation, redeemMessage, startActivation } from '../core/redeem';
 import type { RedeemResult } from '../core/activationCode';
 import { Button } from './components/Button';
+import '../styles/report.css';
 
 /**
  * Grown-up page for a prepaid activation code (MyScholarShop / Step Up).
@@ -28,8 +29,14 @@ export function Redeem() {
   const [shown, setShown] = useState<RedeemResult | null>(null);
   const [sentTo, setSentTo] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const [codeShake, setCodeShake] = useState(false);
   const signedIn = authStatus === 'authenticated' && Boolean(authUser && !authUser.isAnonymous);
   const needsSignIn = !signedIn && authStatus !== 'loading';
+
+  function pulseCodeShake() {
+    setCodeShake(true);
+    window.setTimeout(() => setCodeShake(false), 280);
+  }
 
   // An emailed link was opened: use it once, right away, signed in or not.
   const usedToken = useRef<string | null>(null);
@@ -42,6 +49,7 @@ export function Redeem() {
     void confirmActivation(token).then(async (result) => {
       setShown(result);
       setConfirming(false);
+      if (redeemMessage(result, '').error) pulseCodeShake();
       if (result.status === 'redeemed' || result.status === 'already_active') {
         const store = useWondralStore.getState();
         const parentId = store.authUser && !store.authUser.isAnonymous ? store.authUser.id : null;
@@ -90,6 +98,8 @@ export function Redeem() {
       store.clearPendingRedeem();
       if (result.status === 'pending') setSentTo(email.trim().toLowerCase());
       setShown(result);
+      const feedback = redeemMessage(result, result.status === 'pending' ? email.trim().toLowerCase() : sentTo);
+      if (feedback?.error) pulseCodeShake();
     } finally {
       setBusy(false);
     }
@@ -106,8 +116,8 @@ export function Redeem() {
         <p className="ww-eyebrow">For grown-ups</p>
         <h1 className="text-gradient-hero">Have a code?</h1>
         <p className="ww-muted">
-          Enter the activation code from your order email and the email address on that order. We’ll send a
-          link to confirm it’s you. It unlocks Single Scholar for one year.
+          Type the activation code from your order email and the email on that order. We email a link to
+          confirm it’s you. Unlocks Single Scholar for one year.
         </p>
       </div>
 
@@ -130,7 +140,7 @@ export function Redeem() {
           </label>
           <input
             id="ww-redeem-code"
-            className="ww-input"
+            className={`ww-input ww-redeem-code ww-tabular${codeShake ? ' ww-tactile-shake' : ''}`}
             value={code}
             onChange={(e) => setCode(e.target.value.slice(0, 64))}
             placeholder="WW-XXXX-XXXX-XXXX"
@@ -189,8 +199,8 @@ export function Redeem() {
 
       {done ? (
         <p className="ww-muted" data-state="confirmed-note">
-          The seat is on the account that entered the code. If you aren’t signed in to it on this device, sign in
-          to it to start learning.
+          The seat is on the account that entered the code. Sign in to that account on this device to start
+          learning.
         </p>
       ) : null}
 
