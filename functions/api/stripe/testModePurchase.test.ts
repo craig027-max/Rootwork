@@ -276,8 +276,8 @@ describe('signed test-mode purchase', () => {
       request: await signedRequest(paidEvent(true)),
       env: ENV,
     } as unknown as Parameters<typeof onRequestPost>[0]);
-    expect(res.status).toBe(200);
-    expect(await res.text()).toBe('live event ignored');
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'livemode_rejected' });
     expect(urls).toHaveLength(0);
     expect(db.tables.receipts).toHaveLength(0);
     expect(db.tables.entitlements).toHaveLength(0);

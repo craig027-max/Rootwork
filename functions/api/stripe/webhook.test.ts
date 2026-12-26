@@ -22,12 +22,13 @@ vi.mock('stripe', () => {
 
 vi.mock('@supabase/supabase-js', () => ({ createClient: createClientMock }));
 
-import { onRequestPost } from './webhook';
+import { onRequest, onRequestPost } from './webhook';
+import { MAX_STRIPE_BODY_BYTES } from './stripeHttp';
 
 // --- fake Supabase: a chainable query builder that records every call and is
 // awaitable at any point in the chain (matches supabase-js's thenable builders).
 type DbCall = { table: string; method: string; args: unknown[] };
-type DbResult = { error: { code?: string; message: string } | null };
+type DbResult = { error: { code?: string; message: string } | null; data?: unknown };
 
 function makeDb(resultsByTable: Record<string, DbResult> = {}) {
   const calls: DbCall[] = [];
@@ -55,11 +56,18 @@ const ENV = {
   SUPABASE_SERVICE_ROLE_KEY: 'service-role-key',
 };
 
-function makeRequest(headers: Record<string, string> = { 'stripe-signature': 't=1,v1=sig' }) {
+function freshSignature(nowSec = Math.floor(Date.now() / 1000)) {
+  return `t=${nowSec},v1=aaaaaaaa`;
+}
+
+function makeRequest(
+  headers: Record<string, string> = { 'stripe-signature': freshSignature() },
+  body = '{}',
+) {
   return new Request('https://words.example/api/stripe/webhook', {
     method: 'POST',
     headers,
-    body: '{}',
+    body,
   });
 }
 
@@ -108,9 +116,63 @@ beforeEach(() => {
 });
 
 describe('webhook: request validation', () => {
+  it('rejects a non-POST method with 405 and Cache-Control no-store', async () => {
+    const res = await onRequest({
+      request: new Request('https://words.example/api/stripe/webhook', { method: 'GET' }),
+      env: ENV,
+    } as unknown as Parameters<typeof onRequest>[0]);
+    expect(res.status).toBe(405);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.get('allow')).toBe('POST');
+    expect(await res.json()).toEqual({ error: 'method_not_allowed' });
+    expect(constructEventAsync).not.toHaveBeenCalled();
+  });
+
   it('rejects a request with no stripe-signature header (400)', async () => {
     const res = await invoke(ENV, makeRequest({}));
     expect(res.status).toBe(400);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual({ error: 'missing_stripe_signature' });
+    expect(constructEventAsync).not.toHaveBeenCalled();
+  });
+
+  it('rejects a malformed stripe-signature header (400)', async () => {
+    const res = await invoke(ENV, makeRequest({ 'stripe-signature': 'not-a-signature' }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'malformed_stripe_signature' });
+    expect(constructEventAsync).not.toHaveBeenCalled();
+    expect(db.calls).toHaveLength(0);
+  });
+
+  it('rejects a stale signature timestamp outside the replay window (400)', async () => {
+    const stale = Math.floor(Date.now() / 1000) - 301;
+    const res = await invoke(ENV, makeRequest({ 'stripe-signature': freshSignature(stale) }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'stale_signature' });
+    expect(constructEventAsync).not.toHaveBeenCalled();
+  });
+
+  it('rejects a future signature timestamp outside the replay window (400)', async () => {
+    const future = Math.floor(Date.now() / 1000) + 301;
+    const res = await invoke(ENV, makeRequest({ 'stripe-signature': freshSignature(future) }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'stale_signature' });
+    expect(constructEventAsync).not.toHaveBeenCalled();
+  });
+
+  it('rejects an oversized body (413) and never verifies the signature', async () => {
+    const huge = 'x'.repeat(MAX_STRIPE_BODY_BYTES + 1);
+    const res = await invoke(ENV, makeRequest({ 'stripe-signature': freshSignature() }, huge));
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ error: 'payload_too_large' });
+    expect(constructEventAsync).not.toHaveBeenCalled();
+    expect(db.calls).toHaveLength(0);
+  });
+
+  it('rejects invalid JSON (400) after a well-formed signature header', async () => {
+    const res = await invoke(ENV, makeRequest({ 'stripe-signature': freshSignature() }, '{'));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'invalid_json' });
     expect(constructEventAsync).not.toHaveBeenCalled();
   });
 
@@ -129,30 +191,37 @@ describe('webhook: request validation', () => {
   it('refuses a live secret key before signature verification and writes nothing', async () => {
     const res = await invoke({ ...ENV, STRIPE_SECRET_KEY: 'sk_live_nope' });
     expect(res.status).toBe(500);
-    expect(await res.text()).toBe('test mode key required');
+    const body = await res.text();
+    expect(JSON.parse(body)).toEqual({ error: 'test_mode_key_required' });
+    expect(body).not.toContain('sk_live_nope');
+    expect(body).not.toContain('sk_test_');
     expect(constructEventAsync).not.toHaveBeenCalled();
     expect(paymentIntentsRetrieve).not.toHaveBeenCalled();
     expect(db.calls).toHaveLength(0);
   });
 
-  it('acks a livemode event and does not grant or store a receipt', async () => {
+  it('refuses a livemode event and does not grant or store a receipt', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     constructEventAsync.mockResolvedValue({
       ...stripeEvent('checkout.session.completed', paidSession()),
       livemode: true,
     });
     const res = await invoke();
-    expect(res.status).toBe(200);
-    expect(await res.text()).toBe('live event ignored');
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'livemode_rejected' });
     expect(paymentIntentsRetrieve).not.toHaveBeenCalled();
     expect(db.calls).toHaveLength(0);
     consoleError.mockRestore();
   });
 
   it('rejects a bad signature (400) and never touches the database', async () => {
-    constructEventAsync.mockRejectedValue(new Error('No signatures found'));
+    constructEventAsync.mockRejectedValue(new Error('No signatures found whsec_leaked'));
     const res = await invoke();
     expect(res.status).toBe(400);
+    const body = await res.text();
+    expect(JSON.parse(body)).toEqual({ error: 'invalid_signature' });
+    expect(body).not.toContain('whsec_');
+    expect(body).not.toContain('No signatures found');
     expect(db.calls).toHaveLength(0);
   });
 });
@@ -161,13 +230,28 @@ describe('webhook: idempotency', () => {
   it('acks a duplicate event with 200 and does not reprocess', async () => {
     db = makeDb({ stripe_events: { error: { code: '23505', message: 'duplicate key' } } });
     createClientMock.mockImplementation(() => db.client);
+    constructEventAsync.mockResolvedValue(stripeEvent('checkout.session.completed', paidSession()));
+    const res = await invoke();
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.text()).toBe('duplicate');
+    expect(callsFor(db.calls, 'entitlements')).toHaveLength(0);
+  });
+
+  it('acks a replay of the same checkout session under a new event id without rewriting the grant', async () => {
+    db = makeDb({
+      receipts: { error: null, data: { checkout_session_id: 'cs_test_1' } },
+    });
+    createClientMock.mockImplementation(() => db.client);
     constructEventAsync.mockResolvedValue(
-      stripeEvent('checkout.session.completed', { payment_status: 'paid' }),
+      stripeEvent('checkout.session.completed', paidSession(), 'evt_replay_session'),
     );
     const res = await invoke();
     expect(res.status).toBe(200);
     expect(await res.text()).toBe('duplicate');
-    expect(callsFor(db.calls, 'entitlements')).toHaveLength(0);
+    expect(callsFor(db.calls, 'entitlements').some((c) => c.method === 'upsert')).toBe(false);
+    expect(callsFor(db.calls, 'receipts').some((c) => c.method === 'insert')).toBe(false);
+    expect(paymentIntentsRetrieve).not.toHaveBeenCalled();
   });
 
   it('releases the event claim and returns 500 when processing fails (so Stripe retries)', async () => {
@@ -176,6 +260,7 @@ describe('webhook: idempotency', () => {
     constructEventAsync.mockResolvedValue(stripeEvent('checkout.session.completed', paidSession()));
     const res = await invoke();
     expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: 'processing_error' });
     const eventCalls = callsFor(db.calls, 'stripe_events');
     expect(eventCalls.some((c) => c.method === 'delete')).toBe(true);
     expect(eventCalls.some((c) => c.method === 'eq' && c.args[1] === 'evt_1')).toBe(true);
@@ -288,14 +373,41 @@ describe('webhook: checkout.session.completed (grant)', () => {
 
   it('does NOT grant when the session is unpaid', async () => {
     constructEventAsync.mockResolvedValue(
-      stripeEvent('checkout.session.completed', {
-        metadata: { parent_id: 'parent_1', tier: 'single' },
-        payment_status: 'unpaid',
-      }),
+      stripeEvent('checkout.session.completed', paidSession({ payment_status: 'unpaid' })),
     );
     const res = await invoke();
-    expect(res.status).toBe(200); // acked, but nothing written
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'unpaid_session' });
     expect(callsFor(db.calls, 'entitlements')).toHaveLength(0);
+    expect(db.calls).toHaveLength(0);
+  });
+
+  it('does NOT grant when the currency is not usd', async () => {
+    constructEventAsync.mockResolvedValue(
+      stripeEvent('checkout.session.completed', paidSession({ currency: 'eur' })),
+    );
+    const res = await invoke();
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'wrong_currency' });
+    expect(db.calls).toHaveLength(0);
+  });
+
+  it('does NOT grant when amount_total is not 4900', async () => {
+    constructEventAsync.mockResolvedValue(
+      stripeEvent('checkout.session.completed', paidSession({ amount_total: 100 })),
+    );
+    const res = await invoke();
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'wrong_amount' });
+    expect(db.calls).toHaveLength(0);
+  });
+
+  it('sets Cache-Control no-store on a successful grant', async () => {
+    constructEventAsync.mockResolvedValue(stripeEvent('checkout.session.completed', paidSession()));
+    const res = await invoke();
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.text()).toBe('ok');
   });
 });
 
