@@ -14,30 +14,77 @@ import {
 import '../styles/report.css';
 import { Button } from './components/Button';
 
-function setSentence(set: ProgressReportSet): string {
-  const detail = set.detail ? ` — ${set.detail}` : '';
+function ReportStat({ label, value }: { label: string; value: number }) {
+  return (
+    <StorageStat label={label} value={String(value)} />
+  );
+}
+
+function StorageStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="ww-report-stat">
+      <div className="ww-report-stat__inner">
+        <span className="ww-report-stat__val ww-tabular">{value}</span>
+        <span className="ww-report-stat__label">{label}</span>
+      </div>
+    </div>
+  );
+}
+
+function ReportSetCard({ set }: { set: ProgressReportSet }) {
+  const statusLabel = set.status === 'mastered' ? 'Mastered' : 'Started';
   const progress =
     set.status === 'mastered'
       ? `${set.learned} of ${set.total} roots learned`
-      : `${set.learned} of ${set.total} roots learned, ${set.learnedInRange} in this range`;
+      : `${set.learned} of ${set.total} learned · ${set.learnedInRange} in range`;
   const when =
     set.status === 'mastered'
       ? `Mastered ${formatReportDate(set.date)}`
-      : `First in this range: ${formatReportDate(set.date)}`;
-  const status = set.status === 'mastered' ? 'Mastered' : 'Started';
-  return `${set.name}${detail}. ${status}. ${progress}. ${when}.`;
+      : `First in range: ${formatReportDate(set.date)}`;
+
+  return (
+    <li className="ww-report-set">
+      <div className="ww-report-set__inner">
+        <p className="ww-report-set__title">
+          {set.name}
+          {set.detail ? <span className="ww-report-set__detail"> · {set.detail}</span> : null}
+        </p>
+        <p className="ww-report-set__meta">
+          <span className="ww-report-set__status">{statusLabel}</span>
+          <span className="ww-tabular">{progress}</span>
+        </p>
+        <p className="ww-muted ww-report-set__when ww-tabular">{when}</p>
+      </div>
+    </li>
+  );
+}
+
+function ReportSummary({ report }: { report: ProgressReportData }) {
+  const practiceTotal = report.practice.reduce((sum, row) => sum + row.misses, 0);
+  return (
+    <div className="ww-report-summary" aria-label="Summary counts">
+      <ReportStat label="Root sets" value={report.sets.length} />
+      <ReportStat label="Words" value={report.words.length} />
+      <ReportStat label="Practice items" value={report.practice.length} />
+      {practiceTotal > 0 ? (
+        <StorageStat label="Saved misses" value={String(practiceTotal)} />
+      ) : null}
+    </div>
+  );
 }
 
 function ReportBody({ report }: { report: ProgressReportData }) {
   return (
     <>
+      <ReportSummary report={report} />
+
       <h3>Root sets</h3>
       {report.sets.length === 0 ? (
         <p>No root sets started or mastered in this range.</p>
       ) : (
         <ul className="ww-report-sets">
           {report.sets.map((set) => (
-            <li key={set.name}>{setSentence(set)}</li>
+            <ReportSetCard key={set.name} set={set} />
           ))}
         </ul>
       )}
@@ -46,78 +93,81 @@ function ReportBody({ report }: { report: ProgressReportData }) {
       {report.words.length === 0 ? (
         <p>No words learned or remembered in this range.</p>
       ) : (
-        <table className="ww-report-table">
-          <thead>
-            <tr>
-              <th scope="col">Word</th>
-              <th scope="col">Meaning</th>
-              <th scope="col">Learned</th>
-              <th scope="col">Remembered</th>
-            </tr>
-          </thead>
-          <tbody>
-            {report.words.map((word) => (
-              <Fragment key={word.id}>
-                <tr>
-                  <th scope="row">{word.word}</th>
-                  <td>{word.meaning}</td>
-                  <td>{word.learnedOn ? formatReportDate(word.learnedOn) : ''}</td>
-                  <td>{word.rememberedOn ? formatReportDate(word.rememberedOn) : ''}</td>
-                </tr>
-                {word.examples.length > 0 ? (
+        <div className="ww-report-panel">
+          <table className="ww-report-table">
+            <thead>
+              <tr>
+                <th scope="col">Word</th>
+                <th scope="col">Meaning</th>
+                <th scope="col">Learned</th>
+                <th scope="col">Remembered</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.words.map((word) => (
+                <Fragment key={word.id}>
                   <tr>
-                    <td colSpan={4}>
-                      <ul className="ww-report-examples">
-                        {word.examples.map((example, index) => (
-                          <li key={`${word.id}-${index}`}>
-                            {example.word}
-                            {example.meaning ? ` — ${example.meaning}` : ''}
-                          </li>
-                        ))}
-                      </ul>
-                    </td>
+                    <th scope="row">{word.word}</th>
+                    <td>{word.meaning}</td>
+                    <td className="ww-tabular">{word.learnedOn ? formatReportDate(word.learnedOn) : ''}</td>
+                    <td className="ww-tabular">{word.rememberedOn ? formatReportDate(word.rememberedOn) : ''}</td>
                   </tr>
-                ) : null}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
+                  {word.examples.length > 0 ? (
+                    <tr>
+                      <td colSpan={4}>
+                        <ul className="ww-report-examples">
+                          {word.examples.map((example, index) => (
+                            <li key={`${word.id}-${index}`}>
+                              {example.word}
+                              {example.meaning ? ` — ${example.meaning}` : ''}
+                            </li>
+                          ))}
+                        </ul>
+                      </td>
+                    </tr>
+                  ) : null}
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <h3>Activity</h3>
-      {progressReportActivityLines(report.activity).map((line) => (
-        <p key={line}>{line}</p>
-      ))}
+      <ul className="ww-report-activity">
+        {progressReportActivityLines(report.activity).map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
 
       <h3>Still needs practice</h3>
       {report.practice.length === 0 ? (
         <p>No repeat-miss questions are saved.</p>
       ) : (
         <>
-          <p>
-            These questions still need practice. The number is the repeat-miss count saved on this
-            device. A correct answer clears it. Miss dates are not saved.
-          </p>
-          <table className="ww-report-table">
-            <thead>
-              <tr>
-                <th scope="col">Word</th>
-                <th scope="col">Meaning</th>
-                <th scope="col">Question</th>
-                <th scope="col">Misses</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.practice.map((item) => (
-                <tr key={item.id}>
-                  <th scope="row">{item.word}</th>
-                  <td>{item.meaning ?? ''}</td>
-                  <td>{item.question}</td>
-                  <td>{item.misses}</td>
+          <p className="ww-muted">Repeat-miss count on this device. A correct answer clears it.</p>
+          <div className="ww-report-panel">
+            <table className="ww-report-table">
+              <thead>
+                <tr>
+                  <th scope="col">Word</th>
+                  <th scope="col">Meaning</th>
+                  <th scope="col">Question</th>
+                  <th scope="col">Misses</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {report.practice.map((item) => (
+                  <tr key={item.id}>
+                    <th scope="row">{item.word}</th>
+                    <td>{item.meaning ?? ''}</td>
+                    <td>{item.question}</td>
+                    <td className="ww-tabular">{item.misses}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </>
@@ -172,11 +222,11 @@ export function ProgressReport({ today }: { today?: Date }) {
 
   return (
     <article className="ww-report" data-screen="progress-report">
-      <header className="ww-report-banner">
+      <header className="ww-report-banner ww-report-panel">
         <p className="ww-eyebrow">{REPORT_APP_NAME}</p>
         <h1>Progress report</h1>
-        <p>{rangeLabel}</p>
-        <p>Generated {generatedLabel}</p>
+        <p className="ww-tabular">{rangeLabel}</p>
+        <p className="ww-tabular">Generated {generatedLabel}</p>
         <p className="ww-muted">Learning saved on this device.</p>
       </header>
 
@@ -185,7 +235,7 @@ export function ProgressReport({ today }: { today?: Date }) {
           From
           <input
             id="ww-report-from"
-            className="ww-input"
+            className="ww-input ww-tabular"
             type="date"
             value={range.start}
             max={range.end}
@@ -196,17 +246,17 @@ export function ProgressReport({ today }: { today?: Date }) {
           To
           <input
             id="ww-report-to"
-            className="ww-input"
+            className="ww-input ww-tabular"
             type="date"
             value={range.end}
             min={range.start}
             onChange={(event) => changeRange('end', event.target.value)}
           />
         </label>
-        <Button type="button" onClick={() => window.print()}>
+        <Button type="button" className="ww-report-action" onClick={() => window.print()}>
           Print or save as PDF
         </Button>
-        <Button type="button" variant="ghost" onClick={() => setView(signedIn ? 'dashboard' : 'grownups')}>
+        <Button type="button" className="ww-report-action" variant="ghost" onClick={() => setView(signedIn ? 'dashboard' : 'grownups')}>
           Back
         </Button>
       </div>
@@ -214,7 +264,7 @@ export function ProgressReport({ today }: { today?: Date }) {
       {reports.map((entry, index) => (
         <section className="ww-report-student" key={entry.id} data-student={entry.id}>
           {index > 0 ? (
-            <p className="ww-report-continued">
+            <p className="ww-report-continued ww-tabular">
               {REPORT_APP_NAME} · Progress report · {rangeLabel} · Generated {generatedLabel}
             </p>
           ) : null}
