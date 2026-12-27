@@ -377,10 +377,14 @@ export function Paywall() {
         </div>
       ) : null}
 
-      <p className="ww-muted ww-legal-links">
+      <p className="ww-muted">
         <strong>Try the free starter set first. Paid plans are nonrefundable.</strong> One-time
         payment for one year of access. It ends automatically. There is no renewal. By purchasing
-        you agree to the <LegalLink page="terms" /> and <LegalLink page="privacy" />.
+        you agree to the Terms of Service and Privacy Policy.
+      </p>
+      <p className="ww-legal-links">
+        <LegalLink page="terms" />
+        <LegalLink page="privacy" />
       </p>
 
       <ol className="ww-path" data-screen="parent-path">

@@ -208,11 +208,17 @@ export function AuthScreen() {
       ) : null}
 
       {!passwordRecovery && mode !== 'forgot' ? (
-        <p className="ww-muted ww-legal-links">
-          Wondral Words is a kids’ product. A parent creates the account and gives consent; children
-          learn under student profiles. By {mode === 'sign-up' ? 'creating an account' : 'signing in'}{' '}
-          you agree to the <LegalLink page="terms" /> and <LegalLink page="privacy" />.
-        </p>
+        <>
+          <p className="ww-muted">
+            Wondral Words is a kids’ product. A parent creates the account and gives consent; children
+            learn under student profiles. By {mode === 'sign-up' ? 'creating an account' : 'signing in'}{' '}
+            you agree to the Terms of Service and Privacy Policy.
+          </p>
+          <p className="ww-legal-links">
+            <LegalLink page="terms" />
+            <LegalLink page="privacy" />
+          </p>
+        </>
       ) : null}
 
       {!passwordRecovery && mode !== 'forgot' ? (

@@ -252,6 +252,10 @@
   gap: var(--space-4);
 }
 
+.ww-paywall-tiers .card {
+  padding: var(--space-4);
+}
+
 /* Two columns on a phone, one row from a tablet up. Labels stay on one line
    so a short phone does not grow a second row off the bottom of the screen.
    Every control stays at least 44px. */
