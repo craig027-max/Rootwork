@@ -155,6 +155,20 @@ describe('ParentDashboard inline student management', () => {
     expect(src).not.toContain('window.confirm');
   });
 
+  it('starts a learner from the full roster row', async () => {
+    await show();
+    const start = card('stu-sam').querySelector('[data-start-student="stu-sam"]');
+    expect(start).toBeTruthy();
+    expect(start?.textContent).toContain('Sam');
+    expect(start?.textContent).toContain('Start');
+    expect(card('stu-sam').textContent).not.toContain('Learning as');
+    await act(async () => {
+      start?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(useWondralStore.getState().activeStudentId).toBe('stu-sam');
+    expect(useWondralStore.getState().view).toBe('home');
+  });
+
   it('renames inline with save, cancel, enter, escape, and errors', async () => {
     renameStudentProfile.mockImplementation(async (id: string, nickname: string) =>
       student(id, nickname),
