@@ -95,7 +95,7 @@ export function dashboardNotice(args: {
   if (!args.hasStudents) {
     return {
       screen: 'learners-empty',
-      text: 'No students yet. Add your first learner below to start tracking their progress.',
+      text: 'No students yet.',
     };
   }
   return null;

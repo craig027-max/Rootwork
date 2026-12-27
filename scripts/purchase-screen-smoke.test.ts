@@ -479,7 +479,17 @@ describe.skipIf(!chromeBin)('test-mode purchase on a real screen', () => {
     const afterPdf = await waitForText(session, purchase.receipt.receipt_number);
     expect(afterPdf).not.toContain('Could not download');
 
-    expect(await evaluate<string>(session, PAGE.click('Start'))).toBe('ok');
+    expect(
+      await evaluate<string>(
+        session,
+        `(() => {
+          const button = document.querySelector('[data-start-student]');
+          if (!button) return 'missing Start';
+          button.click();
+          return 'ok';
+        })()`,
+      ),
+    ).toBe('ok');
     const home = await waitForText(session, 'For grown-ups');
     expect(home).not.toContain('$49');
     expect(home).not.toContain('Visa');

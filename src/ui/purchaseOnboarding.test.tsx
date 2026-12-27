@@ -248,15 +248,21 @@ describe('test-mode purchase on the parent screen', () => {
     const named = [...document.querySelectorAll('dt')].find((el) => el.textContent === 'Student name');
     expect(named?.nextElementSibling?.textContent).toBe('Ada');
     expect(document.body.textContent).not.toContain('Use Ada on this receipt');
-    // Start is the small button. The token still keeps that size at 44px.
-    const start = [...document.querySelectorAll('button')].find((el) => el.textContent === 'Start');
-    expect(start?.className).toContain('btn-sm');
-    expect(readFileSync(join(process.cwd(), 'src/styles/tokens/base.css'), 'utf8')).toMatch(
-      /\.btn-sm \{[^}]*min-height:\s*44px/,
+    // Start is the full learner row. Keep the 44px floor on that hit target.
+    const start = document.querySelector('[data-start-student]');
+    expect(start).toBeTruthy();
+    expect(start?.textContent).toContain('Start');
+    expect(readFileSync(join(process.cwd(), 'src/styles/app.css'), 'utf8')).toMatch(
+      /\.ww-student-start\s*\{[^}]*min-height:\s*64px/,
     );
-    expectTall('Back to learning');
+    expect(
+      [...document.querySelectorAll('.ww-dash-link')].some((el) => el.textContent === 'Back to learning'),
+    ).toBe(true);
+    expect(readFileSync(join(process.cwd(), 'src/styles/app.css'), 'utf8')).toMatch(
+      /\.ww-dash-link\s*\{[^}]*min-height:\s*44px/,
+    );
 
-    await clickText('Start');
+    await click(start);
     expect(useWondralStore.getState().view).toBe('home');
     expect(document.body.textContent).toContain('For grown-ups');
     expect(document.querySelector('[data-screen="parent-receipt"]')).toBeNull();
