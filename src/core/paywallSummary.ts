@@ -47,25 +47,20 @@ function testedRootCount(): number {
 }
 
 /**
- * Parent-only value bullets beside the plan price — counts come from the live
- * catalog, never hardcoded.
+ * Extra plan-only lines. The four Single Scholar includes already sit on the
+ * price card, and the parent just saw them on the full-set screen, so this
+ * list keeps the tested-root and sync lines that those four do not name.
+ * Counts come from the live catalog, never hardcoded.
  */
-export function paywallValueHighlights(rootCount: number): PaywallValueHighlight[] {
-  const total = Number.isFinite(rootCount) && rootCount > 0 ? Math.floor(rootCount) : 0;
+export function paywallValueHighlights(): PaywallValueHighlight[] {
   const tested = testedRootCount();
-  const rootsLine =
-    total > 0
-      ? `${total} animated root scenes with spoken pronunciation`
-      : 'Animated root scenes with spoken pronunciation';
   const testedLine =
     tested > 0
       ? `${tested} ★ Test roots tied to school grade-level word lists (like Florida’s B.E.S.T. reading standards) and SAT and ACT vocabulary lists`
       : '★ Test roots tied to school grade-level word lists and SAT and ACT vocabulary lists';
 
   return [
-    { id: 'scenes', text: rootsLine },
     { id: 'tested', text: testedLine },
     { id: 'sync', text: 'Cross-device progress sync for your student profile' },
-    { id: 'rush', text: 'The full Root Rush quiz on every unlocked root' },
   ];
 }

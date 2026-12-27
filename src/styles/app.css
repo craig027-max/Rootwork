@@ -3735,6 +3735,13 @@ button.ww-schip:focus-visible {
   text-align: left;
 }
 
+.ww-consent-notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+}
+
 /* ---- Profile XP bar (thin, mirrors .ww-menu-bar) ---- */
 .ww-xpbar {
   height: 3px;

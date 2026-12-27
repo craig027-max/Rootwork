@@ -76,7 +76,7 @@ export function Paywall() {
     streakCurrent: stats.streakCurrent,
   };
   const carryOver = paywallCarryOverLine(learnerProgress);
-  const valueHighlights = paywallValueHighlights(ROOTS.length);
+  const valueHighlights = paywallValueHighlights();
   const steps = paywallPath({ purchasesOpen, signedIn, consented });
 
   const unavailable = !hasSupabaseConfig || !online;
@@ -353,7 +353,7 @@ export function Paywall() {
 
       <div className="ww-paywall-actions" data-screen="paywall-actions">
         {signedIn ? null : (
-          <Button variant="ghost" onClick={signInPlain}>
+          <Button jewel={PLAN.jewel} onClick={signInPlain}>
             Sign in
           </Button>
         )}

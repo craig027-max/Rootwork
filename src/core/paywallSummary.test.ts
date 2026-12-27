@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { ROOTS } from '../data/roots';
 import { TESTED_ROOT_IDS } from '../data/testedRoots';
 import {
   paywallCarryOverLine,
@@ -35,13 +34,15 @@ describe('paywallCarryOverLine', () => {
 
 describe('paywallValueHighlights', () => {
   it('uses live catalog counts and safe test-list wording', () => {
-    const items = paywallValueHighlights(ROOTS.length);
+    const items = paywallValueHighlights();
     const joined = items.map((i) => i.text).join(' ');
-    expect(joined).toContain(String(ROOTS.length));
     expect(joined).toContain(String(TESTED_ROOT_IDS.size));
     expect(joined).toContain('B.E.S.T.');
     expect(joined).toContain('SAT and ACT');
+    expect(joined).toContain('Cross-device');
     expect(joined).not.toMatch(/FAST|on FAST/i);
-    expect(joined).toMatch(/spoken pronunciation|Cross-device/i);
+    expect(joined).not.toContain('animated root scenes');
+    expect(joined).not.toContain('Root Rush');
+    expect(items.map((item) => item.id)).toEqual(['tested', 'sync']);
   });
 });
