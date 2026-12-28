@@ -171,6 +171,7 @@ describe('first launch reaches the plan', () => {
     const buttons = [...(plan?.querySelectorAll('button') ?? [])];
     expect(buttons.map((button) => buttonLabel(button))).toEqual([
       'Sign in',
+      'Create account',
       'Already bought?',
       'Have a code?',
       'Parent account',
@@ -195,6 +196,19 @@ describe('first launch reaches the plan', () => {
     expect(document.querySelector('[data-screen="upgrade-return"]')).toBeNull();
     expect(document.querySelector('[data-screen="restore-return"]')).toBeNull();
     expect(document.body.textContent).toContain('Sign in or create account');
+    expect(document.body.textContent).not.toContain('$49');
+
+    await clickText('Back to learning');
+    await clickText('For grown-ups');
+    await clickText('Continue');
+    await passGate();
+    await clickText('Create account');
+    expect(useWondralStore.getState().view).toBe('auth');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+    expect(useWondralStore.getState().pendingRestore).toBe(false);
+    expect(document.querySelector('[data-screen="upgrade-return"]')).toBeNull();
+    expect(document.querySelector('h1')?.textContent).toBe('Create a parent account');
+    expect(document.querySelector('button[type="submit"]')?.textContent).toBe('Create account');
     expect(document.body.textContent).not.toContain('$49');
   });
 

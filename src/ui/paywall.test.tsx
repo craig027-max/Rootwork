@@ -90,6 +90,11 @@ describe('parent paywall clarity', () => {
       (button) => button.textContent === 'Sign in',
     );
     expect(signIn?.className).toContain('btn-spark');
+    const create = [...(plan?.querySelectorAll('button') ?? [])].find((button) =>
+      (button.querySelector('.ww-link-row__label')?.textContent ?? button.textContent) ===
+      'Create account',
+    );
+    expect(create).toBeTruthy();
     expect(plan?.querySelector('[data-screen="paywall-progress"]')).toBeNull();
     const path = plan?.querySelector('[data-screen="parent-path"]');
     expect(path?.querySelector('[data-step="plan"]')?.getAttribute('data-state')).toBe('now');

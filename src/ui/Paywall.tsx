@@ -148,7 +148,15 @@ export function Paywall() {
     const store = useWondralStore.getState();
     store.clearPendingUpgrade();
     store.clearPendingRestore();
-    setView('auth');
+    store.openAuth('sign-in');
+  }
+
+  function createAccountPlain() {
+    // Same as Sign in: a plain create does not come back to this plan.
+    const store = useWondralStore.getState();
+    store.clearPendingUpgrade();
+    store.clearPendingRestore();
+    store.openAuth('sign-up');
   }
 
   function alreadyBought() {
@@ -354,9 +362,12 @@ export function Paywall() {
 
       <div className="ww-paywall-actions" data-screen="paywall-actions">
         {signedIn ? null : (
-          <Button jewel={PLAN.jewel} onClick={signInPlain}>
-            Sign in
-          </Button>
+          <>
+            <Button jewel={PLAN.jewel} onClick={signInPlain}>
+              Sign in
+            </Button>
+            <LinkRow onClick={createAccountPlain}>Create account</LinkRow>
+          </>
         )}
         <LinkRow disabled={checking} onClick={alreadyBought}>
           {checking ? 'Checking this account…' : 'Already bought?'}

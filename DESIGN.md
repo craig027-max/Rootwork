@@ -305,7 +305,7 @@ Grown-up checkout stays predictable:
 1. What you unlock
 2. Plan card with price and includes
 3. One primary action (`Choose Single Scholar`)
-4. Secondary actions (Sign in, Already bought?, Have a code?, Parent account, Back to learning)
+4. Secondary actions (Sign in, Create account, Already bought?, Have a code?, Parent account, Back to learning)
 5. Legal line and the parent path steps
 
 No surprise jump from a kid lock screen into Stripe. Checkout flags stay **off** unless both `VITE_CHECKOUT_ENABLED` and `CHECKOUT_ENABLED` are the string `true` (`src/core/checkoutEnabled.ts`, `docs/go-live-checkout.md`). With flags off, the paywall says purchases aren’t open and shows no buy button. Do not flip those flags in a UI PR. Grown-up gates stay in front of the plan.
