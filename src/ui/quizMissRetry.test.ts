@@ -13,7 +13,7 @@ describe('A miss retries the question they just missed', () => {
     expect(deck).toMatch(
       /function retryRecall\(\) \{\s*setRecall\(\(cur\) => \{\s*if \(!cur \|\| cur\.rootId !== id \|\| cur\.win\) return cur;\s*return \{ \.\.\.cur, picked: null \};\s*\}\);\s*\}/,
     );
-    expect(deck).toContain('onClick={retryRecall}>Try again — you\'ve got this</Button>');
+    expect(deck).toContain('onClick={retryRecall}>Try again ›</Button>');
     expect(deck).not.toMatch(/onClick=\{startRecall\}>Try again/);
     expect(deck).toContain(') : quizRecall ? null : done && !remembering && !finding ? (');
     expect(deck).toContain('quizRecall && quizRecall.picked !== null');

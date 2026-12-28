@@ -17,7 +17,7 @@ describe('after Hear: one next tap, no Rush dump', () => {
     expect(deck).toContain('showNext={nextTap.showNextRoot}');
     expect(deck).toContain('nextDisabled={listen.disableNextRoot}');
     expect(deck).toContain(
-      'won || !nextTap.showNextRoot || (quizRecall && quizRecall.picked !== null) ? null',
+      'quizRecall && quizRecall.picked === null && !remembering && !finding',
     );
   });
 

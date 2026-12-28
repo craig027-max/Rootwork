@@ -3038,7 +3038,7 @@ button.ww-schip:focus-visible {
 .ww-index-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
   margin-bottom: 8px;
 }
@@ -3046,6 +3046,22 @@ button.ww-schip:focus-visible {
   font-family: var(--font-game);
   font-weight: 900;
   font-size: 1.9rem;
+  margin-right: auto;
+}
+@media (max-width: 640px) {
+  .ww-index-head h2 {
+    order: 1;
+  }
+  .ww-index-x {
+    order: 2;
+  }
+  .ww-index-head .sub {
+    order: 3;
+    flex: 1 1 100%;
+  }
+  .ww-index-find {
+    order: 4;
+  }
 }
 .ww-index-head.is-miss h2 {
   color: #ff8a8f;
@@ -3056,7 +3072,6 @@ button.ww-schip:focus-visible {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin-right: auto;
 }
 .ww-index-x {
   width: 44px;
@@ -3239,15 +3254,18 @@ button.ww-schip:focus-visible {
 }
 /* ★ Test — a quiet label, not a tap target and not animated. */
 .ww-ichip.has-test {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 .ww-ichip.has-test .ir {
-  padding-right: 3.6em;
+  display: flex;
+  padding-right: 0;
+  width: 100%;
 }
 .ww-ichip-test {
-  position: absolute;
-  top: 6px;
-  right: 6px;
+  display: inline-flex;
+  margin-top: 6px;
   pointer-events: none;
   padding: 2px 6px;
   border-radius: var(--radius-pill);
@@ -3279,9 +3297,11 @@ button.ww-schip:focus-visible {
   background: rgba(255, 92, 107, 0.08);
 }
 .ww-ichip .ir {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
+  min-width: 0;
   font-family: var(--font-game);
   font-weight: 700;
   font-size: 1rem;

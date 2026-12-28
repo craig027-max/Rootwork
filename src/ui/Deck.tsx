@@ -1183,7 +1183,7 @@ export function Deck() {
                       {rememberLeaveLabel({ missed: missRemember })}
                     </Button>
                   ) : (
-                    <Button onClick={retryRecall}>Try again — you've got this</Button>
+                    <Button onClick={retryRecall}>Try again ›</Button>
                   )}
                 </div>
               ) : null}
@@ -1218,6 +1218,13 @@ export function Deck() {
             </div>
           ) : null}
 
+          {introducing ||
+          won ||
+          !quizRecall ||
+          quizRecall.picked !== null ||
+          remembering ||
+          finding ||
+          (done && !remembering && !finding) ? (
           <div className="ww-card-actions">
             {introducing ? (
               <Button
@@ -1245,18 +1252,18 @@ export function Deck() {
                 )}
               </Button>
             ) : quizRecall && quizRecall.picked === null ? (
-              <span className={`ww-muted${missRemember ? ' is-remember-miss' : ''}${finding ? ' is-find' : ''}`}>
-                {remembering
-                  ? rememberHintLine(root.root, {
-                      missed: missRemember,
-                      asked: askedReplay,
-                      askedKind,
-                      answer: quizRecall?.beat.kind === 'word' ? quizAnswer : undefined,
-                    })
-                  : finding && findWord
-                    ? findHintLine(findWord)
-                    : "One tap. No shame if you miss — we'll show you."}
-              </span>
+              remembering || (finding && findWord) ? (
+                <span className={`ww-muted${missRemember ? ' is-remember-miss' : ''}${finding ? ' is-find' : ''}`}>
+                  {remembering
+                    ? rememberHintLine(root.root, {
+                        missed: missRemember,
+                        asked: askedReplay,
+                        askedKind,
+                        answer: quizRecall?.beat.kind === 'word' ? quizAnswer : undefined,
+                      })
+                    : findHintLine(findWord!)}
+                </span>
+              ) : null
             ) : quizRecall ? null : done && !remembering && !finding ? (
               <Badge variant="solid" jewel="jade">
                 ✓ Learned
@@ -1271,12 +1278,16 @@ export function Deck() {
                 {finding ? findKnowLabel() : 'I know this ✓'}
               </Button>
             )}
-            {won || !nextTap.showNextRoot || (quizRecall && quizRecall.picked !== null) ? null : (
+            {won ||
+            !nextTap.showNextRoot ||
+            (quizRecall && quizRecall.picked !== null) ||
+            (quizRecall && quizRecall.picked === null && !remembering && !finding) ? null : (
               <Button variant="ghost" onClick={() => go(1)} disabled={listen.disableNextRoot}>
                 Next root →
               </Button>
             )}
           </div>
+          ) : null}
         </article>
       </div>
 

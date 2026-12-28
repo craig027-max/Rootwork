@@ -595,7 +595,7 @@ export function DailyChallenge() {
               aria-valuenow={qi}
               aria-label="Questions finished"
             >
-              <span style={{ width: `${(qi / deal.length) * 100}%` }} />
+              <span style={{ '--q-prog': qi / Math.max(deal.length, 1) } as CSSProperties} />
             </div>
             <div className="q-scene">
               <Scene scene={sceneForRoot(root)} pal={p.pal} />
@@ -746,7 +746,6 @@ export function DailyChallenge() {
             ) : null}
             <div
               className={`q-daily-chips${showAsked ? ' q-daily-asked' : ''}`}
-              style={{ marginTop: 22 }}
             >
               {done.recap.map((chip, i) => {
                 const r =

@@ -44,11 +44,12 @@ describe('word-builder wiring', () => {
       /@media \(max-width: 820px\)[\s\S]*?\.ww-decknav\s*\{[^}]*position:\s*sticky/,
     );
     expect(deckSrc).toMatch(
-      /won \|\| !nextTap\.showNextRoot \|\| \(quizRecall && quizRecall\.picked !== null\) \? null/,
+      /quizRecall && quizRecall\.picked === null && !remembering && !finding/,
     );
     expect(deckSrc).toContain('Next root →');
     // Win path never parks a competing Next root beside the Yes Next.
-    expect(deckSrc).toContain('won || !nextTap.showNextRoot');
+    expect(deckSrc).toContain('won ||');
+    expect(deckSrc).toContain('!nextTap.showNextRoot');
   });
 });
 

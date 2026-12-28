@@ -98,7 +98,7 @@ button.q-daily-chip:focus-visible {
 .q-sub b { color: var(--text-primary); }
 .q-lvl-label { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); margin: 26px 0 12px; }
 .q-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.q-chip { font-family: var(--font-body); font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); padding: 9px 16px; min-height: 44px; border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); cursor: pointer; transition: all var(--dur-fast) var(--ease-snap); }
+.q-chip { font-family: var(--font-body); font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); padding: 9px 16px; min-height: 44px; border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); cursor: pointer; transition: transform var(--dur-fast) var(--ease-snap), border-color var(--dur-fast) var(--ease-snap), color var(--dur-fast) var(--ease-snap), background var(--dur-fast) var(--ease-snap); }
 .q-chip:hover { border-color: rgba(var(--qc),0.5); color: var(--text-primary); }
 .q-chip.on { color: #0a0a1a; background: var(--qgrad); border-color: transparent; box-shadow: 0 0 22px rgba(var(--qc),0.4); }
 /* Entitlement-locked tier chips: dimmed, but a tap asks a grown-up. */
@@ -106,6 +106,8 @@ button.q-daily-chip:focus-visible {
 .q-chip:disabled { opacity: 0.45; cursor: not-allowed; }
 .q-chip.locked:hover { border-color: rgba(255,255,255,0.28); color: var(--text-primary); }
 .q-chip:disabled:hover { border-color: rgba(255,255,255,0.12); color: var(--text-secondary); }
+.q-start > .q-go,
+.q-daily .q-start > .q-go { width: 100%; }
 .q-go { margin-top: 28px; font-family: var(--font-game); font-weight: 700; font-size: 1.02rem; color: #07120c; padding: 15px 30px; min-height: 48px; border: none; border-radius: var(--radius-md); background: var(--qgrad); cursor: pointer; box-shadow: 0 0 30px rgba(var(--qc),0.4), inset 0 1px 0 rgba(255,255,255,0.25); transition: transform var(--dur-fast) var(--ease-snap), opacity var(--dur-fast); }
 .q-go:hover { transform: translateY(-2px); opacity: 0.94; }
 .q-go:active { transform: scale(0.98); }
@@ -163,7 +165,7 @@ button.q-daily-chip:focus-visible {
 
 /* play */
 .q-play { display: flex; flex-direction: column; }
-.q-hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.q-hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-right: 52px; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .q-count { color: var(--text-muted); }
 .q-combo { color: var(--text-muted); transition: color var(--dur-fast); }
 .q-combo.live { color: var(--accent-amber); text-shadow: 0 0 16px rgba(245,158,11,0.5); }
@@ -181,12 +183,12 @@ button.q-daily-chip:focus-visible {
    word or piece name must stay to the left of that circle. */
 @media (max-width: 760px) {
   .q-daily .q-play .q-hud {
-    padding-right: 40px;
+    padding-right: 52px;
   }
 }
 .q-score.is-quiz.is-long { font-size: 0.72rem; }
 .q-prog { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.08); margin: 14px 0 4px; overflow: hidden; }
-.q-prog span { display: block; height: 100%; background: var(--qgrad); transition: width var(--dur-med) var(--ease-snap); }
+.q-prog span { display: block; height: 100%; width: 100%; background: var(--qgrad); transform: scaleX(var(--q-prog, 0)); transform-origin: left center; transition: transform var(--dur-med) var(--ease-snap); }
 .q-ask { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); margin-top: 12px; }
 .q-ask.is-gloss,
 .q-ask.is-part,
@@ -523,15 +525,17 @@ button.q-daily-chip:hover { background: rgba(var(--qc), 0.16); transform: transl
   letter-spacing: -0.02em;
 }
 .q-result .q-eyebrow { justify-content: center; }
-.q-grade { font-family: var(--font-game); font-weight: 900; font-size: clamp(5rem,16vw,8rem); line-height: 0.92; margin: 8px 0 2px; filter: drop-shadow(0 0 34px rgba(var(--qc),0.4)); }
+.q-grade { font-family: var(--font-game); font-weight: 900; font-size: clamp(3.4rem,12vw,6.2rem); line-height: 0.92; margin: 6px 0 2px; filter: drop-shadow(0 0 34px rgba(var(--qc),0.4)); }
 .q-stars { font-size: 1.5rem; letter-spacing: 0.16em; color: var(--accent-gold); text-shadow: 0 0 18px rgba(255,215,0,0.45); }
-.q-result-score { font-family: var(--font-game); font-weight: 800; font-size: 1.6rem; margin-top: 18px; color: var(--text-primary); }
+.q-result-score { font-family: var(--font-game); font-weight: 800; font-size: 1.6rem; margin-top: 12px; color: var(--text-primary); }
 .q-newbest { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.16em; vertical-align: middle; color: #07120c; background: var(--gradient-gold); padding: 4px 9px; border-radius: var(--radius-pill); margin-left: 8px; }
-.q-stats { display: flex; justify-content: center; gap: clamp(18px,5vw,46px); margin: 26px 0 6px; }
+.q-stats { display: flex; justify-content: center; gap: clamp(18px,5vw,46px); margin: 16px 0 6px; }
+.q-result .q-rush-recap,
+.q-result .q-daily-chips { margin-top: 16px; }
 .q-stats div { display: flex; flex-direction: column; gap: 3px; }
 .q-stats b { font-family: var(--font-game); font-weight: 800; font-size: 1.5rem; color: rgb(var(--qc)); }
 .q-stats span { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
-.q-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 26px; }
+.q-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
 .q-actions .q-go { margin-top: 0; }
 /* Rush start: Remember / Continue {learn} is the fat tap — Play again is the ghost. */
 .q-start-actions {
@@ -772,6 +776,9 @@ button.q-daily-chip:hover { background: rgba(var(--qc), 0.16); transform: transl
     animation: none;
     opacity: 1;
     transform: none;
+  }
+  .q-prog span {
+    transition: none;
   }
 }
 

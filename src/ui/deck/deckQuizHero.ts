@@ -118,5 +118,5 @@ export function deckQuizHero(input: DeckQuizHeroInput): DeckQuizHero | null {
  */
 export function deckStudyLead(rootName: string): string {
   const name = clean(rootName) || 'this root';
-  return `Look at the scene. Then tap what ${name} means, which word its pieces build, or what that word means.`;
+  return `Tap what ${name} means.`;
 }

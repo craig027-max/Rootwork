@@ -255,11 +255,6 @@ export function RootIndex({
                         tested,
                       )}
                     >
-                      {tested ? (
-                        <span className="ww-ichip-test" aria-hidden="true">
-                          {TESTED_PILL}
-                        </span>
-                      ) : null}
                       <div className="ir">
                         <span className="ww-ichip-emoji" aria-hidden="true">
                           {emoji}
@@ -276,6 +271,11 @@ export function RootIndex({
                         ) : null}
                         {face.title}
                       </div>
+                      {tested ? (
+                        <span className="ww-ichip-test" aria-hidden="true">
+                          {TESTED_PILL}
+                        </span>
+                      ) : null}
                       {locked ? <div className="ww-ichip-lock">Locked</div> : null}
                       {face.sub ? <div className="im">{face.sub}</div> : null}
                       {hint ? <div className="ih">{hint}</div> : null}
