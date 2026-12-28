@@ -162,8 +162,7 @@ export function AuthScreen() {
       <div className="ww-center ww-stack">
         <h1 className="text-gradient-hero">Accounts coming soon</h1>
         <p className="ww-muted" style={{ maxWidth: 420 }}>
-          This preview build has no auth backend configured. The free Tier 1 roots work without an
-          account. Connect Supabase to enable parent accounts and progress saving.
+          Parent accounts aren’t available in this preview. The free starter roots still work.
         </p>
         <Button variant="ghost" onClick={() => setView('home')}>
           Back to learning
@@ -207,11 +206,17 @@ export function AuthScreen() {
       ) : null}
 
       {!passwordRecovery && mode !== 'forgot' ? (
-        <p className="ww-muted">
-          Wondral Words is a kids’ product. A parent creates the account and gives consent; children
-          learn under student profiles. By {mode === 'sign-up' ? 'creating an account' : 'signing in'}{' '}
-          you agree to the <LegalLink page="terms" /> and <LegalLink page="privacy" />.
-        </p>
+        <>
+          <p className="ww-muted">
+            Wondral Words is a kids’ product. A parent creates the account and gives consent; children
+            learn under student profiles. By {mode === 'sign-up' ? 'creating an account' : 'signing in'}{' '}
+            you agree to the Terms of Service and Privacy Policy.
+          </p>
+          <p className="ww-legal-links">
+            <LegalLink page="terms" />
+            <LegalLink page="privacy" />
+          </p>
+        </>
       ) : null}
 
       {!passwordRecovery && mode !== 'forgot' ? (

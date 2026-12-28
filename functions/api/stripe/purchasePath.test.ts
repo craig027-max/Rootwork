@@ -246,7 +246,7 @@ describe('test-mode parent purchase', () => {
     const delivered = await webhook({
       request: new Request('https://words.example/api/stripe/webhook', {
         method: 'POST',
-        headers: { 'stripe-signature': 't=1,v1=sig' },
+        headers: { 'stripe-signature': `t=${Math.floor(Date.now() / 1000)},v1=aaaaaaaa` },
         body: '{}',
       }),
       env: WEBHOOK_ENV,
@@ -297,7 +297,7 @@ describe('test-mode parent purchase', () => {
     const retry = await webhook({
       request: new Request('https://words.example/api/stripe/webhook', {
         method: 'POST',
-        headers: { 'stripe-signature': 't=1,v1=sig' },
+        headers: { 'stripe-signature': `t=${Math.floor(Date.now() / 1000)},v1=aaaaaaaa` },
         body: '{}',
       }),
       env: WEBHOOK_ENV,
@@ -317,7 +317,7 @@ describe('test-mode parent purchase', () => {
     const refund = await webhook({
       request: new Request('https://words.example/api/stripe/webhook', {
         method: 'POST',
-        headers: { 'stripe-signature': 't=1,v1=sig' },
+        headers: { 'stripe-signature': `t=${Math.floor(Date.now() / 1000)},v1=aaaaaaaa` },
         body: '{}',
       }),
       env: WEBHOOK_ENV,
@@ -335,7 +335,7 @@ describe('test-mode parent purchase', () => {
     const replay = await webhook({
       request: new Request('https://words.example/api/stripe/webhook', {
         method: 'POST',
-        headers: { 'stripe-signature': 't=1,v1=sig' },
+        headers: { 'stripe-signature': `t=${Math.floor(Date.now() / 1000)},v1=aaaaaaaa` },
         body: '{}',
       }),
       env: WEBHOOK_ENV,
@@ -359,7 +359,7 @@ describe('test-mode parent purchase', () => {
     const refund = await webhook({
       request: new Request('https://words.example/api/stripe/webhook', {
         method: 'POST',
-        headers: { 'stripe-signature': 't=1,v1=sig' },
+        headers: { 'stripe-signature': `t=${Math.floor(Date.now() / 1000)},v1=aaaaaaaa` },
         body: '{}',
       }),
       env: WEBHOOK_ENV,
@@ -375,7 +375,7 @@ describe('test-mode parent purchase', () => {
     const delivered = await webhook({
       request: new Request('https://words.example/api/stripe/webhook', {
         method: 'POST',
-        headers: { 'stripe-signature': 't=1,v1=sig' },
+        headers: { 'stripe-signature': `t=${Math.floor(Date.now() / 1000)},v1=aaaaaaaa` },
         body: '{}',
       }),
       env: WEBHOOK_ENV,

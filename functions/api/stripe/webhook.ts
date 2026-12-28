@@ -6,7 +6,18 @@ import {
   type ReceiptInsert,
 } from '../../../src/core/checkoutRecord';
 import { grantEntitlementPatch, stripeRefId } from '../../../src/core/entitlementGrant';
+import { SINGLE_SCHOLAR } from '../../../src/core/singleScholar';
 import { isStripeTestSecret } from './testModeKey';
+import {
+  STRIPE_SIGNATURE_TOLERANCE_SEC,
+  bodyTooLarge,
+  contentLengthTooLarge,
+  jsonError,
+  methodNotAllowed,
+  parseStripeSignatureHeader,
+  textResponse,
+  timestampOutsideTolerance,
+} from './stripeHttp';
 
 interface Env {
   STRIPE_SECRET_KEY: string;
@@ -31,26 +42,43 @@ interface Env {
  * entitlements and the consent-evidence columns, which is why clients have no
  * write policy.
  */
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  const sig = request.headers.get('stripe-signature');
-  if (!sig) return new Response('missing stripe-signature', { status: 400 });
+const handlePost: PagesFunction<Env> = async ({ request, env }) => {
+  const parsedSig = parseStripeSignatureHeader(request.headers.get('stripe-signature'));
+  if (!parsedSig.ok) {
+    return jsonError(parsedSig.reason === 'missing' ? 'missing_stripe_signature' : 'malformed_stripe_signature', 400);
+  }
+  if (timestampOutsideTolerance(parsedSig.timestamp)) {
+    return jsonError('stale_signature', 400);
+  }
 
   // Fail CLOSED on a misconfigured secret. Web Crypto's importKey accepts a
   // zero-length HMAC key (Node's would throw), so an empty/unset webhook secret
   // would otherwise let FORGED events verify against the (known) empty key —
   // turning a Cloudflare env typo into an auth bypass that mints entitlements.
   if (!env.STRIPE_WEBHOOK_SECRET || !env.STRIPE_WEBHOOK_SECRET.startsWith('whsec_')) {
-    return new Response('webhook secret not configured', { status: 500 });
+    return jsonError('webhook_secret_not_configured', 500);
   }
   // Test mode only. Do not construct a Stripe client with a live key, and do
   // not claim the event — a corrected test key can still process the retry.
   if (!isStripeTestSecret(env.STRIPE_SECRET_KEY)) {
-    return new Response('test mode key required', { status: 500 });
+    return jsonError('test_mode_key_required', 500);
+  }
+
+  if (contentLengthTooLarge(request.headers.get('content-length'))) {
+    return jsonError('payload_too_large', 413);
   }
 
   // Read the RAW body exactly once: signature verification needs the unparsed
   // bytes, and re-reading a Workers request body throws.
   const raw = await request.text();
+  if (bodyTooLarge(raw)) {
+    return jsonError('payload_too_large', 413);
+  }
+  try {
+    JSON.parse(raw);
+  } catch {
+    return jsonError('invalid_json', 400);
+  }
 
   const stripe = new Stripe(env.STRIPE_SECRET_KEY, {
     httpClient: Stripe.createFetchHttpClient(),
@@ -60,22 +88,25 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try {
     event = await stripe.webhooks.constructEventAsync(
       raw,
-      sig,
+      request.headers.get('stripe-signature') ?? '',
       env.STRIPE_WEBHOOK_SECRET,
-      undefined,
+      STRIPE_SIGNATURE_TOLERANCE_SEC,
       Stripe.createSubtleCryptoProvider(),
     );
-  } catch (err) {
-    return new Response(`signature verification failed: ${(err as Error).message}`, {
-      status: 400,
-    });
+  } catch {
+    return jsonError('invalid_signature', 400);
   }
 
-  // A live-mode event is acknowledged so Stripe stops retrying, and it does
-  // not grant access or write a receipt.
+  // Test mode is enforced: a signed livemode event is refused and does not
+  // grant access, read the card, or write a receipt.
   if (event.livemode === true) {
-    console.error('[stripe] ignored livemode event', event.id);
-    return new Response('live event ignored', { status: 200 });
+    console.error('[stripe] refused livemode event', event.id);
+    return jsonError('livemode_rejected', 400);
+  }
+
+  if (event.type === 'checkout.session.completed') {
+    const rejected = paidSessionRejection(event.data.object as Stripe.Checkout.Session);
+    if (rejected) return jsonError(rejected, 400);
   }
 
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
@@ -89,25 +120,25 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     .from('stripe_events')
     .insert({ event_id: event.id, type: event.type });
   if (claim.error) {
-    if (claim.error.code === '23505') return new Response('duplicate', { status: 200 });
-    return new Response(`event log error: ${claim.error.message}`, { status: 500 });
+    if (claim.error.code === '23505') return textResponse('duplicate', 200);
+    console.error('[stripe] event log error', claim.error.message);
+    return jsonError('event_log_error', 500);
   }
 
   try {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
       const parentId = session.metadata?.parent_id ?? session.client_reference_id ?? null;
-      const earned =
-        session.payment_status === 'paid' ||
-        session.payment_status === 'no_payment_required';
-      if (parentId && earned) {
+      if (parentId && session.payment_status === 'paid') {
         const paymentIntentId = paymentIntentIdOf(session);
+        // A replay of the same Checkout session (new event id, claim released,
+        // or a dashboard resend) must not extend the year or rewrite the receipt.
+        if (await sessionAlreadyFulfilled(supabase, session.id)) {
+          return textResponse('duplicate', 200);
+        }
         // Build the receipt before granting. A paid session with the wrong
         // amount or no card throws, the claim is released, and Stripe retries.
-        const receipt =
-          session.payment_status === 'paid'
-            ? await receiptForPaidSession(stripe, session, parentId, paymentIntentId)
-            : null;
+        const receipt = await receiptForPaidSession(stripe, session, parentId, paymentIntentId);
         // The year starts when the parent paid — the same instant as the receipt.
         await grantEntitlement(supabase, {
           parentId,
@@ -115,7 +146,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
           customerId: typeof session.customer === 'string' ? session.customer : null,
           now: purchaseInstant(session),
         });
-        if (receipt) await storeReceipt(supabase, receipt);
+        await storeReceipt(supabase, receipt);
       }
     } else if (event.type === 'charge.refunded') {
       // Fires for partial refunds too; `charge.refunded` is only true once the
@@ -147,11 +178,46 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     // We claimed the event but processing failed. Release the claim so Stripe's
     // retry reprocesses (every write below is idempotent), then signal 500.
     await supabase.from('stripe_events').delete().eq('event_id', event.id);
-    return new Response(`processing error: ${(err as Error).message}`, { status: 500 });
+    console.error('[stripe] webhook processing error', err);
+    return jsonError('processing_error', 500);
   }
 
-  return new Response('ok', { status: 200 });
+  return textResponse('ok', 200);
 };
+
+export const onRequestPost: PagesFunction<Env> = handlePost;
+
+export const onRequest: PagesFunction<Env> = async (context) => {
+  if (context.request.method !== 'POST') return methodNotAllowed();
+  return handlePost(context);
+};
+
+function paidSessionRejection(session: Stripe.Checkout.Session): string | null {
+  if (session.payment_status !== 'paid') return 'unpaid_session';
+  if (session.currency?.toLowerCase() !== SINGLE_SCHOLAR.currency) return 'wrong_currency';
+  if (session.amount_total !== SINGLE_SCHOLAR.priceCents) return 'wrong_amount';
+  return null;
+}
+
+/**
+ * True when this Checkout session already wrote a receipt. A replay under a
+ * new event id (claim released, dashboard resend) must not grant again or
+ * rewrite that receipt. Same-charge year keeping still lives in
+ * grantEntitlementPatch when the receipt has not landed yet.
+ */
+async function sessionAlreadyFulfilled(
+  supabase: SupabaseClient,
+  sessionId: string | undefined,
+): Promise<boolean> {
+  if (!sessionId) return false;
+  const receipt = await supabase
+    .from('receipts')
+    .select('checkout_session_id')
+    .eq('checkout_session_id', sessionId)
+    .maybeSingle();
+  if (receipt.error) throw new Error(`receipt lookup: ${receipt.error.message}`);
+  return Boolean(receipt.data);
+}
 
 function purchaseInstant(session: Stripe.Checkout.Session): Date {
   const created = session.created;

@@ -252,6 +252,10 @@
   gap: var(--space-4);
 }
 
+.ww-paywall-tiers .card {
+  padding: var(--space-4);
+}
+
 /* Two columns on a phone, one row from a tablet up. Labels stay on one line
    so a short phone does not grow a second row off the bottom of the screen.
    Every control stays at least 44px. */
@@ -3868,6 +3872,13 @@ button.ww-schip:focus-visible {
   text-align: left;
 }
 
+.ww-consent-notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+}
+
 /* ---- Profile XP bar (thin, mirrors .ww-menu-bar) ---- */
 .ww-xpbar {
   height: 3px;
@@ -4599,18 +4610,70 @@ button.ww-schip:focus-visible {
 
 
 /* Parent dashboard — student roster + inline rename/remove */
+.ww-parent-dashboard {
+  max-width: 760px;
+  margin: 0 auto;
+}
 .ww-parent-dashboard .ww-student-card {
   gap: var(--space-3);
+  padding: 8px;
 }
-.ww-student-card__main {
+.ww-student-start {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-snap),
+    background var(--dur-fast) var(--ease-snap);
 }
-.ww-student-card__identity {
-  flex-wrap: wrap;
+.ww-student-start:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.04);
+}
+.ww-student-start:active {
+  transform: scale(0.98);
+}
+.ww-student-start:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.ww-parent-dashboard .ww-student-card:has(.ww-student-start.is-active) {
+  border-color: rgba(52, 224, 166, 0.28);
+}
+.ww-student-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.ww-student-start-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 650;
+  color: var(--text-primary);
+}
+.ww-student-start-chev {
+  font-family: var(--font-game);
+  font-size: 1.15rem;
+  color: var(--text-muted);
 }
 .ww-student-avatar {
   font-size: 28px;
   line-height: 1;
+  flex: none;
 }
 .ww-student-name {
   font-family: var(--font-display);
@@ -4621,6 +4684,10 @@ button.ww-schip:focus-visible {
   align-items: center;
   gap: var(--space-3);
   width: 100%;
+  padding: 0 8px 6px;
+}
+.ww-student-card__actions .btn {
+  min-width: 96px;
 }
 .ww-student-inline {
   width: 100%;
@@ -4628,11 +4695,66 @@ button.ww-schip:focus-visible {
 .ww-parent-add__avatars {
   flex-wrap: wrap;
 }
+.ww-field-label {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
 .ww-parent-dashboard .ww-input {
   min-height: 44px;
 }
 .ww-parent-dashboard .ww-student-card__actions .btn {
   min-height: 44px;
+}
+.ww-dash-links {
+  display: grid;
+  gap: 6px;
+}
+.ww-dash-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+.ww-dash-link::after {
+  content: '›';
+  flex: none;
+  font-family: var(--font-game);
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+.ww-dash-link:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+.ww-dash-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: none) {
+  .ww-student-start:hover {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-student-start,
+  .ww-student-start:hover,
+  .ww-student-start:active {
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Shared how-to note on a new root card: collapsed by default. */

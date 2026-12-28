@@ -88,11 +88,15 @@ export function Consent() {
           onChange={(e) => setAgreed(e.target.checked)}
           style={{ marginTop: 4 }}
         />
-        <span className="ww-muted ww-consent-notice">
+        <span className="ww-muted">
           I am the parent or legal guardian, I consent to my child using Wondral Words under my
-          account, and I agree to the <LegalLink page="terms" /> and <LegalLink page="privacy" />.
+          account, and I agree to the Terms of Service and Privacy Policy.
         </span>
       </label>
+      <p className="ww-legal-links">
+        <LegalLink page="terms" />
+        <LegalLink page="privacy" />
+      </p>
 
       <Button block disabled={!agreed || busy} onClick={() => void confirm()}>
         {busy ? 'Saving…' : 'I consent — continue'}

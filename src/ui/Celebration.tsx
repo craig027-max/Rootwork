@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import '../styles/report.css';
 import { useWondralStore, type CelebrationState } from '../app/store';
 import { useEntitledForDisplay } from '../app/hooks';
 import { ROOTS_BY_ID, PALETTES, neighborOpenable } from '../data/roots';
@@ -166,7 +167,7 @@ export function Celebration() {
         <div className="ww-celebrate-mean">
           → {root.mean} <span className="alt">{root.alt}</span>
         </div>
-        <div className="ww-celebrate-xp">+{XP_PER_ROOT} XP</div>
+        <div className="ww-celebrate-xp ww-tabular">+{XP_PER_ROOT} XP</div>
         <div className="ww-celebrate-actions">
           {next ? (
             <Button

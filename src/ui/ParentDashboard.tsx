@@ -11,7 +11,6 @@ import { pollLatestReceipt } from '../core/receiptWatch';
 import { AVATARS, DEFAULT_AVATAR } from '../data/avatars';
 import { Card } from './components/Card';
 import { Button } from './components/Button';
-import { Badge } from './components/Badge';
 import { Chip } from './components/Chip';
 import { ReceiptPanel } from './ReceiptPanel';
 import { ReceiptSkeleton } from './ReceiptSkeleton';
@@ -225,7 +224,7 @@ export function ParentDashboard() {
   }
 
   return (
-    <div className="ww-stack ww-parent-dashboard" style={{ maxWidth: 760, margin: '0 auto' }}>
+    <div className="ww-stack ww-parent-dashboard">
       <div>
         <p className="ww-eyebrow">Parent dashboard</p>
         <h1 className="text-gradient-hero">Your learners</h1>
@@ -289,22 +288,29 @@ export function ParentDashboard() {
             const isInline = inline?.studentId === stu.id;
             return (
               <Card key={stu.id} className="ww-student-card ww-stack" data-student-card={stu.id}>
-                <div className="ww-student-card__main">
-                  <div className="ww-row ww-student-card__identity">
-                    <span className="ww-student-avatar" aria-hidden="true">
-                      {stu.avatar}
+                <button
+                  type="button"
+                  className={`ww-student-start${activeStudentId === stu.id ? ' is-active' : ''}`}
+                  data-start-student={stu.id}
+                  onClick={() => startLearning(stu.id)}
+                >
+                  <span className="ww-student-avatar" aria-hidden="true">
+                    {stu.avatar}
+                  </span>
+                  <span className="ww-student-copy">
+                    <strong className="ww-student-name">{stu.nickname}</strong>
+                    <span className="ww-lock">
+                      {counts[stu.id] ?? 0} roots learned
+                      {activeStudentId === stu.id ? ' · Now learning' : ''}
                     </span>
-                    <div>
-                      <strong className="ww-student-name">{stu.nickname}</strong>
-                      <div className="ww-lock">{counts[stu.id] ?? 0} roots learned</div>
-                    </div>
-                    {activeStudentId === stu.id ? (
-                      <Badge variant="solid" jewel="jade">
-                        Learning as
-                      </Badge>
-                    ) : null}
-                  </div>
-                </div>
+                  </span>
+                  <span className="ww-student-start-go">
+                    Start
+                    <span className="ww-student-start-chev" aria-hidden="true">
+                      ›
+                    </span>
+                  </span>
+                </button>
 
                 {isInline && inline.mode === 'rename' ? (
                   <form
@@ -315,8 +321,8 @@ export function ParentDashboard() {
                       void saveRename(stu.id, stu.nickname);
                     }}
                   >
-                    <label className="ww-sr" htmlFor={renameFieldId}>
-                      Rename {stu.nickname}
+                    <label className="ww-field-label" htmlFor={renameFieldId}>
+                      New nickname
                     </label>
                     <input
                       ref={renameInputRef}
@@ -387,19 +393,14 @@ export function ParentDashboard() {
                   </div>
                 ) : (
                   <div className="ww-student-card__actions">
-                    <Button size="sm" onClick={() => startLearning(stu.id)}>
-                      Start
-                    </Button>
                     <Button
                       variant="ghost"
-                      size="sm"
                       onClick={() => beginRename(stu.id, stu.nickname)}
                     >
                       Rename
                     </Button>
                     <Button
                       variant="ghost"
-                      size="sm"
                       onClick={() => beginRemove(stu.id)}
                     >
                       Remove
@@ -414,7 +415,6 @@ export function ParentDashboard() {
 
       {atSeatCap ? (
         <Card className="ww-stack">
-          <p className="ww-eyebrow">Add a student</p>
           <div className="ww-notice" role="status">
             {seats === 1
               ? 'This plan includes one student profile, and it is in use. Remove a profile to add a different learner.'
@@ -441,19 +441,25 @@ export function ParentDashboard() {
               void add();
             }}
           >
-            <label className="ww-sr" htmlFor="ww-student-nick">
+            <label className="ww-field-label" htmlFor="ww-student-nick">
               Nickname
             </label>
             <input
               id="ww-student-nick"
               className="ww-input"
-              placeholder="Nickname"
               value={nickname}
               maxLength={30}
               disabled={busy}
               onChange={(e) => setNickname(e.target.value)}
             />
-            <div className="ww-row ww-parent-add__avatars">
+            <p className="ww-field-label" id={`${addStudentId}-avatar`}>
+              Avatar
+            </p>
+            <div
+              className="ww-row ww-parent-add__avatars"
+              role="group"
+              aria-labelledby={`${addStudentId}-avatar`}
+            >
               {AVATARS.map((a) => (
                 <Chip key={a} selected={avatar === a} onClick={() => setAvatar(a)}>
                   {a}
@@ -472,16 +478,16 @@ export function ParentDashboard() {
         <LegalLink page="terms">Terms</LegalLink>
         <LegalLink page="support">Support</LegalLink>
       </p>
-      <div className="ww-row">
-        <Button variant="ghost" onClick={() => setView('report')}>
+      <div className="ww-dash-links">
+        <button type="button" className="ww-dash-link" onClick={() => setView('report')}>
           Progress report
-        </Button>
-        <Button variant="ghost" onClick={() => void signOut()}>
+        </button>
+        <button type="button" className="ww-dash-link" onClick={() => void signOut()}>
           Sign out
-        </Button>
-        <Button variant="ghost" onClick={() => setView('home')}>
+        </button>
+        <button type="button" className="ww-dash-link" onClick={() => setView('home')}>
           Back to learning
-        </Button>
+        </button>
       </div>
     </div>
   );

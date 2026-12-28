@@ -80,9 +80,16 @@ describe('parent paywall clarity', () => {
     const plan = document.querySelector('[data-screen="paywall"]');
     const value = plan?.querySelector('[data-screen="paywall-value"]');
     expect(value?.getAttribute('data-progress')).toBe('none');
-    expect(value?.textContent).toContain(String(ROOTS.length));
     expect(value?.textContent).toContain(String(TESTED_ROOT_IDS.size));
     expect(value?.textContent).toContain('Cross-device');
+    expect(value?.textContent).not.toContain('animated root scenes');
+    expect(plan?.querySelector('[data-screen="scholar-includes"]')?.textContent).toContain(
+      String(ROOTS.length),
+    );
+    const signIn = [...(plan?.querySelectorAll('button') ?? [])].find(
+      (button) => button.textContent === 'Sign in',
+    );
+    expect(signIn?.className).toContain('btn-spark');
     expect(plan?.querySelector('[data-screen="paywall-progress"]')).toBeNull();
     const path = plan?.querySelector('[data-screen="parent-path"]');
     expect(path?.querySelector('[data-step="plan"]')?.getAttribute('data-state')).toBe('now');

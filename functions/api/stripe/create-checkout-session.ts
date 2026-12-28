@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { SINGLE_SCHOLAR, matchesSingleScholarPrice } from '../../../src/core/singleScholar';
 import { STATEMENT_DESCRIPTOR, assertStatementDescriptor } from './statementDescriptor';
 import { isStripeTestSecret } from './testModeKey';
+import { bearerToken, jsonResponse, methodNotAllowed } from './stripeHttp';
 
 interface Env {
   STRIPE_SECRET_KEY: string;
@@ -17,11 +18,7 @@ interface Env {
   APP_BASE_URL?: string;
 }
 
-const json = (data: unknown, status = 200): Response =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  });
+const json = jsonResponse;
 
 /**
  * POST /api/stripe/create-checkout-session
@@ -39,7 +36,7 @@ const json = (data: unknown, status = 200): Response =>
  * into both the session metadata and client_reference_id so the webhook can grant
  * the entitlement to exactly this parent.
  */
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+const handlePost: PagesFunction<Env> = async ({ request, env }) => {
   if (env.CHECKOUT_ENABLED !== 'true') return json({ error: 'checkout_disabled' }, 403);
   // Test mode only. A live key must not reach Stripe, even if the flag is on.
   if (!isStripeTestSecret(env.STRIPE_SECRET_KEY)) {
@@ -47,9 +44,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return json({ error: 'stripe_error' }, 500);
   }
 
-  const token = (request.headers.get('Authorization') ?? '')
-    .replace(/^Bearer\s+/i, '')
-    .trim();
+  const token = bearerToken(request.headers.get('Authorization'));
   if (!token) return json({ error: 'unauthenticated' }, 401);
 
   // Service-role client: used here only to validate the caller's JWT via the auth
@@ -140,4 +135,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     console.error('[stripe] checkout session create failed', err);
     return json({ error: 'stripe_error' }, 502);
   }
+};
+
+export const onRequestPost: PagesFunction<Env> = handlePost;
+
+export const onRequest: PagesFunction<Env> = async (context) => {
+  if (context.request.method !== 'POST') return methodNotAllowed();
+  return handlePost(context);
 };
