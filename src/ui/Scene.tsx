@@ -119,5 +119,10 @@ export function Scene({
     // same way; under reduced motion it just redraws the still frame.
   }, [active, scene, replayToken]);
 
-  return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
+  const wrap = ['ww-scene-canvas', className].filter(Boolean).join(' ');
+  return (
+    <div className={wrap} aria-hidden="true">
+      <canvas ref={canvasRef} />
+    </div>
+  );
 }

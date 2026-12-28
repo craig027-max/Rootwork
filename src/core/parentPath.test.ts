@@ -98,7 +98,7 @@ describe('paywallPath', () => {
     expect(steps[1]).toMatchObject({ state: 'done', detail: 'This screen' });
     expect(steps[2]).toMatchObject({
       state: 'now',
-      detail: 'The button below starts it',
+      detail: 'Use the button below',
     });
     expect(steps[3]).toMatchObject({ detail: 'Then add one student' });
   });
@@ -107,11 +107,11 @@ describe('paywallPath', () => {
     const steps = paywallPath({ purchasesOpen: true, signedIn: false, consented: false });
     expect(steps[1]).toMatchObject({
       state: 'now',
-      detail: 'Sign in or create an account below',
+      detail: 'Sign in or create account below',
     });
     expect(steps[2]).toMatchObject({
       state: 'later',
-      detail: 'After your account is ready',
+      detail: 'After account is ready',
     });
   });
 
@@ -119,11 +119,11 @@ describe('paywallPath', () => {
     const steps = paywallPath({ purchasesOpen: true, signedIn: true, consented: false });
     expect(steps[1]).toMatchObject({
       state: 'now',
-      detail: 'Parental consent when you choose',
+      detail: 'Parent consent when you choose',
     });
     expect(steps[2]).toMatchObject({
       state: 'later',
-      detail: 'After parental consent',
+      detail: 'After parent consent',
     });
   });
 });

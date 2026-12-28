@@ -427,7 +427,7 @@ describe('a kid does not see the receipt', () => {
       });
       await show();
       expect(document.querySelector('[data-screen="receipt-pending"]')).toBeTruthy();
-      expect(document.body.textContent).toContain('will show here');
+      expect(document.body.textContent).toContain('Loading your receipt');
       expect(document.body.textContent).not.toContain('$49');
       expect(document.body.textContent).not.toContain('4242');
       const again = [...document.querySelectorAll('button')].find((button) => button.textContent === 'Check again');

@@ -25,11 +25,11 @@ export function Grownups() {
         <h1 className="text-gradient-hero">Parent account</h1>
         <p className="ww-muted">
           {showUpgrade
-            ? 'The plan is next. Kids keep the free starter roots either way.'
-            : 'Your learners and receipt are on the dashboard. Kids keep the free starter roots either way.'}
+            ? 'Plan is next. Starter roots stay free.'
+            : 'Learners and receipt live on the dashboard. Starter roots stay free.'}
         </p>
         <p className="ww-muted ww-test-legend">{TESTED_LEGEND}</p>
-        {!signedIn ? <p>Sign in or create account</p> : null}
+        {!signedIn ? <p className="ww-muted">Sign in or create account</p> : null}
       </div>
       <div className="ww-row" style={{ flexWrap: 'wrap' }}>
         {showUpgrade ? <Button onClick={requestUpgrade}>Go Premium</Button> : null}

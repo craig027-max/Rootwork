@@ -95,10 +95,10 @@ describe('Home after a miss is Remember — not start / Geo · earth over Geo', 
     expect(today.missWaiting).toBe(true);
     expect(listHeading(false, { missWaiting: today.missWaiting })).toBe('Remember');
     expect(listHint({ missWaiting: true, pointer: 'tap' })).toBe(
-      'Tap to preview · tap again to remember',
+      'Tap preview · tap again to remember',
     );
     expect(listHint({ missWaiting: true, pointer: 'keys' })).toBe(
-      '↑ ↓ to browse · Enter to remember',
+      '↑↓ browse · Enter to remember',
     );
     expect(listHint({ missWaiting: true, pointer: 'tap' })).not.toMatch(/start/i);
     expect(listHint({ missWaiting: true, pointer: 'keys' })).not.toMatch(/start/i);
@@ -160,8 +160,8 @@ describe('Home after a miss is Remember — not start / Geo · earth over Geo', 
   });
 
   it('keeps start / Choose what to play / Geo · earth once the miss is Remembered', () => {
-    expect(listHint({ pointer: 'tap' })).toBe('Tap to preview · tap again to start');
-    expect(listHint({ pointer: 'keys' })).toBe('↑ ↓ to browse · Enter to start');
+    expect(listHint({ pointer: 'tap' })).toBe('Tap preview · tap again to start');
+    expect(listHint({ pointer: 'keys' })).toBe('↑↓ browse · Enter to start');
     expect(listAria()).toBe('Choose what to play');
     expect(detailSceneCaption({
       root: geo.root,
@@ -190,7 +190,7 @@ describe('Home after a miss is Remember — not start / Geo · earth over Geo', 
 
   it('keeps Continue Daily / unfinished Continue {learn} as start / Geo · earth', () => {
     const mid = listHint({ missWaiting: false, pointer: 'tap' });
-    expect(mid).toBe('Tap to preview · tap again to start');
+    expect(mid).toBe('Tap preview · tap again to start');
     expect(listAria({ missWaiting: false })).toBe('Choose what to play');
 
     const { items } = buildMenu(startedBuilder, true, {

@@ -31,8 +31,7 @@ function whole(n: number): number {
   return Math.floor(n);
 }
 
-export const SCHOLAR_VALUE_NEXT =
-  'A grown-up check is next. The price stays on the other side of that check.';
+export const SCHOLAR_VALUE_NEXT = 'Next: grown-up check, then price.';
 
 export function scholarIncludes(rootCount: number): ScholarInclude[] {
   const count = Number.isFinite(rootCount) && rootCount > 0 ? Math.floor(rootCount) : 0;

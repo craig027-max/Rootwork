@@ -108,8 +108,13 @@ describe('Go Premium returns to the plan', () => {
     });
   }
 
+  function buttonLabel(el: Element): string {
+    const row = el.querySelector('.ww-link-row__label');
+    return (row?.textContent ?? el.textContent ?? '').trim();
+  }
+
   async function clickText(label: string) {
-    const button = [...document.querySelectorAll('button')].find((el) => el.textContent === label);
+    const button = [...document.querySelectorAll('button')].find((el) => buttonLabel(el) === label);
     if (!button) throw new Error(`missing button ${label}`);
     await act(async () => {
       button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -165,7 +170,7 @@ describe('Go Premium returns to the plan', () => {
     expect(sessionStorage.getItem(PENDING_UPGRADE_KEY)).toBe('1');
     expect(document.body.textContent).toContain('Create a parent account');
     expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
-      'bring you back to the plan',
+      'back to the plan',
     );
     expect(document.body.textContent).not.toContain('$49');
 
@@ -193,7 +198,7 @@ describe('Go Premium returns to the plan', () => {
     expect(paywall?.textContent).toContain('Purchases aren’t open yet');
     expect(paywall?.textContent).not.toContain('Choose');
     const buttons = [...(paywall?.querySelectorAll('button') ?? [])];
-    expect(buttons.map((button) => button.textContent)).toEqual([
+    expect(buttons.map((button) => buttonLabel(button))).toEqual([
       'Already bought?',
       'Have a code?',
       'Parent account',
