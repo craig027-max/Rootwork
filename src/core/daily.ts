@@ -687,13 +687,25 @@ function cleanDailyNames(names?: readonly string[], max = 3): string[] {
  * A streak that already lapsed is named as ended — not "you're on 🔥 7"
  * when the next correct tap will reset that count to 1.
  */
+const DAILY_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Kid-facing day label. Falls back to the raw key if it is not YYYY-MM-DD. */
+export function dailyDayLabel(day: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day.trim());
+  if (!match) return day;
+  const month = DAILY_MONTHS[Number(match[2]) - 1];
+  const date = Number(match[3]);
+  if (!month || !Number.isFinite(date) || date < 1) return day;
+  return `${month} ${date}`;
+}
+
 export function dailyFreshStartLead(
   count: number,
   day: string,
   stats: { streakCurrent: number; lastActiveDay: string | null },
 ): string {
   const n = Number.isFinite(count) ? Math.max(0, Math.round(count)) : 0;
-  const head = `${n} fresh roots for ${day}.`;
+  const head = `${n} fresh roots for ${dailyDayLabel(day)}.`;
   if (streakHold(stats, day) === 'lapsed') {
     const ended = endedStreakPhrase(stats.streakCurrent);
     return ended

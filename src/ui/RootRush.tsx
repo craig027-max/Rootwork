@@ -784,7 +784,7 @@ export function RootRush() {
               aria-valuenow={qi}
               aria-label="Questions finished"
             >
-              <span style={{ width: `${(qi / questions.length) * 100}%` }} />
+              <span style={{ '--q-prog': qi / Math.max(questions.length, 1) } as CSSProperties} />
             </div>
             <div
               className={`q-ask${q.type === 'gloss' ? ' is-gloss' : ''}${
@@ -921,17 +921,13 @@ export function RootRush() {
                 <b>{maxStreak}×</b>
                 <span>best streak</span>
               </div>
-              <div>
-                <b>{result.pct}%</b>
-                <span>accuracy</span>
-              </div>
             </div>
             {rushNext.peek ? (
               <div className={`q-daily-wait${rushNext.missWaiting ? ' is-miss' : ''}`} role="status">
                 {rushNext.peek}
               </div>
             ) : null}
-            <div className="q-daily-chips q-rush-recap" style={{ marginTop: 22 }}>
+            <div className="q-daily-chips q-rush-recap">
               {rushNext.missWaiting && rushNext.recap
                 ? rushNext.recap.map((chip, i) => {
                     const catalog =

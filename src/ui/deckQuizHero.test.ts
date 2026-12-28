@@ -132,9 +132,7 @@ describe('Study quiz hero names the thing being asked', () => {
       }),
     ).toBeNull();
     expect(deckQuizHero({ root: bio.root, mean: bio.mean })).toBeNull();
-    expect(deckStudyLead(bio.root)).toBe(
-      'Look at the scene. Then tap what Bio means, which word its pieces build, or what that word means.',
-    );
+    expect(deckStudyLead(bio.root)).toBe('Tap what Bio means.');
   });
 
   it('shrinks a long school word and a long piece', () => {
@@ -436,7 +434,7 @@ describe('Study and Daily chrome name the thing being asked', () => {
     expect(daily).toContain("playHud?.quiz ? ' is-quiz' : ''");
     expect(quizCss).toMatch(/\.q-score\.is-quiz\s*\{[^}]*text-transform:\s*none/);
     expect(quizCss).toMatch(/\.q-score\.is-quiz\s*\{[^}]*overflow-wrap:\s*anywhere/);
-    expect(quizCss).toMatch(/\.q-daily \.q-play \.q-hud\s*\{[^}]*padding-right:\s*40px/);
+    expect(quizCss).toMatch(/\.q-daily \.q-play \.q-hud\s*\{[^}]*padding-right:\s*52px/);
     for (const query of ['max-width: 560px', 'max-height: 860px', 'max-height: 720px']) {
       const block = mediaBlock(quizCss, query);
       expect(block, query).toMatch(/\.q-score\.is-quiz\s*\{[^}]*display:\s*block/);

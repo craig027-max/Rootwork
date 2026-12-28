@@ -39,7 +39,7 @@ describe('A repeated miss gets help instead of another blind guess', () => {
     expect(rush).toContain('if (onExtra)');
     expect(rush).toContain('className="q-reteach"');
 
-    expect(deck).toContain("onClick={retryRecall}>Try again — you've got this</Button>");
+    expect(deck).toContain('onClick={retryRecall}>Try again ›</Button>');
     expect(deck).toContain('useRepeatMiss(activeStudentId)');
     expect(deck).toContain('repeatMiss.bump(key)');
     expect(deck).toContain('repeatMiss.clear(key)');
