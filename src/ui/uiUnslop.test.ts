@@ -39,4 +39,19 @@ describe('UI unslop — scene slots and skeletons', () => {
     expect(appCss).toMatch(/\.ww-link-row\s*\{[^}]*min-height:\s*44px/);
     expect(appCss).toMatch(/\.ww-link-row__chev/);
   });
+
+  it('uses full-width parent-account rows and drops repeated helper copy', () => {
+    const grownups = readFileSync(join(process.cwd(), 'src/ui/Grownups.tsx'), 'utf8');
+    const redeem = readFileSync(join(process.cwd(), 'src/ui/Redeem.tsx'), 'utf8');
+    expect(grownups).toContain('LinkRow');
+    expect(grownups).toContain('ww-grownups-actions');
+    expect(grownups).not.toContain('Plan is next');
+    expect(grownups).not.toContain('Sign in or create account');
+    expect(grownups).not.toContain('Learners and receipt live on the dashboard');
+    expect(grownups).toContain('{TESTED_LEGEND}');
+    expect(redeem).toContain('LinkRow');
+    expect(redeem).toContain('redeem-exits');
+    expect(appCss).toMatch(/\.ww-grownups-actions\s*\{[^}]*display:\s*grid/);
+    expect(appCss).toMatch(/\.ww-link-row\s*\{[^}]*min-height:\s*44px/);
+  });
 });
