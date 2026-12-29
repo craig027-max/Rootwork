@@ -27,6 +27,10 @@ vi.mock('../core/auth', async (importOriginal) => {
       user: { id: 'parent_1', email: 'parent@example.com', is_anonymous: false },
       session: { access_token: 'token' },
     })),
+    signUp: vi.fn(async () => ({
+      user: { id: 'parent_1', email: 'parent@example.com', is_anonymous: false },
+      session: { access_token: 'token' },
+    })),
   };
 });
 
@@ -218,6 +222,65 @@ describe('Go Premium returns to the plan', () => {
     expect(document.body.textContent).toContain('For grown-ups');
     expect(document.body.textContent).not.toContain('$49');
     expect(document.body.textContent).not.toContain('Choose');
+  });
+
+  it('returns a new parent from Create account on the plan through consent', async () => {
+    await act(async () => {
+      useWondralStore.setState({
+        view: 'paywall',
+        parentGateAt: Date.now(),
+        pendingUpgrade: false,
+        pendingCheckout: false,
+        pendingRestore: false,
+      });
+    });
+    await show();
+    const plan = document.querySelector('[data-screen="paywall"]');
+    expect(plan?.textContent).toContain('Purchases aren’t open yet');
+    expect(plan?.textContent).not.toContain('Choose');
+
+    await clickText('Create account');
+    expect(useWondralStore.getState().view).toBe('auth');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
+    expect(useWondralStore.getState().pendingCheckout).toBe(false);
+    expect(useWondralStore.getState().authIntent).toBe('sign-up');
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
+      'back to the plan',
+    );
+    expect(document.body.textContent).not.toContain('$49');
+
+    await typeInto('input[type="email"]', 'parent@example.com');
+    await typeInto('input[type="password"]', 'password1');
+    const submit = [...document.querySelectorAll('button')].find(
+      (el) => el.getAttribute('type') === 'submit' && el.textContent === 'Create account',
+    );
+    if (!submit) throw new Error('missing Create account submit');
+    await act(async () => {
+      submit.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
+
+    await loadSignedInAccount();
+    expect(document.querySelector('[data-screen="consent-next"]')?.textContent).toBe('Next is the plan.');
+    expect(document.body.textContent).not.toContain('$49');
+
+    const box = document.querySelector('input[type="checkbox"]');
+    if (!(box instanceof HTMLInputElement)) throw new Error('missing consent checkbox');
+    await act(async () => {
+      box.click();
+    });
+    await clickText('I consent — continue');
+
+    const after = document.querySelector('[data-screen="paywall"]');
+    expect(after?.textContent).toContain('Single Scholar');
+    expect(after?.textContent).toContain('$49 / year');
+    expect(after?.textContent).toContain('Purchases aren’t open yet');
+    expect(after?.textContent).not.toContain('Choose');
+    expect(after?.textContent).not.toContain('Sign in');
+    expect(after?.textContent).not.toContain('Create account');
+    const buttons = [...(after?.querySelectorAll('button') ?? [])];
+    for (const button of buttons) expect(button.className).not.toContain('btn-sm');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
   });
 
   it('returns a consented parent straight to the plan, and a plain sign-in does not', async () => {

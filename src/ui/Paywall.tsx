@@ -151,11 +151,12 @@ export function Paywall() {
     store.openAuth('sign-in');
   }
 
-  function createAccountPlain() {
-    // Same as Sign in: a plain create does not come back to this plan.
+  function createAccountFromPlan() {
+    // The path line tells a new parent to create the account here. Hold the
+    // plan so consent returns to Single Scholar. Sign in stays a plain sign-in.
     const store = useWondralStore.getState();
-    store.clearPendingUpgrade();
     store.clearPendingRestore();
+    store.holdUpgrade();
     store.openAuth('sign-up');
   }
 
@@ -366,7 +367,7 @@ export function Paywall() {
             <Button jewel={PLAN.jewel} onClick={signInPlain}>
               Sign in
             </Button>
-            <LinkRow onClick={createAccountPlain}>Create account</LinkRow>
+            <LinkRow onClick={createAccountFromPlan}>Create account</LinkRow>
           </>
         )}
         <LinkRow disabled={checking} onClick={alreadyBought}>

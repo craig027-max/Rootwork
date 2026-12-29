@@ -204,9 +204,13 @@ describe('first launch reaches the plan', () => {
     await passGate();
     await clickText('Create account');
     expect(useWondralStore.getState().view).toBe('auth');
-    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
     expect(useWondralStore.getState().pendingRestore).toBe(false);
-    expect(document.querySelector('[data-screen="upgrade-return"]')).toBeNull();
+    expect(useWondralStore.getState().pendingCheckout).toBe(false);
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
+      'back to the plan',
+    );
+    expect(document.querySelector('[data-screen="restore-return"]')).toBeNull();
     expect(document.querySelector('h1')?.textContent).toBe('Create a parent account');
     expect(document.querySelector('button[type="submit"]')?.textContent).toBe('Create account');
     expect(document.body.textContent).not.toContain('$49');
