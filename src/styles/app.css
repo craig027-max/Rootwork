@@ -4581,6 +4581,16 @@ button.ww-schip:focus-visible {
   max-width: 640px;
   margin: 0 auto;
 }
+.ww-grownups-actions {
+  display: grid;
+  gap: 6px;
+}
+.ww-grownups-panel .ww-test-legend {
+  margin-top: var(--space-3);
+}
+.ww-redeem .ww-grownups-actions {
+  margin-top: var(--space-2);
+}
 
 .ww-receipt {
   display: grid;

@@ -130,6 +130,7 @@ Shipped examples:
 - `.btn` 48px, `.btn-sm` / `.btn-ghost` / `.chip` / `.q-opt` / `.q-daily-chip`: 44px
 - Inputs on the gate, receipt, and parent dashboard: `min-height: 44px`
 - Parent dashboard learner rows (`.ww-student-start`) are the full-width Start target, `min-height: 64px`, with a trailing chevron. Active learner says **Now learning** in the meta line. Footer exits are `.ww-dash-link` rows, 44px, with a chevron.
+- Parent account (`Grownups`) and Have a code (`Redeem`) use the same full-width `LinkRow` list: one primary action, then 44px rows with a trailing chevron. Sign in and Create account stay equal rows.
 
 Do not shrink nav arrows to fit a long name. Let the name wrap (`src/ui/kidTap.test.ts`). On coarse pointers, `.btn-sm` stays 44px.
 

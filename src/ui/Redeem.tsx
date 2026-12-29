@@ -5,6 +5,7 @@ import { getEntitlement } from '../core/entitlement';
 import { confirmActivation, redeemMessage, startActivation } from '../core/redeem';
 import type { RedeemResult } from '../core/activationCode';
 import { Button } from './components/Button';
+import { LinkRow } from './components/LinkRow';
 import '../styles/report.css';
 
 /**
@@ -174,13 +175,11 @@ export function Redeem() {
               <p className="ww-notice" role="status">
                 Sign in or create a grown-up account to use this code. We’ll keep what you typed.
               </p>
-              <div className="ww-row" style={{ flexWrap: 'wrap' }}>
-                <Button type="button" onClick={() => goSignIn('sign-in')}>
+              <div className="ww-stack">
+                <Button type="button" block onClick={() => goSignIn('sign-in')}>
                   Sign in to use code
                 </Button>
-                <Button type="button" variant="ghost" onClick={() => goSignIn('sign-up')}>
-                  Create account
-                </Button>
+                <LinkRow onClick={() => goSignIn('sign-up')}>Create account</LinkRow>
               </div>
             </div>
           ) : (
@@ -217,20 +216,15 @@ export function Redeem() {
         </div>
       ) : null}
 
-      <div className="ww-row" style={{ flexWrap: 'wrap' }}>
+      <div className="ww-grownups-actions" data-screen="redeem-exits">
         {done || shown?.status === 'already_active' ? (
-          <Button onClick={() => setView(signedIn ? 'dashboard' : 'grownups')}>
+          <Button block onClick={() => setView(signedIn ? 'dashboard' : 'grownups')}>
             {signedIn ? 'Go to dashboard' : 'Parent account'}
           </Button>
-        ) : null}
-        {done || shown?.status === 'already_active' ? null : (
-          <Button variant="ghost" onClick={() => setView('grownups')}>
-            Parent account
-          </Button>
+        ) : (
+          <LinkRow onClick={() => setView('grownups')}>Parent account</LinkRow>
         )}
-        <Button variant="ghost" onClick={() => setView('home')}>
-          Back to learning
-        </Button>
+        <LinkRow onClick={() => setView('home')}>Back to learning</LinkRow>
       </div>
     </div>
   );

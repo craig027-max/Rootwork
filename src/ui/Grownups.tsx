@@ -2,6 +2,7 @@ import { useWondralStore } from '../app/store';
 import { useShowUpgrade } from '../app/hooks';
 import { Button } from './components/Button';
 import { LegalLink } from './components/LegalLink';
+import { LinkRow } from './components/LinkRow';
 import { TESTED_LEGEND } from '../data/testedRoots';
 
 /**
@@ -23,52 +24,45 @@ export function Grownups() {
       <div>
         <p className="ww-eyebrow">For grown-ups</p>
         <h1 className="text-gradient-hero">Parent account</h1>
-        <p className="ww-muted">
-          {showUpgrade
-            ? 'Plan is next. Starter roots stay free.'
-            : 'Learners and receipt live on the dashboard. Starter roots stay free.'}
-        </p>
         <p className="ww-muted ww-test-legend">{TESTED_LEGEND}</p>
-        {!signedIn ? <p className="ww-muted">Sign in or create account</p> : null}
       </div>
-      <div className="ww-row" style={{ flexWrap: 'wrap' }}>
-        {showUpgrade ? <Button onClick={requestUpgrade}>Go Premium</Button> : null}
+
+      {showUpgrade ? (
+        <Button block onClick={requestUpgrade}>
+          Go Premium
+        </Button>
+      ) : signedIn ? (
+        <Button block onClick={() => setView('dashboard')}>
+          Dashboard
+        </Button>
+      ) : null}
+
+      <div className="ww-grownups-actions" data-screen="grownups-actions">
         {signedIn ? (
-          <Button variant={showUpgrade ? 'ghost' : 'spark'} onClick={() => setView('dashboard')}>
-            Dashboard
-          </Button>
+          <>
+            {showUpgrade ? (
+              <LinkRow onClick={() => setView('dashboard')}>Dashboard</LinkRow>
+            ) : null}
+            <LinkRow onClick={() => setView('report')}>Progress report</LinkRow>
+            <LinkRow onClick={() => setView('redeem')}>Have a code?</LinkRow>
+            <LinkRow onClick={() => void signOut()}>Sign out</LinkRow>
+          </>
         ) : (
           <>
-            <Button variant="ghost" onClick={() => openAuth('sign-in')}>
-              Sign in
-            </Button>
-            <Button variant="ghost" onClick={() => openAuth('sign-up')}>
-              Create account
-            </Button>
+            <LinkRow onClick={() => openAuth('sign-in')}>Sign in</LinkRow>
+            <LinkRow onClick={() => openAuth('sign-up')}>Create account</LinkRow>
+            <LinkRow onClick={() => setView('report')}>Progress report</LinkRow>
+            <LinkRow onClick={() => setView('redeem')}>Have a code?</LinkRow>
           </>
         )}
-        {signedIn ? (
-          <Button variant="ghost" onClick={() => void signOut()}>
-            Sign out
-          </Button>
-        ) : null}
-        <Button variant="ghost" onClick={() => setView('report')}>
-          Progress report
-        </Button>
-        <Button variant="ghost" onClick={() => setView('redeem')}>
-          Have a code?
-        </Button>
+        <LinkRow onClick={() => setView('home')}>Back to learning</LinkRow>
       </div>
+
       <p className="ww-muted ww-legal-links">
         <LegalLink page="privacy">Privacy</LegalLink>
         <LegalLink page="terms">Terms</LegalLink>
         <LegalLink page="support">Support</LegalLink>
       </p>
-      <div className="ww-row">
-        <Button variant="ghost" onClick={() => setView('home')}>
-          Back to learning
-        </Button>
-      </div>
     </div>
   );
 }

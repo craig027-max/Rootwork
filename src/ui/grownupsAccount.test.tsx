@@ -64,8 +64,13 @@ describe('parent account makes create-account obvious', () => {
     });
   }
 
+  function buttonLabel(el: Element): string {
+    const row = el.querySelector('.ww-link-row__label');
+    return (row?.textContent ?? el.textContent ?? '').trim();
+  }
+
   async function clickText(label: string) {
-    const button = [...document.querySelectorAll('button')].find((el) => el.textContent === label);
+    const button = [...document.querySelectorAll('button')].find((el) => buttonLabel(el) === label);
     if (!button) throw new Error(`missing button: ${label}`);
     await act(async () => {
       button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -81,15 +86,18 @@ describe('parent account makes create-account obvious', () => {
     await show();
     const hub = document.querySelector('[data-screen="grownups"]');
     expect(hub?.textContent).toContain('Parent account');
-    expect(hub?.textContent).toContain('Sign in or create account');
-    const labels = hubButtons().map((button) => button.textContent);
+    expect(hub?.textContent).not.toContain('Sign in or create account');
+    expect(hub?.textContent).not.toContain('Plan is next');
+    const labels = hubButtons().map((button) => buttonLabel(button));
     expect(labels).toContain('Sign in');
     expect(labels).toContain('Create account');
-    const signIn = hubButtons().find((button) => button.textContent === 'Sign in');
-    const create = hubButtons().find((button) => button.textContent === 'Create account');
+    const signIn = hubButtons().find((button) => buttonLabel(button) === 'Sign in');
+    const create = hubButtons().find((button) => buttonLabel(button) === 'Create account');
     expect(signIn?.className).not.toContain('btn-sm');
     expect(create?.className).not.toContain('btn-sm');
     expect(create?.className).toBe(signIn?.className);
+    expect(signIn?.className).toContain('ww-link-row');
+    expect(hub?.querySelectorAll('.ww-link-row__chev').length).toBeGreaterThan(0);
   });
 
   it('opens the form in sign-up mode from Create account, and sign-in mode from Sign in', async () => {
@@ -116,7 +124,7 @@ describe('parent account makes create-account obvious', () => {
     expect(document.body.textContent).toContain('Create account');
     expect(document.body.textContent).toContain('Forgot password?');
     const toggle = [...document.querySelectorAll('button')].find(
-      (button) => button.type === 'button' && button.textContent === 'Create account',
+      (button) => button.type === 'button' && buttonLabel(button) === 'Create account',
     );
     expect(toggle).toBeTruthy();
     expect(toggle?.className).not.toContain('btn-sm');

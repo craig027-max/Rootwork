@@ -258,12 +258,13 @@ describe('first launch reaches the plan', () => {
     await passGate();
     await clickText('Parent account');
     const hub = document.querySelector('[data-screen="grownups"]');
-    expect(hub?.textContent).toContain('Plan is next');
     expect(hub?.textContent).toContain('Go Premium');
     expect(hub?.textContent).toContain('Sign in');
     expect(hub?.textContent).toContain('Create account');
-    expect(hub?.textContent).toContain('Sign in or create account');
+    expect(hub?.textContent).not.toContain('Plan is next');
+    expect(hub?.textContent).not.toContain('Sign in or create account');
     expect(hub?.textContent).not.toContain('$49');
+    expect(hub?.querySelectorAll('.ww-link-row').length).toBeGreaterThan(0);
     const buttons = [...(hub?.querySelectorAll('button') ?? [])];
     for (const button of buttons) expect(button.className).not.toContain('btn-sm');
 
