@@ -771,7 +771,11 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     if (view === 'loading') return;
     const pending = resumeUpgrade(true, entry).kind === 'hold';
     writePendingUpgrade(pending);
-    set({ pendingUpgrade: pending });
+    // Go Premium still opens create-account. Sign in on the plan sets
+    // authIntent to sign-in itself, so a returning parent is not forced
+    // onto the create form.
+    if (view === 'auth') set({ pendingUpgrade: pending, authIntent: 'sign-up' });
+    else set({ pendingUpgrade: pending });
     get().setView(view);
   },
   resumePendingUpgrade: () => {
