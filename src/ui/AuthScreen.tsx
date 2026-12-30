@@ -11,6 +11,7 @@ import { saveAuthIntent } from '../core/authIntentStorage';
 import { hasSupabaseConfig } from '../app/hooks';
 import { Button } from './components/Button';
 import { LegalLink } from './components/LegalLink';
+import { LinkRow } from './components/LinkRow';
 
 type Mode = 'sign-in' | 'sign-up' | 'forgot';
 
@@ -159,14 +160,15 @@ export function AuthScreen() {
 
   if (!hasSupabaseConfig) {
     return (
-      <div className="ww-center ww-stack">
+      <div className="ww-form ww-auth" data-screen="auth-unavailable">
+        <p className="ww-eyebrow">Parent account</p>
         <h1 className="text-gradient-hero">Accounts coming soon</h1>
-        <p className="ww-muted" style={{ maxWidth: 420 }}>
+        <p className="ww-muted">
           Parent accounts aren’t available in this preview. The free starter roots still work.
         </p>
-        <Button variant="ghost" onClick={() => setView('home')}>
-          Back to learning
-        </Button>
+        <div className="ww-auth-exits">
+          <LinkRow onClick={() => setView('home')}>Back to learning</LinkRow>
+        </div>
       </div>
     );
   }
@@ -177,12 +179,13 @@ export function AuthScreen() {
       ? 'Create a parent account'
       : mode === 'forgot'
         ? 'Reset your password'
-        : 'Sign in or create account';
+        : 'Sign in';
 
   const showPostSignupResend = awaitingEmailConfirm && mode === 'sign-up' && !passwordRecovery;
+  const passwordLabel = passwordRecovery ? 'New password' : 'Password';
 
   return (
-    <form className="ww-form" onSubmit={(e) => void submit(e)}>
+    <form className="ww-form ww-auth" data-screen="auth" onSubmit={(e) => void submit(e)}>
       <p className="ww-eyebrow">Parent account</p>
       <h1 className="text-gradient-hero">{title}</h1>
       {sessionExpiredReauth && !passwordRecovery && mode !== 'forgot' ? (
@@ -220,10 +223,11 @@ export function AuthScreen() {
       ) : null}
 
       {!passwordRecovery && mode !== 'forgot' ? (
-        <div className="ww-row" style={{ flexWrap: 'wrap' }}>
+        <div className="ww-auth-modes" role="group" aria-label="Account action">
           <Button
             type="button"
             variant={mode === 'sign-in' ? 'spark' : 'ghost'}
+            aria-pressed={mode === 'sign-in'}
             onClick={() => switchMode('sign-in')}
           >
             Sign in
@@ -231,6 +235,7 @@ export function AuthScreen() {
           <Button
             type="button"
             variant={mode === 'sign-up' ? 'spark' : 'ghost'}
+            aria-pressed={mode === 'sign-up'}
             onClick={() => switchMode('sign-up')}
           >
             Create account
@@ -270,40 +275,38 @@ export function AuthScreen() {
       ) : null}
 
       {!passwordRecovery && (
-        <>
-          <label className="ww-sr" htmlFor="ww-auth-email">
+        <div className="ww-auth-field">
+          <label className="ww-gate-label" htmlFor="ww-auth-email">
             Parent email
           </label>
           <input
             id="ww-auth-email"
             className="ww-input"
             type="email"
-            placeholder="Parent email"
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
-        </>
+        </div>
       )}
 
       {mode !== 'forgot' && (
-        <>
-          <label className="ww-sr" htmlFor="ww-auth-password">
-            {passwordRecovery ? 'New password' : 'Password'}
+        <div className="ww-auth-field">
+          <label className="ww-gate-label" htmlFor="ww-auth-password">
+            {passwordLabel}
           </label>
           <input
             id="ww-auth-password"
             className="ww-input"
             type="password"
-            placeholder={passwordRecovery ? 'New password' : 'Password'}
             autoComplete={mode === 'sign-up' || passwordRecovery ? 'new-password' : 'current-password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             minLength={8}
             required
           />
-        </>
+        </div>
       )}
 
       <Button type="submit" block disabled={busy}>
@@ -318,20 +321,15 @@ export function AuthScreen() {
                 : 'Sign in'}
       </Button>
 
-      {!passwordRecovery && mode === 'sign-in' ? (
-        <Button variant="ghost" type="button" onClick={() => switchMode('forgot')}>
-          Forgot password?
-        </Button>
-      ) : null}
-      {!passwordRecovery && mode === 'forgot' ? (
-        <Button variant="ghost" type="button" onClick={() => switchMode('sign-in')}>
-          Back to sign in
-        </Button>
-      ) : null}
-
-      <Button variant="ghost" size="sm" type="button" onClick={() => setView('home')}>
-        Back to learning
-      </Button>
+      <div className="ww-auth-exits">
+        {!passwordRecovery && mode === 'sign-in' ? (
+          <LinkRow onClick={() => switchMode('forgot')}>Forgot password?</LinkRow>
+        ) : null}
+        {!passwordRecovery && mode === 'forgot' ? (
+          <LinkRow onClick={() => switchMode('sign-in')}>Back to sign in</LinkRow>
+        ) : null}
+        <LinkRow onClick={() => setView('home')}>Back to learning</LinkRow>
+      </div>
     </form>
   );
 }

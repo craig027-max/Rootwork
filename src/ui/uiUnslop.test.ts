@@ -54,4 +54,13 @@ describe('UI unslop — scene slots and skeletons', () => {
     expect(appCss).toMatch(/\.ww-grownups-actions\s*\{[^}]*display:\s*grid/);
     expect(appCss).toMatch(/\.ww-link-row\s*\{[^}]*min-height:\s*44px/);
   });
+
+  it('uses labeled parent sign-in fields and chevron exits', () => {
+    const auth = readFileSync(join(process.cwd(), 'src/ui/AuthScreen.tsx'), 'utf8');
+    expect(auth).toContain('ww-gate-label');
+    expect(auth).toContain('LinkRow');
+    expect(auth).toContain('Forgot password?');
+    expect(auth).not.toContain('Sign in or create account');
+    expect(appCss).toMatch(/\.ww-auth-exits\s*\{[^}]*display:\s*grid/);
+  });
 });

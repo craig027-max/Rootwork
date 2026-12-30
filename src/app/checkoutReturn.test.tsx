@@ -117,8 +117,13 @@ describe('checkout return converts a parent', () => {
     });
   }
 
+  function buttonLabel(el: Element): string {
+    const row = el.querySelector('.ww-link-row__label');
+    return (row?.textContent ?? el.textContent ?? '').trim();
+  }
+
   async function clickText(label: string) {
-    const button = [...document.querySelectorAll('button')].find((el) => el.textContent === label);
+    const button = [...document.querySelectorAll('button')].find((el) => buttonLabel(el) === label);
     if (!button) throw new Error(`missing ${label}`);
     await act(async () => {
       button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -152,8 +157,9 @@ describe('checkout return converts a parent', () => {
     await passGate();
     expect(document.body.textContent).toContain('Sign in as the parent who paid');
     expect(document.body.textContent).not.toContain('$');
-    const back = [...document.querySelectorAll('button')].find((el) => el.textContent === 'Back to learning');
-    expect(back?.className).toContain('btn-sm');
+    const back = [...document.querySelectorAll('button')].find((el) => buttonLabel(el) === 'Back to learning');
+    expect(back?.className).toContain('ww-link-row');
+    expect(back?.className).not.toContain('btn-sm');
   });
 
   it('returns For grown-ups to the learners while a signed-in purchase is still unlocking', async () => {

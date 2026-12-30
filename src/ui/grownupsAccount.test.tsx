@@ -112,14 +112,14 @@ describe('parent account makes create-account obvious', () => {
     expect(document.querySelector('input[type="password"]')).toBeTruthy();
 
     await clickText('Sign in');
-    expect(document.body.textContent).toContain('Sign in or create account');
+    expect(document.querySelector('[data-screen="auth"] h1')?.textContent).toBe('Sign in');
     expect(document.querySelector('button[type="submit"]')?.textContent).toBe('Sign in');
 
     await act(async () => {
       useWondralStore.getState().openAuth('sign-in');
     });
     await show();
-    expect(document.body.textContent).toContain('Sign in or create account');
+    expect(document.querySelector('[data-screen="auth"] h1')?.textContent).toBe('Sign in');
     expect(document.querySelector('button[type="submit"]')?.textContent).toBe('Sign in');
     expect(document.body.textContent).toContain('Create account');
     expect(document.body.textContent).toContain('Forgot password?');
