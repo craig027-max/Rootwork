@@ -192,6 +192,7 @@
 
 .ww-input {
   width: 100%;
+  min-height: 44px;
   padding: 12px 14px;
   border-radius: var(--radius-md);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -4590,6 +4591,38 @@ button.ww-schip:focus-visible {
 }
 .ww-redeem .ww-grownups-actions {
   margin-top: var(--space-2);
+}
+.ww-auth-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+}
+.ww-auth-modes .btn {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.ww-auth-modes .btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+@media (max-width: 420px) {
+  .ww-auth-modes {
+    grid-template-columns: 1fr;
+  }
+}
+.ww-auth-field {
+  display: grid;
+  gap: 6px;
+}
+.ww-auth .ww-input {
+  min-height: 44px;
+}
+.ww-auth-exits {
+  display: grid;
+  gap: 6px;
 }
 
 .ww-receipt {
