@@ -126,7 +126,7 @@ export function Paywall() {
       store.beginSessionExpiredReauth();
       store.openAuth('sign-in');
     } else {
-      store.setView('auth');
+      store.openAuth('sign-up');
     }
   }
 
@@ -142,18 +142,19 @@ export function Paywall() {
     });
   }
 
-  function signInPlain() {
-    // A plain Sign in must not come back to this plan. Go Premium holds that.
-    // Already bought? is its own path.
+  function signInFromPlan() {
+    // The path line tells a returning parent to sign in here. Hold the plan
+    // so a consented account comes back to Single Scholar. Already bought?
+    // stays its own path. Parent account’s Sign in stays a plain sign-in.
     const store = useWondralStore.getState();
-    store.clearPendingUpgrade();
     store.clearPendingRestore();
+    store.holdUpgrade();
     store.openAuth('sign-in');
   }
 
   function createAccountFromPlan() {
     // The path line tells a new parent to create the account here. Hold the
-    // plan so consent returns to Single Scholar. Sign in stays a plain sign-in.
+    // plan so consent returns to Single Scholar.
     const store = useWondralStore.getState();
     store.clearPendingRestore();
     store.holdUpgrade();
@@ -364,7 +365,7 @@ export function Paywall() {
       <div className="ww-paywall-actions" data-screen="paywall-actions">
         {signedIn ? null : (
           <>
-            <Button jewel={PLAN.jewel} onClick={signInPlain}>
+            <Button jewel={PLAN.jewel} onClick={signInFromPlan}>
               Sign in
             </Button>
             <LinkRow onClick={createAccountFromPlan}>Create account</LinkRow>

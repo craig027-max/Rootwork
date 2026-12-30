@@ -47,7 +47,11 @@ export function AuthScreen() {
   const endPasswordRecovery = useWondralStore((s) => s.endPasswordRecovery);
 
   const [mode, setMode] = useState<Mode>(
-    pendingUpgrade && !passwordRecovery && !sessionExpiredReauth ? 'sign-up' : authIntent,
+    pendingUpgrade && !passwordRecovery && !sessionExpiredReauth
+      ? authIntent === 'sign-in'
+        ? 'sign-in'
+        : 'sign-up'
+      : authIntent,
   );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -147,6 +151,7 @@ export function AuthScreen() {
         leaveAuth();
         return;
       }
+      persistAuthIntentFromStore();
       await signIn({ email, password });
       leaveAuth();
     } catch (err) {

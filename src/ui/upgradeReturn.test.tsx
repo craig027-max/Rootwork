@@ -283,6 +283,94 @@ describe('Go Premium returns to the plan', () => {
     expect(useWondralStore.getState().pendingUpgrade).toBe(false);
   });
 
+  it('returns a new parent from Sign in on the plan through consent', async () => {
+    await act(async () => {
+      useWondralStore.setState({
+        view: 'paywall',
+        parentGateAt: Date.now(),
+        pendingUpgrade: false,
+        pendingCheckout: false,
+        pendingRestore: false,
+      });
+    });
+    await show();
+    await clickText('Sign in');
+    expect(useWondralStore.getState().authIntent).toBe('sign-in');
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
+      'Sign in, then back to the plan.',
+    );
+    expect(document.body.textContent).not.toContain('$49');
+
+    await signIn();
+    await loadSignedInAccount();
+    expect(document.body.textContent).toContain('Parental consent');
+    expect(document.querySelector('[data-screen="consent-next"]')?.textContent).toBe('Next is the plan.');
+    expect(document.body.textContent).not.toContain('$49');
+
+    const box = document.querySelector('input[type="checkbox"]');
+    if (!(box instanceof HTMLInputElement)) throw new Error('missing consent checkbox');
+    await act(async () => {
+      box.click();
+    });
+    await clickText('I consent — continue');
+
+    const after = document.querySelector('[data-screen="paywall"]');
+    expect(after?.textContent).toContain('Single Scholar');
+    expect(after?.textContent).toContain('$49 / year');
+    expect(after?.textContent).toContain('Purchases aren’t open yet');
+    expect(after?.textContent).not.toContain('Choose');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+  });
+
+  it('returns a consented parent from Sign in on the plan', async () => {
+    profiles.current = profile({
+      role: 'parent',
+      consent_at: '2026-06-01T00:00:00.000Z',
+      consent_method: 'checkbox',
+    });
+    await act(async () => {
+      useWondralStore.setState({
+        view: 'paywall',
+        parentGateAt: Date.now(),
+        pendingUpgrade: false,
+        pendingCheckout: false,
+        pendingRestore: false,
+      });
+    });
+    await show();
+    const plan = document.querySelector('[data-screen="paywall"]');
+    expect(plan?.textContent).toContain('Purchases aren’t open yet');
+    expect(plan?.textContent).not.toContain('Choose');
+
+    await clickText('Sign in');
+    expect(useWondralStore.getState().view).toBe('auth');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
+    expect(useWondralStore.getState().pendingCheckout).toBe(false);
+    expect(useWondralStore.getState().authIntent).toBe('sign-in');
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
+      'Sign in, then back to the plan.',
+    );
+    expect(document.querySelector('[data-screen="auth"] h1')?.textContent).toBe('Sign in');
+    expect(document.querySelector('button[type="submit"]')?.textContent).toBe('Sign in');
+    expect(document.body.textContent).not.toContain('$49');
+
+    await signIn();
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
+
+    await loadSignedInAccount();
+    const after = document.querySelector('[data-screen="paywall"]');
+    expect(after?.textContent).toContain('Single Scholar');
+    expect(after?.textContent).toContain('$49 / year');
+    expect(after?.textContent).toContain('Purchases aren’t open yet');
+    expect(after?.textContent).not.toContain('Choose');
+    expect(after?.textContent).not.toContain('Sign in');
+    expect(after?.textContent).not.toContain('Create account');
+    const buttons = [...(after?.querySelectorAll('button') ?? [])];
+    for (const button of buttons) expect(button.className).not.toContain('btn-sm');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+    expect(useWondralStore.getState().view).toBe('paywall');
+  });
+
   it('returns a consented parent straight to the plan, and a plain sign-in does not', async () => {
     profiles.current = profile({
       role: 'parent',

@@ -191,13 +191,17 @@ describe('first launch reaches the plan', () => {
 
     await clickText('Sign in');
     expect(useWondralStore.getState().view).toBe('auth');
-    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
     expect(useWondralStore.getState().pendingRestore).toBe(false);
-    expect(document.querySelector('[data-screen="upgrade-return"]')).toBeNull();
+    expect(useWondralStore.getState().authIntent).toBe('sign-in');
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
+      'back to the plan',
+    );
     expect(document.querySelector('[data-screen="restore-return"]')).toBeNull();
     expect(document.querySelector('[data-screen="auth"] h1')?.textContent).toBe('Sign in');
     expect(document.body.textContent).toContain('Parent email');
     expect(document.body.textContent).toContain('Password');
+    expect(document.querySelector('button[type="submit"]')?.textContent).toBe('Sign in');
     expect(document.body.textContent).not.toContain('$49');
 
     await clickText('Back to learning');
