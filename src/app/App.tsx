@@ -10,6 +10,7 @@ import {
 } from '../core/checkout';
 import { consumeConfirmLink } from '../core/redeem';
 import { isEntitlementActive } from '../core/entitlement';
+import { readPasswordResetHold } from '../core/authIntentStorage';
 import { needsParentGate, PARENT_GATE_MS } from '../core/parentGate';
 import { Home } from '../ui/Home';
 import { Deck } from '../ui/Deck';
@@ -147,6 +148,8 @@ export function App() {
   const authStatus = useWondralStore((s) => s.authStatus);
   const authUser = useWondralStore((s) => s.authUser);
   const pendingRestore = useWondralStore((s) => s.pendingRestore);
+  const passwordRecovery = useWondralStore((s) => s.passwordRecovery);
+  const passwordResetHold = useWondralStore((s) => s.passwordResetHold);
   const entitlement = useWondralStore((s) => s.entitlement);
   const entitlementLoaded = useWondralStore((s) => s.entitlementLoaded);
   const askOpen = useWondralStore((s) => s.askOpen);
@@ -195,6 +198,7 @@ export function App() {
   // or the plan when it has not.
   useEffect(() => {
     if (!pendingRestore) return;
+    if (passwordRecovery || passwordResetHold || readPasswordResetHold()) return;
     if (view === 'privacy' || view === 'terms' || view === 'support') return;
     if (authStatus !== 'authenticated' || !entitlementLoaded) return;
     const store = useWondralStore.getState();
@@ -206,7 +210,7 @@ export function App() {
     }
     store.setPurchaseLookup('none');
     store.setView('paywall');
-  }, [pendingRestore, authStatus, entitlementLoaded, entitlement, view]);
+  }, [pendingRestore, passwordRecovery, passwordResetHold, authStatus, entitlementLoaded, entitlement, view]);
 
   // A paid return that had no parent session: once they sign in, read the grant.
   const refreshedParent = useRef<string | null>(null);
