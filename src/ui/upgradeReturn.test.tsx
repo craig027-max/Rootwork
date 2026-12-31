@@ -3,10 +3,11 @@ import { act } from 'react';
 import { createRoot, type Root as ReactRoot } from 'react-dom/client';
 import type { User } from '@supabase/supabase-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Profile } from '../core/supabase';
+import type { Entitlement, Profile } from '../core/supabase';
 
 const profiles = vi.hoisted(() => ({
   current: null as Profile | null,
+  entitlement: null as Entitlement | null,
 }));
 
 vi.mock('../app/hooks', async (importOriginal) => {
@@ -31,6 +32,16 @@ vi.mock('../core/auth', async (importOriginal) => {
       user: { id: 'parent_1', email: 'parent@example.com', is_anonymous: false },
       session: { access_token: 'token' },
     })),
+    resetPasswordForEmail: vi.fn(async () => undefined),
+    updateUserPassword: vi.fn(async () => undefined),
+  };
+});
+
+vi.mock('../core/entitlement', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../core/entitlement')>();
+  return {
+    ...actual,
+    getEntitlement: vi.fn(async () => profiles.entitlement),
   };
 });
 
@@ -39,6 +50,7 @@ vi.mock('../core/profile', async (importOriginal) => {
   return {
     ...actual,
     getProfile: vi.fn(async () => profiles.current),
+    getStudentProfiles: vi.fn(async () => []),
     updateProfile: vi.fn(async (_id: string, updates: Partial<Profile>) => {
       if (!profiles.current) return;
       profiles.current = { ...profiles.current, ...updates };
@@ -76,6 +88,7 @@ describe('Go Premium returns to the plan', () => {
     HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
     sessionStorage.removeItem(PENDING_UPGRADE_KEY);
     profiles.current = profile();
+    profiles.entitlement = null;
     useWondralStore.setState({
       ...snapshot,
       authStatus: 'signed-out',
@@ -91,6 +104,7 @@ describe('Go Premium returns to the plan', () => {
       students: [],
       activeStudentId: null,
       passwordRecovery: false,
+      passwordResetHold: false,
     });
     host = document.createElement('div');
     document.body.appendChild(host);
@@ -409,5 +423,120 @@ describe('Go Premium returns to the plan', () => {
     expect(document.querySelector('[data-screen="paywall"]')).toBeNull();
     expect(document.body.textContent).not.toContain('$49');
     expect(document.querySelector('[data-screen="parent-gate"]')).toBeTruthy();
+  });
+
+  it('opens the learners when Sign in on the plan finds the year already on the account', async () => {
+    profiles.current = profile({
+      role: 'parent',
+      consent_at: '2026-06-01T00:00:00.000Z',
+      consent_method: 'checkbox',
+    });
+    profiles.entitlement = {
+      id: 'ent',
+      parent_id: 'parent_1',
+      tier: 'single',
+      seats: 1,
+      status: 'active',
+      source: 'stripe',
+      stripe_customer_id: 'cus_test',
+      stripe_payment_intent_id: 'pi_test',
+      granted_at: '2026-01-01T00:00:00.000Z',
+      expires_at: '2027-01-01T00:00:00.000Z',
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    };
+    await act(async () => {
+      useWondralStore.setState({
+        view: 'paywall',
+        parentGateAt: Date.now(),
+        pendingUpgrade: false,
+        pendingCheckout: false,
+        pendingRestore: false,
+      });
+    });
+    await show();
+    await clickText('Sign in');
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
+      'Sign in, then back to the plan.',
+    );
+    expect(document.body.textContent).not.toContain('$49');
+
+    await signIn();
+    await loadSignedInAccount();
+    expect(useWondralStore.getState().view).toBe('dashboard');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+    expect(document.querySelector('[data-screen="paywall"]')).toBeNull();
+    expect(document.body.textContent).toContain('Your learners');
+    expect(document.body.textContent).not.toContain('$49');
+    expect(document.body.textContent).not.toContain('Choose');
+    expect(document.body.textContent).not.toContain('Purchases aren’t open yet');
+  });
+
+  it('keeps the plan through Forgot password, then returns after the new password', async () => {
+    profiles.current = profile({
+      role: 'parent',
+      consent_at: '2026-06-01T00:00:00.000Z',
+      consent_method: 'checkbox',
+    });
+    await act(async () => {
+      useWondralStore.setState({
+        view: 'paywall',
+        parentGateAt: Date.now(),
+        pendingUpgrade: false,
+        pendingCheckout: false,
+        pendingRestore: false,
+      });
+    });
+    await show();
+    await clickText('Sign in');
+    await clickText('Forgot password?');
+    expect(document.querySelector('[data-screen="auth"] h1')?.textContent).toBe('Reset your password');
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toBe(
+      'Reset the password, then back to the plan.',
+    );
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
+    expect(document.body.textContent).not.toContain('$49');
+
+    await typeInto('input[type="email"]', 'parent@example.com');
+    await clickText('Send reset link');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
+    expect(useWondralStore.getState().passwordResetHold).toBe(true);
+    expect(document.body.textContent).toContain('Check your email for a password-reset link.');
+
+    await act(async () => {
+      useWondralStore.getState().applyAuthUser({
+        id: 'parent_1',
+        email: 'parent@example.com',
+        is_anonymous: false,
+      } as User);
+      useWondralStore.getState().beginPasswordRecovery();
+      await loadAccountAfterSignIn();
+    });
+    expect(useWondralStore.getState().view).toBe('auth');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
+    expect(document.querySelector('[data-screen="auth"] h1')?.textContent).toBe('Set a new password');
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toBe(
+      'Set a new password, then back to the plan.',
+    );
+    expect(document.body.textContent).not.toContain('$49');
+
+    await typeInto('input[type="password"]', 'password2');
+    const save = [...document.querySelectorAll('button')].find(
+      (el) => el.getAttribute('type') === 'submit' && el.textContent === 'Save password',
+    );
+    if (!save) throw new Error('missing Save password');
+    await act(async () => {
+      save.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    await loadSignedInAccount();
+
+    const after = document.querySelector('[data-screen="paywall"]');
+    expect(after?.textContent).toContain('Single Scholar');
+    expect(after?.textContent).toContain('$49 / year');
+    expect(after?.textContent).toContain('Purchases aren’t open yet');
+    expect(after?.textContent).not.toContain('Choose');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+    expect(useWondralStore.getState().passwordResetHold).toBe(false);
+    expect(useWondralStore.getState().view).toBe('paywall');
   });
 });

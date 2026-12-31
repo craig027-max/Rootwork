@@ -8,6 +8,10 @@ import {
   readAuthIntent,
   readAuthIntentDetail,
   saveAuthIntent,
+  PASSWORD_RESET_HOLD_KEY,
+  clearPasswordResetHold,
+  readPasswordResetHold,
+  savePasswordResetHold,
 } from './authIntentStorage';
 
 describe('authIntentStorage', () => {
@@ -88,5 +92,18 @@ describe('authIntentStorage', () => {
     expect(readAuthIntent()).toBeNull();
     expect(() => clearAuthIntent()).not.toThrow();
     Object.defineProperty(globalThis, 'localStorage', { value: prev, configurable: true });
+  });
+
+  it('holds a password reset without storing the email', () => {
+    savePasswordResetHold();
+    const raw = localStorage.getItem(PASSWORD_RESET_HOLD_KEY);
+    expect(raw).toBeTruthy();
+    expect(raw).not.toContain('@');
+    expect(readPasswordResetHold()).toBe(true);
+    vi.advanceTimersByTime(2 * 60 * 60 * 1000);
+    expect(readPasswordResetHold()).toBe(false);
+    savePasswordResetHold();
+    clearPasswordResetHold();
+    expect(readPasswordResetHold()).toBe(false);
   });
 });

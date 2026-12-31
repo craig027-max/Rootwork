@@ -100,3 +100,45 @@ export function clearAuthIntent(): void {
     // ignore
   }
 }
+
+/** Same-browser hold so a password-reset link does not drop the plan. */
+export const PASSWORD_RESET_HOLD_KEY = 'wondral:passwordResetHold:v1';
+
+const RESET_HOLD_TTL_MS = 2 * 60 * 60 * 1000;
+
+export function savePasswordResetHold(): void {
+  try {
+    if (!globalThis.localStorage) return;
+    localStorage.setItem(
+      PASSWORD_RESET_HOLD_KEY,
+      JSON.stringify({ exp: Date.now() + RESET_HOLD_TTL_MS }),
+    );
+  } catch {
+    // private mode / blocked storage
+  }
+}
+
+export function readPasswordResetHold(): boolean {
+  try {
+    const raw = globalThis.localStorage?.getItem(PASSWORD_RESET_HOLD_KEY);
+    if (!raw) return false;
+    const v = JSON.parse(raw) as { exp?: unknown };
+    const exp = typeof v.exp === 'number' && Number.isFinite(v.exp) ? v.exp : 0;
+    if (exp <= Date.now()) {
+      clearPasswordResetHold();
+      return false;
+    }
+    return true;
+  } catch {
+    clearPasswordResetHold();
+    return false;
+  }
+}
+
+export function clearPasswordResetHold(): void {
+  try {
+    globalThis.localStorage?.removeItem(PASSWORD_RESET_HOLD_KEY);
+  } catch {
+    // ignore
+  }
+}

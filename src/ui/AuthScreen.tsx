@@ -8,6 +8,7 @@ import {
   updateUserPassword,
 } from '../core/auth';
 import { saveAuthIntent } from '../core/authIntentStorage';
+import { loadAccountAfterSignIn } from '../core/hydrate';
 import { hasSupabaseConfig } from '../app/hooks';
 import { Button } from './components/Button';
 import { LegalLink } from './components/LegalLink';
@@ -45,6 +46,8 @@ export function AuthScreen() {
   const authIntent = useWondralStore((s) => s.authIntent);
   const sessionExpiredReauth = useWondralStore((s) => s.sessionExpiredReauth);
   const endPasswordRecovery = useWondralStore((s) => s.endPasswordRecovery);
+  const holdPasswordReset = useWondralStore((s) => s.holdPasswordReset);
+  const clearPasswordReset = useWondralStore((s) => s.clearPasswordReset);
 
   const [mode, setMode] = useState<Mode>(
     pendingUpgrade && !passwordRecovery && !sessionExpiredReauth
@@ -130,11 +133,19 @@ export function AuthScreen() {
       if (passwordRecovery) {
         await updateUserPassword(password);
         endPasswordRecovery();
-        setView('home');
+        clearPasswordReset();
+        await loadAccountAfterSignIn();
+        const store = useWondralStore.getState();
+        if (store.resumePendingRedeem()) return;
+        if (store.pendingRestore) return;
+        if (store.resumePendingUpgrade()) return;
+        if (store.view === 'auth') setView('home');
         return;
       }
       if (mode === 'forgot') {
+        persistAuthIntentFromStore();
         await resetPasswordForEmail(email);
+        holdPasswordReset();
         setInfo('Check your email for a password-reset link.');
         return;
       }
@@ -153,6 +164,7 @@ export function AuthScreen() {
       }
       persistAuthIntentFromStore();
       await signIn({ email, password });
+      clearPasswordReset();
       leaveAuth();
     } catch (err) {
       const unconfirmed = isEmailNotConfirmed(err);
@@ -197,12 +209,28 @@ export function AuthScreen() {
         <p className="ww-muted" data-screen="session-expired-return">
           Sign-in expired. Sign in again to return to the plan.
         </p>
+      ) : pendingUpgrade && passwordRecovery ? (
+        <p className="ww-muted" data-screen="upgrade-return">
+          Set a new password, then back to the plan.
+        </p>
+      ) : pendingUpgrade && mode === 'forgot' ? (
+        <p className="ww-muted" data-screen="upgrade-return">
+          Reset the password, then back to the plan.
+        </p>
       ) : pendingUpgrade && !passwordRecovery && mode !== 'forgot' ? (
         <p className="ww-muted" data-screen="upgrade-return">
           {mode === 'sign-up' ? 'Create the account, then back to the plan.' : 'Sign in, then back to the plan.'}
         </p>
       ) : null}
-      {pendingRestore && !pendingUpgrade && !passwordRecovery ? (
+      {pendingRestore && !pendingUpgrade && passwordRecovery ? (
+        <p className="ww-muted" data-screen="restore-return">
+          Set a new password, then look up the purchase.
+        </p>
+      ) : pendingRestore && !pendingUpgrade && mode === 'forgot' ? (
+        <p className="ww-muted" data-screen="restore-return">
+          Reset the password, then look up the purchase.
+        </p>
+      ) : pendingRestore && !pendingUpgrade && !passwordRecovery ? (
         <p className="ww-muted" data-screen="restore-return">
           Sign in to look up a purchase on this account.
         </p>
@@ -296,7 +324,7 @@ export function AuthScreen() {
         </div>
       )}
 
-      {mode !== 'forgot' && (
+      {(passwordRecovery || mode !== 'forgot') && (
         <div className="ww-auth-field">
           <label className="ww-gate-label" htmlFor="ww-auth-password">
             {passwordLabel}

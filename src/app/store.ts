@@ -7,7 +7,10 @@ import {
   clearAuthIntentPendingCheckout,
   consumeAuthIntent,
   readAuthIntentDetail,
+  clearPasswordResetHold,
+  readPasswordResetHold,
   saveAuthIntent,
+  savePasswordResetHold,
 } from '../core/authIntentStorage';
 import { signOut as libSignOut } from '../core/auth';
 import { resolveEntryView, resumeUpgrade, type EntryState } from '../core/consentGate';
@@ -572,8 +575,12 @@ interface WondralStore {
 
   // Password-recovery (set-new-password) flow.
   passwordRecovery: boolean;
+  /** True after a reset email is sent, until the new password is saved or they leave. */
+  passwordResetHold: boolean;
   beginPasswordRecovery: () => void;
   endPasswordRecovery: () => void;
+  holdPasswordReset: () => void;
+  clearPasswordReset: () => void;
 
   // Which tier the home menu / deck is focused on (1..5), or null for "all".
   selectedTier: number | null;
@@ -657,7 +664,9 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       writePendingRedeem(null);
       writePendingRedeemIntent(false);
       clearAuthIntent();
+      clearPasswordResetHold();
     }
+    const passwordResetHold = v === 'home' ? false : s.passwordResetHold;
     set({
       view: v,
       askOpen: false,
@@ -671,6 +680,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       purchaseLookup: v === 'home' ? null : s.purchaseLookup,
       authIntent: v === 'auth' ? s.authIntent : 'sign-in',
       sessionExpiredReauth: v === 'home' ? false : s.sessionExpiredReauth,
+      passwordResetHold,
     });
   },
   authIntent: 'sign-in',
@@ -757,6 +767,8 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       s.authStatus !== 'authenticated'
     )
       return false;
+    // Finish the new password before opening the code screen.
+    if (s.passwordRecovery || s.passwordResetHold) return false;
     if (s.view === 'privacy' || s.view === 'terms' || s.view === 'support') return false;
     // A code is redeemed by a consented parent account. Consent comes first.
     get().setView(s.profile?.role === 'parent' ? 'redeem' : 'consent');
@@ -782,6 +794,8 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     const s = get();
     if (!s.pendingUpgrade || s.authStatus !== 'authenticated') return false;
     if (s.sessionExpiredReauth) return false;
+    // Finish the new password before returning to the plan or the learners.
+    if (s.passwordRecovery || s.passwordResetHold) return false;
     // Legal pages stay put. The request is still there when they come back.
     if (s.view === 'privacy' || s.view === 'terms' || s.view === 'support') return false;
     const step = resumeUpgrade(true, upgradeEntry(s));
@@ -791,7 +805,10 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       clearAuthIntent();
       set({ pendingUpgrade: false });
       const view = get().view;
-      if (view === 'auth' || view === 'consent') get().setView('home');
+      // Sign in on the plan is the filled next tap. A parent who already
+      // holds the year opens the learners, where the receipt lives, instead
+      // of Home. Already bought? stays its own path.
+      if (view === 'auth' || view === 'consent') get().setView('dashboard');
       return false;
     }
     if (step.kind === 'plan') {
@@ -861,6 +878,8 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       pendingRedeemIntent: false,
       purchaseLookup: null,
       sessionExpiredReauth: false,
+      passwordRecovery: false,
+      passwordResetHold: false,
     });
     writePendingUpgrade(false);
     writePendingCheckout(false);
@@ -868,6 +887,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     writePendingRedeem(null);
     writePendingRedeemIntent(false);
     clearAuthIntent();
+    clearPasswordResetHold();
   },
 
   students: [],
@@ -918,17 +938,28 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
   },
 
   passwordRecovery: false,
+  passwordResetHold: readPasswordResetHold(),
   beginPasswordRecovery: () => {
     const s = get();
     const keepGate = isGrownupArea(s.view);
     set({
       passwordRecovery: true,
+      passwordResetHold: true,
       view: 'auth',
       askOpen: false,
       parentGateAt: keepGate ? s.parentGateAt : null,
     });
+    savePasswordResetHold();
   },
   endPasswordRecovery: () => set({ passwordRecovery: false }),
+  holdPasswordReset: () => {
+    savePasswordResetHold();
+    set({ passwordResetHold: true });
+  },
+  clearPasswordReset: () => {
+    clearPasswordResetHold();
+    set({ passwordResetHold: false });
+  },
 
   selectedTier: null,
   setSelectedTier: (t) => set({ selectedTier: t }),
@@ -962,6 +993,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     writePendingRedeem(null);
     writePendingRedeemIntent(false);
     clearAuthIntent();
+    clearPasswordResetHold();
     set({
       currentRootId: null,
       view: 'home',
@@ -979,6 +1011,8 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
       pendingRedeemEmail: null,
       pendingRedeemIntent: false,
       purchaseLookup: null,
+      passwordRecovery: false,
+      passwordResetHold: false,
     });
   },
   beginCorrectAdvance: (fromId, dest) => set({ correctAdvance: { fromId, dest } }),
