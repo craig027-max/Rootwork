@@ -4578,6 +4578,21 @@ button.ww-schip:focus-visible {
 .ww-gate .ww-input {
   min-height: 44px;
 }
+.ww-offer {
+  max-width: 640px;
+  margin: 0 auto;
+}
+.ww-offer .btn {
+  min-height: 48px;
+}
+.ww-offer-includes .ww-includes {
+  gap: 10px;
+}
+.ww-offer-includes .ww-includes li {
+  font-size: var(--fs-base);
+  color: var(--text-primary);
+  line-height: 1.45;
+}
 .ww-grownups-panel {
   max-width: 640px;
   margin: 0 auto;
