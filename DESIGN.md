@@ -131,6 +131,7 @@ Shipped examples:
 - Inputs on the gate, receipt, and parent dashboard: `min-height: 44px`
 - Parent dashboard learner rows (`.ww-student-start`) are the full-width Start target, `min-height: 64px`, with a trailing chevron. Active learner says **Now learning** in the meta line. Footer exits are `.ww-dash-link` rows, 44px, with a chevron.
 - Parent account (`Grownups`) and Have a code (`Redeem`) use the same full-width `LinkRow` list: one primary action, then 44px rows with a trailing chevron. Sign in and Create account stay equal rows.
+- The full set (`ScholarOffer`) lists what Single Scholar includes in one jade card, then a full-width Continue and a Back to learning chevron row. No price on this screen.
 - Parent sign-in (`AuthScreen`) shows visible Parent email / Password labels, equal 44px Sign in / Create account mode buttons, and Forgot password / Back to learning as full-width chevron rows.
 
 Do not shrink nav arrows to fit a long name. Let the name wrap (`src/ui/kidTap.test.ts`). On coarse pointers, `.btn-sm` stays 44px.

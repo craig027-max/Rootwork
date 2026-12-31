@@ -141,8 +141,10 @@ describe('first launch reaches the plan', () => {
     expect(offer?.textContent).toContain('grown-up check');
     expect(offer?.textContent).not.toMatch(/\$|Sign in|Choose|Go Premium|Already bought/);
     const offerButtons = [...(offer?.querySelectorAll('button') ?? [])];
-    expect(offerButtons.map((button) => button.textContent)).toEqual(['Continue', 'Back to learning']);
+    expect(offerButtons.map((button) => buttonLabel(button))).toEqual(['Continue', 'Back to learning']);
     for (const button of offerButtons) expect(button.className).not.toContain('btn-sm');
+    expect(offer?.querySelector('.ww-offer-includes')).toBeTruthy();
+    expect(offer?.querySelector('.ww-link-row')).toBeTruthy();
 
     await clickText('Continue');
     expect(useWondralStore.getState().view).toBe('paywall');
