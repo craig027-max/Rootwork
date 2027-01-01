@@ -174,6 +174,8 @@ export function Deck() {
   const entitled = useEntitledForDisplay();
 
   const [indexOpen, setIndexOpen] = useState(false);
+  /** A double-tap on Home Play lands on ☰ after the lesson opens. Ignore that leftover tap. */
+  const indexOpenGuardUntil = useRef(0);
   const [openWord, setOpenWord] = useState<string | null>(null);
   const [hearFinished, setHearFinished] = useState(false);
   const [listening, setListening] = useState(false);
@@ -235,7 +237,13 @@ export function Deck() {
     setSceneReplay(0);
     setSceneBounce(0);
     setSceneHint(false);
+    indexOpenGuardUntil.current = Date.now() + 450;
   }, [currentRootId, deckFocusWord, deckEntry]);
+
+  function openIndex() {
+    if (Date.now() < indexOpenGuardUntil.current) return;
+    setIndexOpen(true);
+  }
 
   // After the scene has played once, the chip says "tap the scene".
   useEffect(() => {
@@ -1333,7 +1341,7 @@ export function Deck() {
         onPrev={() => go(-1)}
         onNext={() => go(1)}
         onQuiz={() => setView('quiz')}
-        onIndex={() => setIndexOpen(true)}
+        onIndex={openIndex}
         showRush={nextTap.showRush}
         showNext={nextTap.showNextRoot}
         showPrev={deckShowPrev({ remembering, finding })}
