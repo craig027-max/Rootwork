@@ -436,3 +436,41 @@ export function speakYes(
 ): boolean {
   return playUrl(yesClipUrl(root), player);
 }
+
+const prefetchedUrls = new Set<string>();
+
+/** Drop the in-memory prefetch set. Tests only. */
+export function resetClipPrefetchForTests(): void {
+  prefetchedUrls.clear();
+}
+
+/**
+ * Warm the HTTP cache for a baked clip so the next Hear/Yes tap can start
+ * without waiting on the network. Safe when Audio/fetch are missing.
+ */
+export function prefetchClipUrl(url: string | null): void {
+  if (!url || prefetchedUrls.has(url)) return;
+  prefetchedUrls.add(url);
+  if (typeof Audio !== 'undefined') {
+    try {
+      const warm = new Audio();
+      warm.preload = 'auto';
+      warm.src = url;
+      return;
+    } catch {
+      prefetchedUrls.delete(url);
+    }
+  }
+  if (typeof fetch === 'function') {
+    void fetch(url, { cache: 'force-cache' }).catch(() => {
+      prefetchedUrls.delete(url);
+    });
+  }
+}
+
+/** Prefetch Hear + Yes clips for one root (no-ops when a file is missing). */
+export function prefetchRootClips(root: string | null | undefined): void {
+  if (!root) return;
+  prefetchClipUrl(hearClipUrl(root));
+  prefetchClipUrl(yesClipUrl(root));
+}

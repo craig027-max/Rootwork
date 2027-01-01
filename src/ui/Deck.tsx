@@ -69,6 +69,7 @@ import {
   currentClipTime,
   hasActiveClip,
   isClipPlaying,
+  prefetchRootClips,
   speakRoot,
   speakYes,
   stopSpeaking,
@@ -367,6 +368,16 @@ export function Deck() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  // Warm this card and the next openable neighbor so Hear/Yes can start on tap.
+  useEffect(() => {
+    if (!currentRootId) return;
+    const opened = ROOTS_BY_ID[currentRootId];
+    if (opened) prefetchRootClips(opened.root);
+    const nextId = neighborOpenable(currentRootId, 1, entitled, completed);
+    const next = nextId ? ROOTS_BY_ID[nextId] : undefined;
+    if (next) prefetchRootClips(next.root);
+  }, [currentRootId, entitled, completed]);
 
   const root = currentRootId ? ROOTS_BY_ID[currentRootId] : undefined;
   if (!root) {
@@ -806,7 +817,8 @@ export function Deck() {
     <>
       <div className="ww-deck-wrap">
         <article
-          className={`ww-card2${remembering ? ' is-remember' : ''}${introducing ? ' is-intro' : ''}${finding ? ' is-find' : ''}`}
+          key={id}
+          className={`ww-card2${remembering ? ' is-remember' : ''}${introducing ? ' is-intro' : ''}${finding ? ' is-find' : ''} ww-lesson-enter`}
           style={paletteVars(p.c1rgb, p.grad)}
         >
           <LiveStatus text={answerLive} />

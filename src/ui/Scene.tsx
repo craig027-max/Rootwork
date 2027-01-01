@@ -68,6 +68,12 @@ export function Scene({
     }
 
     size();
+    // First paint: fill with the scene ground so the reserved box is never empty.
+    const pal = palRef.current;
+    ctx.fillStyle = pal[0] || '#07060f';
+    ctx.globalAlpha = 0.22;
+    ctx.fillRect(0, 0, sizeRef.current.w, sizeRef.current.h);
+    ctx.globalAlpha = 1;
     const ro = new ResizeObserver(() => size());
     ro.observe(canvas);
 

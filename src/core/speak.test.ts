@@ -19,6 +19,9 @@ import {
   guideSyllables,
   stressedPronunciation,
   stressedSyllableIndex,
+  prefetchClipUrl,
+  prefetchRootClips,
+  resetClipPrefetchForTests,
   speakRoot,
   speakYes,
   stopSpeaking,
@@ -32,6 +35,7 @@ import { YES_CLIP_IDS } from './yesClips';
 
 afterEach(() => {
   stopSpeaking();
+  resetClipPrefetchForTests();
   vi.unstubAllGlobals();
 });
 
@@ -619,5 +623,33 @@ describe('current clip wait: Bio must finish before Geo audio', () => {
     speakRoot('Geo', 'JEE-oh');
     expect(created).toHaveLength(2);
     expect(created[1]?.src).toMatch(/audio\/hear\/geo\.mp3$/);
+  });
+});
+
+describe('clip prefetch', () => {
+  it('warms Hear and Yes URLs once per clip', () => {
+    const created: Array<{ src: string; preload: string }> = [];
+    vi.stubGlobal(
+      'Audio',
+      class {
+        src = '';
+        preload = '';
+        constructor() {
+          created.push(this);
+        }
+      },
+    );
+    prefetchRootClips('Bio');
+    prefetchRootClips('Bio');
+    prefetchClipUrl(hearClipUrl('Bio'));
+    expect(created.length).toBe(2);
+    expect(created[0]?.src).toMatch(/audio\/hear\/bio\.mp3$/);
+    expect(created[1]?.src).toMatch(/audio\/yes\/bio\.mp3$/);
+    expect(created.every((c) => c.preload === 'auto')).toBe(true);
+  });
+
+  it('skips missing roots without throwing', () => {
+    expect(() => prefetchRootClips('NoSuchRoot')).not.toThrow();
+    expect(() => prefetchRootClips(null)).not.toThrow();
   });
 });

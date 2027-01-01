@@ -295,7 +295,9 @@ export function App() {
             onRetry={retryUnlock}
             onDismiss={() => setCheckoutNotice(null)}
           />
-          <Screen view={view} />
+          <div key={view} className="ww-view-enter">
+            <Screen view={view} />
+          </div>
         </main>
 
         <Celebration />

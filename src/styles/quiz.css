@@ -59,6 +59,10 @@
   transition: background var(--dur-fast);
 }
 .q-x:hover { background: rgba(255,255,255,0.12); }
+.q-x:active { transform: scale(0.92); transition-duration: var(--dur-press, 0.05s); }
+.q-ghost:active { transform: scale(0.98); transition-duration: var(--dur-press, 0.05s); }
+.q-opt:active { transform: scale(0.98); transition-duration: var(--dur-press, 0.05s); }
+.q-go:active, .q-next:active { transition-duration: var(--dur-press, 0.05s); }
 .q-x:focus-visible,
 .q-go:focus-visible,
 .q-chip:focus-visible,

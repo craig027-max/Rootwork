@@ -56,7 +56,7 @@ function entitlement(seats = 4): Entitlement {
     stripe_customer_id: null,
     stripe_payment_intent_id: null,
     granted_at: '2026-01-01T00:00:00.000Z',
-    expires_at: '2027-01-01T00:00:00.000Z',
+    expires_at: '2028-01-01T00:00:00.000Z',
     created_at: '2026-01-01T00:00:00.000Z',
     updated_at: '2026-01-01T00:00:00.000Z',
   };
