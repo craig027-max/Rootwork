@@ -115,8 +115,11 @@ export function deckQuizHero(input: DeckQuizHeroInput): DeckQuizHero | null {
  * Instruction before a question, and on meaning / which-word beats.
  * A gloss, piece, or pieces beat hides this — the ask names Biology,
  * and this sentence would put "what Bio means" over that word.
+ * A which-word beat asks for the school word, so the lead must not
+ * tell a child to tap a meaning that is not on the card.
  */
-export function deckStudyLead(rootName: string): string {
+export function deckStudyLead(rootName: string, kind?: string | null): string {
   const name = clean(rootName) || 'this root';
+  if (kind === 'word') return `Tap the word ${name} builds.`;
   return `Tap what ${name} means.`;
 }

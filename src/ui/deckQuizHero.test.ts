@@ -133,6 +133,9 @@ describe('Study quiz hero names the thing being asked', () => {
     ).toBeNull();
     expect(deckQuizHero({ root: bio.root, mean: bio.mean })).toBeNull();
     expect(deckStudyLead(bio.root)).toBe('Tap what Bio means.');
+    expect(deckStudyLead(bio.root, 'mean')).toBe('Tap what Bio means.');
+    expect(deckStudyLead(bio.root, 'word')).toBe('Tap the word Bio builds.');
+    expect(deckStudyLead(bio.root, 'word')).not.toMatch(/means/);
   });
 
   it('shrinks a long school word and a long piece', () => {
@@ -227,7 +230,7 @@ describe('Study quiz hero names the thing being asked', () => {
 
   it('wires the study card to that hero, and Remember stays a root question', () => {
     expect(deck).toContain('deckQuizHero');
-    expect(deck).toContain('deckStudyLead');
+    expect(deck).toContain('deckStudyLead(root.root, quizRecall?.beat.kind)');
     expect(deck).toContain('quizHero.title');
     expect(deck).toContain('quizHero.hint');
     expect(deck).not.toContain('quizHero.means');
