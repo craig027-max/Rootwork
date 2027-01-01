@@ -4578,6 +4578,18 @@ button.ww-schip:focus-visible {
 .ww-gate .ww-input {
   min-height: 44px;
 }
+.ww-gate h1,
+.ww-form h1,
+.ww-auth h1,
+.ww-grownups-panel h1 {
+  font-size: clamp(2rem, 8.4vw, 3.15rem);
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.ww-gate .ww-link-row {
+  margin-top: 4px;
+}
 .ww-offer {
   max-width: 640px;
   margin: 0 auto;

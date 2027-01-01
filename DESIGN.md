@@ -133,6 +133,9 @@ Shipped examples:
 - Parent account (`Grownups`) and Have a code (`Redeem`) use the same full-width `LinkRow` list: one primary action, then 44px rows with a trailing chevron. Sign in and Create account stay equal rows.
 - The full set (`ScholarOffer`) lists what Single Scholar includes in one jade card, then a full-width Continue and a Back to learning chevron row. No price on this screen.
 - Parent sign-in (`AuthScreen`) shows visible Parent email / Password labels, equal 44px Sign in / Create account mode buttons, and Forgot password / Back to learning as full-width chevron rows.
+- Grown-up check (`ParentGate`) keeps the labeled sum and Continue, then Back to learning as a full-width chevron row. Form titles wrap on a word, not mid-word.
+- Progress report (`ProgressReport`) lists root sets, words, activity, and practice. Date fields sit in a two-column row; Print is full width; Back is a chevron row. On a phone, word and practice rows stack with labels instead of a crushed table. Print restores the table.
+- Support (`/support`) keeps the contact copy and uses a full-width Back to learning chevron row.
 
 Do not shrink nav arrows to fit a long name. Let the name wrap (`src/ui/kidTap.test.ts`). On coarse pointers, `.btn-sm` stays 44px.
 
@@ -277,7 +280,7 @@ Kid and parent labels stay direct: Play, Continue, Keep playing, Ask a grown-up,
 
 ### 5. Cut redundant cards, tabs, and wrappers
 
-Home is profile band + mode tiles + garden path + one detail panel. Do not wrap a jewel card in a second card. Do not add a tab strip that repeats Daily / Rush / tiers. First-run already drops extra chrome.
+Home is profile band + mode tiles + garden path + one detail panel. Do not wrap a jewel card in a second card. Do not add a tab strip that repeats Daily / Rush / tiers. First-run already drops extra chrome. The progress report does not repeat Root sets / Words / Practice counts above the lists that already show them.
 
 ### 6. Badges for exceptions only
 

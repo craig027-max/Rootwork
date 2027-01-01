@@ -26,7 +26,9 @@ describe('secondary screens visual polish contracts', () => {
 
     const reportTsx = read('src/ui/ProgressReport.tsx');
     expect(reportTsx).toMatch(/ww-tabular/);
-    expect(reportTsx).toMatch(/ww-report-summary/);
+    expect(reportTsx).not.toMatch(/ww-report-summary/);
+    expect(reportTsx).toContain('LinkRow');
+    expect(reportTsx).not.toContain('Learning saved on this device.');
     expect(reportTsx).not.toMatch(/border-left/);
 
     const tactile = read('src/styles/tactile.css');
@@ -62,6 +64,8 @@ describe('secondary screens visual polish contracts', () => {
       read('src/ui/ProgressReport.tsx'),
       read('src/ui/Redeem.tsx'),
       read('src/ui/Celebration.tsx'),
+      read('src/ui/ParentGate.tsx'),
+      read('src/ui/Support.tsx'),
       read('src/styles/report.css'),
       read('src/styles/tactile.css'),
       read('src/main.tsx'),
