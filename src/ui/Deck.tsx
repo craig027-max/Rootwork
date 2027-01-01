@@ -1047,7 +1047,7 @@ export function Deck() {
                         askedKind,
                         answer: quizRecall?.beat.kind === 'word' ? quizAnswer : undefined,
                       })
-                    : deckStudyLead(root.root)}
+                    : deckStudyLead(root.root, quizRecall?.beat.kind)}
                 </p>
               ) : quizHero ? null : (
                 /* `lead` is static, authored curriculum content (only our own <b>

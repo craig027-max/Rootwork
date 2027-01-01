@@ -13,6 +13,8 @@ describe('child lesson / game / map unslop contracts', () => {
     expect(deck).toContain('findHintLine');
     expect(deck).toContain('Try again ›');
     expect(read('src/ui/deck/deckQuizHero.ts')).toContain('Tap what ${name} means.');
+    expect(read('src/ui/deck/deckQuizHero.ts')).toContain('Tap the word ${name} builds.');
+    expect(read('src/ui/Deck.tsx')).toContain('deckStudyLead(root.root, quizRecall?.beat.kind)');
   });
 
   it('fills Daily / Rush progress with transform, not width', () => {
