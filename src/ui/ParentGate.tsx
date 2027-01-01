@@ -3,6 +3,7 @@ import { useWondralStore } from '../app/store';
 import { grownupSumPrompt, makeGrownupSum, type GrownupSum } from '../core/parentGate';
 import { gateContinueLine } from '../core/parentPath';
 import { Button } from './components/Button';
+import { LinkRow } from './components/LinkRow';
 
 /**
  * Adult check in front of account, plan, and purchase screens.
@@ -91,9 +92,7 @@ export function ParentGate() {
       <Button type="submit" block>
         Continue
       </Button>
-      <Button type="button" variant="ghost" onClick={() => setView('home')}>
-        Back to learning
-      </Button>
+      <LinkRow onClick={() => setView('home')}>Back to learning</LinkRow>
     </form>
   );
 }

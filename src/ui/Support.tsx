@@ -1,7 +1,7 @@
 import { useWondralStore } from '../app/store';
 import { SUPPORT_EMAIL } from '../core/receipt';
-import { Button } from './components/Button';
 import { LegalLink } from './components/LegalLink';
+import { LinkRow } from './components/LinkRow';
 
 /**
  * Support — static, URL-addressable at /support. The customer-support URL
@@ -26,10 +26,8 @@ export function Support() {
       <p>
         See also our <LegalLink page="privacy" /> and <LegalLink page="terms" />.
       </p>
-      <div className="ww-row">
-        <Button variant="ghost" onClick={() => setView('home')}>
-          Back to learning
-        </Button>
+      <div className="ww-grownups-actions" data-screen="support-exits">
+        <LinkRow onClick={() => setView('home')}>Back to learning</LinkRow>
       </div>
     </article>
   );
