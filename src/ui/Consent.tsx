@@ -16,6 +16,10 @@ export function Consent() {
   const setProfile = useWondralStore((s) => s.setProfile);
   const setView = useWondralStore((s) => s.setView);
   const pendingUpgrade = useWondralStore((s) => s.pendingUpgrade);
+  const pendingRedeemIntent = useWondralStore((s) => s.pendingRedeemIntent);
+  const pendingRedeemCode = useWondralStore((s) => s.pendingRedeemCode);
+  const pendingRedeemEmail = useWondralStore((s) => s.pendingRedeemEmail);
+  const pendingRedeem = Boolean(pendingRedeemIntent || pendingRedeemCode || pendingRedeemEmail);
 
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -55,7 +59,7 @@ export function Consent() {
         consent covers the student profiles you create. We store only what’s needed to save learning
         progress.
       </p>
-      {pendingUpgrade ? (
+      {pendingUpgrade && !pendingRedeem ? (
         <p className="ww-muted" data-screen="consent-next">
           Next is the plan.
         </p>

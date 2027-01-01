@@ -539,4 +539,78 @@ describe('Go Premium returns to the plan', () => {
     expect(useWondralStore.getState().passwordResetHold).toBe(false);
     expect(useWondralStore.getState().view).toBe('paywall');
   });
+
+  it('keeps the plan through Have a code, then returns to Single Scholar', async () => {
+    await act(async () => {
+      useWondralStore.setState({
+        view: 'paywall',
+        parentGateAt: Date.now(),
+        pendingUpgrade: false,
+        pendingCheckout: false,
+        pendingRestore: false,
+      });
+    });
+    await show();
+    await clickText('Have a code?');
+    expect(useWondralStore.getState().view).toBe('redeem');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
+    expect(document.querySelector('[data-screen="redeem"]')).toBeTruthy();
+    expect(document.body.textContent).toContain('Back to the plan');
+    expect(document.body.textContent).not.toContain('$49');
+    const redeemButtons = [
+      ...(document.querySelector('[data-screen="redeem"]')?.querySelectorAll('button') ?? []),
+    ];
+    for (const button of redeemButtons) expect(button.className).not.toContain('btn-sm');
+
+    await clickText('Sign in to use code');
+    expect(useWondralStore.getState().view).toBe('auth');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
+    expect(useWondralStore.getState().pendingRedeemIntent).toBe(true);
+    expect(document.querySelector('[data-screen="upgrade-return"]')).toBeNull();
+    expect(document.body.textContent).not.toContain('$49');
+
+    await clickText('Back to learning');
+    expect(useWondralStore.getState().view).toBe('home');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+
+    await act(async () => {
+      useWondralStore.setState({
+        view: 'paywall',
+        parentGateAt: Date.now(),
+        pendingUpgrade: false,
+        pendingRedeemIntent: false,
+      });
+    });
+    await clickText('Have a code?');
+    await clickText('Back to the plan');
+    const plan = document.querySelector('[data-screen="paywall"]');
+    expect(plan?.textContent).toContain('Single Scholar');
+    expect(plan?.textContent).toContain('$49 / year');
+    expect(plan?.textContent).toContain('Purchases aren’t open yet');
+    expect(plan?.textContent).not.toContain('Choose');
+    expect(useWondralStore.getState().view).toBe('paywall');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+    expect(document.querySelector('[data-screen="parent-gate"]')).toBeNull();
+
+    await clickText('Parent account');
+    await clickText('Have a code?');
+    expect(useWondralStore.getState().view).toBe('redeem');
+    expect(document.body.textContent).not.toContain('Back to the plan');
+  });
+
+  it('leaves Parent account’s Have a code on its own path', async () => {
+    await act(async () => {
+      useWondralStore.setState({
+        view: 'grownups',
+        parentGateAt: Date.now(),
+        pendingUpgrade: false,
+      });
+    });
+    await show();
+    await clickText('Have a code?');
+    expect(useWondralStore.getState().view).toBe('redeem');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+    expect(document.body.textContent).not.toContain('Back to the plan');
+    expect(document.body.textContent).toContain('Parent account');
+  });
 });
