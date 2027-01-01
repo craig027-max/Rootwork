@@ -747,7 +747,7 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     const held = { code: code.trim().slice(0, 64), email: email.trim().slice(0, 254) };
     writePendingRedeem(held);
     writePendingRedeemIntent(true);
-    saveAuthIntent('redeem');
+    saveAuthIntent('redeem', { pendingPlan: get().pendingUpgrade });
     set({
       pendingRedeemCode: held.code || null,
       pendingRedeemEmail: held.email || null,
@@ -758,6 +758,8 @@ export const useWondralStore = create<WondralStore>((set, get) => ({
     writePendingRedeem(null);
     writePendingRedeemIntent(false);
     clearAuthIntent();
+    const s = get();
+    if (s.pendingUpgrade) saveAuthIntent('upgrade', { pendingCheckout: s.pendingCheckout });
     set({ pendingRedeemCode: null, pendingRedeemEmail: null, pendingRedeemIntent: false });
   },
   resumePendingRedeem: () => {
@@ -1203,7 +1205,7 @@ export function restorePersistedAuthIntent(): void {
   if (s.authStatus !== 'authenticated' || s.authUser?.isAnonymous) return;
   const detail = readAuthIntentDetail();
   if (!detail) return;
-  const { kind, pendingCheckout } = detail;
+  const { kind, pendingCheckout, pendingPlan } = detail;
   if (kind === 'upgrade' && !s.pendingUpgrade) {
     if (pendingCheckout) writePendingCheckout(true);
     writePendingUpgrade(true);
@@ -1221,6 +1223,11 @@ export function restorePersistedAuthIntent(): void {
   ) {
     writePendingRedeemIntent(true);
     useWondralStore.setState({ pendingRedeemIntent: true });
+    // Have a code? from the plan keeps Single Scholar waiting behind the code.
+    if (pendingPlan && !s.pendingUpgrade) {
+      writePendingUpgrade(true);
+      useWondralStore.setState({ pendingUpgrade: true });
+    }
   }
   consumeAuthIntent();
 }

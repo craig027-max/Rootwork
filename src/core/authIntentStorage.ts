@@ -10,18 +10,21 @@ type StoredAuthIntent = {
   exp: number;
   /** True when the parent tapped Choose Single Scholar before sign-up (upgrade only). */
   checkout?: boolean;
+  /** True when Have a code? started on the plan, so the plan is still waiting. */
+  plan?: boolean;
 };
 
 export type AuthIntentDetail = {
   kind: AuthIntentKind;
   pendingCheckout: boolean;
+  pendingPlan: boolean;
 };
 
 function readRaw(): StoredAuthIntent | null {
   try {
     const raw = globalThis.localStorage?.getItem(AUTH_INTENT_STORAGE_KEY);
     if (!raw) return null;
-    const v = JSON.parse(raw) as { kind?: unknown; exp?: unknown; checkout?: unknown };
+    const v = JSON.parse(raw) as { kind?: unknown; exp?: unknown; checkout?: unknown; plan?: unknown };
     if (v.kind !== 'upgrade' && v.kind !== 'restore' && v.kind !== 'redeem') {
       clearAuthIntent();
       return null;
@@ -33,7 +36,8 @@ function readRaw(): StoredAuthIntent | null {
     }
     const checkout =
       v.kind === 'upgrade' && v.checkout === true ? true : undefined;
-    return { kind: v.kind, exp, checkout };
+    const plan = v.kind === 'redeem' && v.plan === true ? true : undefined;
+    return { kind: v.kind, exp, checkout, plan };
   } catch {
     return null;
   }
@@ -42,7 +46,7 @@ function readRaw(): StoredAuthIntent | null {
 /** Save which grown-up flow should resume after the parent confirms their email. */
 export function saveAuthIntent(
   kind: AuthIntentKind,
-  opts?: { pendingCheckout?: boolean },
+  opts?: { pendingCheckout?: boolean; pendingPlan?: boolean },
 ): void {
   try {
     if (!globalThis.localStorage) return;
@@ -52,6 +56,9 @@ export function saveAuthIntent(
     const payload: StoredAuthIntent = { kind, exp };
     if (kind === 'upgrade' && opts?.pendingCheckout) {
       payload.checkout = true;
+    }
+    if (kind === 'redeem' && opts?.pendingPlan) {
+      payload.plan = true;
     }
     localStorage.setItem(AUTH_INTENT_STORAGE_KEY, JSON.stringify(payload));
   } catch {
@@ -76,13 +83,14 @@ export function readAuthIntent(): AuthIntentKind | null {
   return readRaw()?.kind ?? null;
 }
 
-/** Kind plus whether a Choose tap was held (upgrade only). */
+/** Kind plus whether a Choose tap or the plan was held. */
 export function readAuthIntentDetail(): AuthIntentDetail | null {
   const raw = readRaw();
   if (!raw) return null;
   return {
     kind: raw.kind,
     pendingCheckout: raw.kind === 'upgrade' && raw.checkout === true,
+    pendingPlan: raw.kind === 'redeem' && raw.plan === true,
   };
 }
 

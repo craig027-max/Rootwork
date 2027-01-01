@@ -374,7 +374,18 @@ export function Paywall() {
         <LinkRow disabled={checking} onClick={alreadyBought}>
           {checking ? 'Checking this account…' : 'Already bought?'}
         </LinkRow>
-        <LinkRow onClick={() => setView('redeem')}>Have a code?</LinkRow>
+        <LinkRow
+          onClick={() => {
+            // A parent who opened the code from the plan can come back.
+            // Parent account’s Have a code? stays its own path.
+            const store = useWondralStore.getState();
+            store.clearPendingRestore();
+            store.holdUpgrade();
+            setView('redeem');
+          }}
+        >
+          Have a code?
+        </LinkRow>
         <LinkRow onClick={() => setView('grownups')}>Parent account</LinkRow>
         <LinkRow onClick={() => setView('home')}>Back to learning</LinkRow>
       </div>

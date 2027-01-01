@@ -23,6 +23,7 @@ export function Redeem() {
   const authUser = useWondralStore((s) => s.authUser);
   const setView = useWondralStore((s) => s.setView);
   const confirmToken = useWondralStore((s) => s.confirmToken);
+  const pendingUpgrade = useWondralStore((s) => s.pendingUpgrade);
   const online = useOnline();
   const [code, setCode] = useState(() => useWondralStore.getState().pendingRedeemCode ?? '');
   const [email, setEmail] = useState(() => useWondralStore.getState().pendingRedeemEmail ?? '');
@@ -53,6 +54,7 @@ export function Redeem() {
       if (redeemMessage(result, '')?.error) pulseCodeShake();
       if (result.status === 'redeemed' || result.status === 'already_active') {
         const store = useWondralStore.getState();
+        store.clearPendingUpgrade();
         const parentId = store.authUser && !store.authUser.isAnonymous ? store.authUser.id : null;
         if (parentId) {
           try {
@@ -67,10 +69,18 @@ export function Redeem() {
 
   function goSignIn(mode: 'sign-in' | 'sign-up') {
     const store = useWondralStore.getState();
-    store.clearPendingUpgrade();
     store.clearPendingRestore();
     store.holdRedeem(code, email);
     store.openAuth(mode);
+  }
+
+  function backToPlan() {
+    const store = useWondralStore.getState();
+    store.clearPendingRedeem();
+    if (store.resumePendingUpgrade()) return;
+    // Signed out, the plan is on screen again. Sign in holds the plan itself.
+    store.clearPendingUpgrade();
+    store.setView('paywall');
   }
 
   async function submit(e: FormEvent) {
@@ -222,7 +232,12 @@ export function Redeem() {
             {signedIn ? 'Go to dashboard' : 'Parent account'}
           </Button>
         ) : (
-          <LinkRow onClick={() => setView('grownups')}>Parent account</LinkRow>
+          <>
+            {pendingUpgrade ? (
+              <LinkRow onClick={backToPlan}>Back to the plan</LinkRow>
+            ) : null}
+            <LinkRow onClick={() => setView('grownups')}>Parent account</LinkRow>
+          </>
         )}
         <LinkRow onClick={() => setView('home')}>Back to learning</LinkRow>
       </div>

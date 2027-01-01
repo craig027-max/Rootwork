@@ -44,9 +44,17 @@ describe('authIntentStorage', () => {
     expect(raw).not.toContain('@');
     const parsed = JSON.parse(raw) as { kind: string; checkout?: boolean };
     expect(parsed.checkout).toBe(true);
-    expect(readAuthIntentDetail()).toEqual({ kind: 'upgrade', pendingCheckout: true });
+    expect(readAuthIntentDetail()).toEqual({
+      kind: 'upgrade',
+      pendingCheckout: true,
+      pendingPlan: false,
+    });
     clearAuthIntentPendingCheckout();
-    expect(readAuthIntentDetail()).toEqual({ kind: 'upgrade', pendingCheckout: false });
+    expect(readAuthIntentDetail()).toEqual({
+      kind: 'upgrade',
+      pendingCheckout: false,
+      pendingPlan: false,
+    });
   });
 
   it('round-trips upgrade, restore, and redeem', () => {
@@ -56,6 +64,18 @@ describe('authIntentStorage', () => {
     saveAuthIntent('redeem');
     expect(consumeAuthIntent()).toBe('redeem');
     expect(readAuthIntent()).toBeNull();
+  });
+
+  it('can hold the plan on a redeem intent without storing the code', () => {
+    saveAuthIntent('redeem', { pendingPlan: true });
+    const raw = localStorage.getItem(AUTH_INTENT_STORAGE_KEY)!;
+    expect(raw).not.toContain('@');
+    expect(raw).not.toContain('WW-');
+    expect(readAuthIntentDetail()).toEqual({
+      kind: 'redeem',
+      pendingCheckout: false,
+      pendingPlan: true,
+    });
   });
 
   it('expires after the two-hour TTL', () => {

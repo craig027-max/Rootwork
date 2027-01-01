@@ -203,6 +203,29 @@ describe('email confirmation resumes grown-up checkout intents', () => {
     clearAuthIntent();
   });
 
+  it('keeps the plan waiting when a code from the plan is confirmed by email', async () => {
+    saveAuthIntent('redeem', { pendingPlan: true });
+    await act(async () => {
+      useWondralStore.getState().applyAuthUser({
+        id: 'parent_1',
+        email: 'parent@example.com',
+        is_anonymous: false,
+      } as User);
+      restorePersistedAuthIntent();
+      await loadAccountAfterSignIn();
+    });
+    expect(useWondralStore.getState().pendingRedeemIntent).toBe(true);
+    expect(useWondralStore.getState().pendingUpgrade).toBe(true);
+    expect(useWondralStore.getState().view).toBe('consent');
+    await act(async () => {
+      useWondralStore.getState().passParentGate();
+    });
+    await show();
+    expect(document.body.textContent).toContain('Parental consent');
+    expect(document.querySelector('[data-screen="consent-next"]')).toBeNull();
+    expect(document.body.textContent).not.toContain('$49');
+  });
+
   it('does not send an upgrade parent back to kid home', async () => {
     await arriveFromEmailConfirm();
     expect(useWondralStore.getState().view).toBe('consent');

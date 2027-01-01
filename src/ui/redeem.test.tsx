@@ -235,6 +235,7 @@ describe('/redeem', () => {
     expect(document.querySelector('[data-screen="paywall"]')).toBeTruthy();
     await click('Have a code?');
     expect(useWondralStore.getState().view).toBe('redeem');
+    expect(document.body.textContent).toContain('Back to the plan');
     await click('Parent account');
     expect(document.querySelector('[data-screen="grownups"]')).toBeTruthy();
     await click('Have a code?');

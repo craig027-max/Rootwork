@@ -25,10 +25,11 @@ function isEmailNotConfirmed(err: unknown): boolean {
 
 function persistAuthIntentFromStore(): void {
   const s = useWondralStore.getState();
-  if (s.pendingUpgrade)
+  if (s.pendingRedeemCode || s.pendingRedeemEmail || s.pendingRedeemIntent)
+    saveAuthIntent('redeem', { pendingPlan: s.pendingUpgrade });
+  else if (s.pendingUpgrade)
     saveAuthIntent('upgrade', { pendingCheckout: s.pendingCheckout });
   else if (s.pendingRestore) saveAuthIntent('restore');
-  else if (s.pendingRedeemCode || s.pendingRedeemEmail || s.pendingRedeemIntent) saveAuthIntent('redeem');
 }
 
 /**
@@ -42,6 +43,10 @@ export function AuthScreen() {
   const passwordRecovery = useWondralStore((s) => s.passwordRecovery);
   const pendingUpgrade = useWondralStore((s) => s.pendingUpgrade);
   const pendingRestore = useWondralStore((s) => s.pendingRestore);
+  const pendingRedeemIntent = useWondralStore((s) => s.pendingRedeemIntent);
+  const pendingRedeemCode = useWondralStore((s) => s.pendingRedeemCode);
+  const pendingRedeemEmail = useWondralStore((s) => s.pendingRedeemEmail);
+  const pendingRedeem = Boolean(pendingRedeemIntent || pendingRedeemCode || pendingRedeemEmail);
   const checkoutNotice = useWondralStore((s) => s.checkoutNotice);
   const authIntent = useWondralStore((s) => s.authIntent);
   const sessionExpiredReauth = useWondralStore((s) => s.sessionExpiredReauth);
@@ -209,15 +214,15 @@ export function AuthScreen() {
         <p className="ww-muted" data-screen="session-expired-return">
           Sign-in expired. Sign in again to return to the plan.
         </p>
-      ) : pendingUpgrade && passwordRecovery ? (
+      ) : pendingUpgrade && !pendingRedeem && passwordRecovery ? (
         <p className="ww-muted" data-screen="upgrade-return">
           Set a new password, then back to the plan.
         </p>
-      ) : pendingUpgrade && mode === 'forgot' ? (
+      ) : pendingUpgrade && !pendingRedeem && mode === 'forgot' ? (
         <p className="ww-muted" data-screen="upgrade-return">
           Reset the password, then back to the plan.
         </p>
-      ) : pendingUpgrade && !passwordRecovery && mode !== 'forgot' ? (
+      ) : pendingUpgrade && !pendingRedeem && !passwordRecovery && mode !== 'forgot' ? (
         <p className="ww-muted" data-screen="upgrade-return">
           {mode === 'sign-up' ? 'Create the account, then back to the plan.' : 'Sign in, then back to the plan.'}
         </p>
