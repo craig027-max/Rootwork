@@ -62,6 +62,7 @@ import {
   repeatQuestionKey,
 } from '../core/repeatMiss';
 import { useRepeatMiss } from './useRepeatMiss';
+import { prefetchRootClips } from '../core/speak';
 
 /**
  * Root Rush — the full-screen jewel-themed quiz overlay, ported from the design
@@ -247,6 +248,12 @@ export function RootRush() {
   }, [avail, pool, runSeed]);
 
   const q = onExtra && extra ? extra : questions[qi];
+  const upcomingRush = questions[qi + 1];
+
+  useEffect(() => {
+    if (q) prefetchRootClips(q.root.root);
+    if (upcomingRush) prefetchRootClips(upcomingRush.root.root);
+  }, [q, upcomingRush]);
   const answered = picked !== null;
   const answeredCorrect = answered && q ? (q.opts[picked!]?.ok ?? false) : false;
   const isLast = qi + 1 >= questions.length;

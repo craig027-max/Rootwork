@@ -32,9 +32,11 @@ type RemoteStats = GameStats | null | 'unavailable';
 
 let remoteUnavailable = false;
 const pushTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const retryCounts = new Map<string, number>();
 let onMerged: ((studentId: string | null, stats: GameStats) => void) | null = null;
 
 const PUSH_DELAY_MS = 250;
+const MAX_STATS_RETRIES = 3;
 
 function timerKey(studentId: string | null): string {
   return studentId ?? '';
@@ -88,6 +90,7 @@ export function resetLearnerStatsSyncForTests(): void {
   remoteUnavailable = false;
   for (const timer of pushTimers.values()) clearTimeout(timer);
   pushTimers.clear();
+  retryCounts.clear();
   onMerged = null;
 }
 
@@ -223,9 +226,21 @@ export function scheduleLearnerStatsPush(studentId: string | null, stats: GameSt
     void (async () => {
       try {
         const merged = await reconcileLearnerStats(studentId, stats);
+        retryCounts.delete(key);
         if (!statsEqual(stats, merged)) onMerged?.(studentId, merged);
       } catch (err) {
         console.warn('[stats] sync failed', err);
+        const n = (retryCounts.get(key) ?? 0) + 1;
+        if (n <= MAX_STATS_RETRIES) {
+          retryCounts.set(key, n);
+          const retry = setTimeout(() => {
+            pushTimers.delete(key);
+            scheduleLearnerStatsPush(studentId, stats);
+          }, 400 * 2 ** (n - 1));
+          pushTimers.set(key, retry);
+        } else {
+          retryCounts.delete(key);
+        }
       }
     })();
   }, PUSH_DELAY_MS);

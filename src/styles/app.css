@@ -4869,3 +4869,64 @@ button.ww-schip:focus-visible {
 .ww-test-legend {
   margin-top: 6px;
 }
+
+/* Instant pressed-state: transform lands in under 100ms. Hover stays on --dur-fast. */
+.btn:active:not(:disabled),
+.chip:active:not(:disabled),
+.quiz-tile:active:not(.is-locked),
+.ww-menu-row:active,
+.ww-word:active,
+.ww-recall-opt:active,
+.ww-ichip:active,
+.ww-hear:active,
+.ww-nav-btn:active:not(:disabled),
+.ww-scene-tap:active,
+.ww-deck-back:active,
+.ww-brand:active,
+.ww-index-x:active,
+.ww-dash-link:active,
+.ww-student-start:active,
+.ww-how-toggle:active,
+.ww-link-row:active,
+.ww-schip.is-tap:active,
+.ww-garden-bed:active,
+.ww-for-grownups button:active {
+  transition-duration: var(--dur-press);
+}
+.ww-brand:active,
+.ww-deck-back:active,
+.ww-index-x:active,
+.ww-dash-link:active,
+.ww-how-toggle:active,
+.ww-link-row:active,
+.ww-schip.is-tap:active,
+.chip:active:not(:disabled),
+.quiz-tile:active:not(.is-locked) {
+  transform: scale(0.98);
+}
+.ww-count-skel {
+  display: inline-block;
+  min-width: 7.5rem;
+  min-height: 10px;
+  vertical-align: middle;
+}
+
+/* Short transition between lesson screens — hides the next card's first paint. */
+@keyframes ww-lesson-in {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ww-view-enter,
+.ww-lesson-enter {
+  animation: ww-lesson-in var(--dur-lesson) var(--ease-snap);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-view-enter,
+  .ww-lesson-enter {
+    animation: none;
+  }
+}

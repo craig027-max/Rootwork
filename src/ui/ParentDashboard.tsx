@@ -5,6 +5,7 @@ import { accessTerm, dashboardNotice } from '../core/accessTerm';
 import { isEntitlementActive, seatLimit } from '../core/entitlement';
 import { hydrateActiveStudent } from '../core/hydrate';
 import { getAllStudentProgress } from '../core/progress';
+import { readDashboardCounts, writeDashboardCounts } from '../core/dashboardCounts';
 import { paywallCarryOverLine } from '../core/paywallSummary';
 import { getLatestReceipt, type StoredReceipt } from '../core/receipts';
 import { pollLatestReceipt } from '../core/receiptWatch';
@@ -15,6 +16,7 @@ import { Chip } from './components/Chip';
 import { ReceiptPanel } from './ReceiptPanel';
 import { ReceiptSkeleton } from './ReceiptSkeleton';
 import { ParentDashboardSkeleton } from './ParentDashboardSkeleton';
+import { Skeleton } from './components/Skeleton';
 import { LegalLink } from './components/LegalLink';
 
 type InlineAction = { studentId: string; mode: 'rename' | 'remove' };
@@ -76,7 +78,13 @@ export function ParentDashboard() {
   const seats = seatLimit(entitlement);
   const atSeatCap = students.length >= seats;
 
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  const parentId = authUser && !authUser.isAnonymous ? authUser.id : null;
+  const [counts, setCounts] = useState<Record<string, number>>(() =>
+    parentId ? (readDashboardCounts(parentId) ?? {}) : {},
+  );
+  const [countsReady, setCountsReady] = useState(() =>
+    !parentId || Boolean(readDashboardCounts(parentId)),
+  );
   const [nickname, setNickname] = useState('');
   const [avatar, setAvatar] = useState<string>(DEFAULT_AVATAR);
   const [busy, setBusy] = useState(false);
@@ -115,6 +123,7 @@ export function ParentDashboard() {
   }, [authUser, purchaseReturn, receiptAttempt]);
 
   useEffect(() => {
+    if (!parentId) return;
     let cancelled = false;
     void (async () => {
       try {
@@ -125,14 +134,17 @@ export function ParentDashboard() {
           if (r.completed && r.student_id) c[r.student_id] = (c[r.student_id] ?? 0) + 1;
         }
         setCounts(c);
+        setCountsReady(true);
+        writeDashboardCounts(parentId, c);
       } catch {
         // best-effort — dashboard still works without counts
+        if (!cancelled) setCountsReady(true);
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [students.length]);
+  }, [students.length, parentId]);
 
   useEffect(() => {
     if (inline?.mode !== 'rename') return;
@@ -300,8 +312,14 @@ export function ParentDashboard() {
                   <span className="ww-student-copy">
                     <strong className="ww-student-name">{stu.nickname}</strong>
                     <span className="ww-lock">
-                      {counts[stu.id] ?? 0} roots learned
-                      {activeStudentId === stu.id ? ' · Now learning' : ''}
+                      {countsReady ? (
+                        <>
+                          {counts[stu.id] ?? 0} roots learned
+                          {activeStudentId === stu.id ? ' · Now learning' : ''}
+                        </>
+                      ) : (
+                        <Skeleton className="ww-skel-line xs ww-count-skel" />
+                      )}
                     </span>
                   </span>
                   <span className="ww-student-start-go">

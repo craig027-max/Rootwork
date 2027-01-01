@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useWondralStore } from '../app/store';
 import { useEntitledForDisplay } from '../app/hooks';
 import { ROOTS, rootId, isRootOpenable, type TierNum } from '../data/roots';
@@ -28,6 +28,7 @@ import {
   isDailyResumeItem,
   freeSetFinished,
   isNextPlayHome,
+  nextPlayRoot,
   isResumeTier,
   isMissProgressTier,
   listHeading,
@@ -45,6 +46,7 @@ import { buildDetailVM } from './home/detailVM';
 import { RootIndex } from './deck/RootIndex';
 import { dailyDonePrimary, learnNextAction, rushLearnReady } from './modes/modeHandoff';
 import { liveStreakCount, streakHold } from '../core/stats';
+import { prefetchRootClips } from '../core/speak';
 import { buildProfileProgress } from './home/profileProgress';
 import {
   buildTodayProgress,
@@ -71,6 +73,7 @@ export function Home() {
   const setSelectedTier = useWondralStore((s) => s.setSelectedTier);
   const choseMode = hasChosenMode(stats);
   const nextPlay = isNextPlayHome(completed, entitled, { choseMode });
+  const upcomingPlay = nextPlayRoot(completed, entitled);
   const currentTier = pickCurrentTier(completed, entitled);
   const rushBest = rushBestLabel(stats);
   const day = localDayKey();
@@ -193,6 +196,10 @@ export function Home() {
   const allItems = [...items, ...tucked];
   const [picked, setPicked] = useState<number | null>(null);
   const [indexOpen, setIndexOpen] = useState(false);
+  useEffect(() => {
+    if (upcomingPlay) prefetchRootClips(upcomingPlay.root);
+    if (dailyNext) prefetchRootClips(dailyNext.root);
+  }, [upcomingPlay, dailyNext]);
   const selectedIndex = homeSelectedIndex(picked, items, currentTier, {
     dailyResume: dailyResumeQi != null,
     dailyDone,

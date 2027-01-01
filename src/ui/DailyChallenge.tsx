@@ -48,6 +48,7 @@ import {
 import { learnedRootToday, listRushMissAsked, listRushMissRemember, rootLabel } from './home/todayProgress';
 import { samplePeekLabel } from './home/samplePeek';
 import { lessonPlayed, shownLineMean } from '../core/playedMean';
+import { prefetchRootClips } from '../core/speak';
 import { wordBuilderForCorrectAnswer } from '../core/wordBuilder';
 import { TactileCheckmark } from './components/TactileCheckmark';
 import { WordBuilderMoment } from './components/WordBuilderMoment';
@@ -187,6 +188,12 @@ export function DailyChallenge() {
   const bankedRef = useRef(false);
 
   const root = onExtra && extra ? extra.root : deal[qi];
+  const upcomingDaily = deal[qi + 1];
+
+  useEffect(() => {
+    if (root) prefetchRootClips(root.root);
+    if (upcomingDaily) prefetchRootClips(upcomingDaily.root);
+  }, [root, upcomingDaily]);
   const wordFace =
     root && beat?.kind === 'word'
       ? whichWordPrompt(root, beat.opts.find((o) => o.ok)?.label ?? beat.word ?? '')

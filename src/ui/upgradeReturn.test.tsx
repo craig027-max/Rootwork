@@ -441,7 +441,7 @@ describe('Go Premium returns to the plan', () => {
       stripe_customer_id: 'cus_test',
       stripe_payment_intent_id: 'pi_test',
       granted_at: '2026-01-01T00:00:00.000Z',
-      expires_at: '2027-01-01T00:00:00.000Z',
+      expires_at: '2028-01-01T00:00:00.000Z',
       created_at: '2026-01-01T00:00:00.000Z',
       updated_at: '2026-01-01T00:00:00.000Z',
     };
