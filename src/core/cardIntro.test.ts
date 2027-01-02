@@ -424,7 +424,10 @@ describe('a new card gives context before the questions', () => {
     expect(short).toMatch(/\.ww-card-actions \.btn\.ww-intro-go\s*\{[^}]*min-height:\s*56px/);
     expect(short).not.toMatch(/\.ww-intro\s*\{[^}]*display:\s*none/);
     const stacked = mediaBlock(css, 'max-width: 820px');
-    expect(stacked).toMatch(/\.ww-card2\.is-intro \.ww-scene2\s*\{[^}]*min-height:\s*96px/);
+    expect(stacked).toMatch(/\.ww-scene2\s*\{[^}]*min-height:\s*140px/);
+    expect(stacked).toMatch(/\.ww-scene2\s*\{[^}]*height:\s*clamp\(140px,\s*26svh,\s*200px\)/);
+    expect(stacked).not.toMatch(/\.ww-card2\.is-intro \.ww-scene2/);
+    expect(css).not.toMatch(/\.ww-card2\.is-intro \.ww-scene2\s*\{[^}]*min-height:\s*96px/);
     expect(stacked).toMatch(/\.ww-intro,\s*\.ww-intro p\s*\{[^}]*display:\s*block/);
   });
 });

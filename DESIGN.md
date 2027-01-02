@@ -295,6 +295,7 @@ Reserve height before the canvas paints so the lesson does not jump.
 | Deck scene `.ww-scene` | `height: clamp(180px, 32vh, 280px)` |
 | Home preview `.ww-detail-scene` | `height: 168px` |
 | Lesson scene `.ww-scene2` | `aspect-ratio: 16 / 9`, `min-height: 180px`, `max-height: min(280px, 36svh)` |
+| Phone stacked lesson / intro `.ww-scene2` | `height: clamp(140px, 26svh, 200px)`, `min-height: 140px`. Intro uses the same lock so Show the questions does not jump. |
 | Quiz scene `.q-scene` | `aspect-ratio: 16 / 9`, `min-height: 120px`, `max-height: min(180px, 24svh)` |
 | Short window (`max-height: 520px`) | Deck scene 72px; quiz scene 64px. Height is explicit. |
 
