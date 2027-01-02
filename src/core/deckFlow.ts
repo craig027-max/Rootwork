@@ -722,12 +722,14 @@ export function hearHoldHidesMean(opts: {
  * The teach card still says "foe toh · light". "What does this root mean?"
  * must not keep light on that line — the speaker they just used would
  * answer the quiz. The spoken sound stays, unless that sound is the
- * tile (AIR-oh over air, PYRE over Pyre). Which-word and school-word
- * questions pass `askingMean` false, unless the school word is the
- * meaning (Equal). The root meaning there is a hint, not the answer
- * tile — unless that meaning is already in the gloss (life inside
- * "a person's life", light inside "sunlight"). Find keeps
+ * tile (AIR-oh over air, PYRE over Pyre). Which-word questions pass
+ * `askingMean` false, unless the school word is the meaning (Equal).
+ * The root meaning there is a hint, not the answer tile. Find keeps
  * `wordRootHearHold`.
+ *
+ * A gloss, piece, or pieces question is about a different thing than
+ * the root. The leftover Hear line (`ah kwuh · water`) must not sit
+ * over "what does -arium mean?".
  */
 export function hearHoldWhileAsking(opts: {
   hearFinished: boolean;
@@ -737,9 +739,12 @@ export function hearHoldWhileAsking(opts: {
   mean: string;
   /** True when the open question's correct tile is this root's meaning. */
   askingMean: boolean;
+  /** True when the question names a school word, piece, or pieces. */
+  askingOther?: boolean;
   /** Correct tile. A piece of the hold that spells it comes off. */
   answer?: string | null;
 }): { line: string | null } {
+  if (opts.askingOther) return { line: null };
   const held = holdHearAfterClip(opts);
   if (!held.line) return { line: held.line };
   const answer = opts.answer?.replace(/\s+/g, ' ').trim() ?? '';

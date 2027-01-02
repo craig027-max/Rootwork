@@ -25,6 +25,8 @@ describe('after Hear clip: hold spoken-sound + meaning, one next tap', () => {
   it('keeps spoken-sound + meaning on the card after Listening… ends', () => {
     expect(deck).toContain('hearHoldWhileAsking');
     expect(deck).toContain('hearHoldHidesMean');
+    expect(deck).toContain('askingOther:');
+    expect(deck).toContain("quizRecall?.beat.kind === 'part'");
     expect(deck).toContain('hearHold.line');
     expect(deck).toContain('ww-listen-hold');
     expect(deck).toContain("watchCurrentClip(true, 'hear')");
