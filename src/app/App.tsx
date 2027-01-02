@@ -3,6 +3,12 @@ import '../styles/app.css';
 import { useWondralStore } from './store';
 import { pathForView, viewForPath } from './routes';
 import {
+  isLessonView,
+  lessonHistoryAction,
+  lessonHistoryState,
+  viewFromHistoryState,
+} from './lessonHistory';
+import {
   consumeCheckoutReturn,
   noticeAfterUnlockMiss,
   pollEntitlementUnlock,
@@ -244,15 +250,43 @@ export function App() {
 
   // The legal and support pages are the only URL-addressable views: keep the
   // address bar in sync as the view changes, and honor back/forward between
-  // them and the app.
+  // them and the app. Lesson views stay at `/` but take a history entry so
+  // the phone Back button returns Home instead of leaving the site.
   useEffect(() => {
     const path = pathForView(view);
-    if (path && location.pathname !== path) history.pushState(null, '', path);
-    else if (!path && viewForPath(location.pathname)) history.pushState(null, '', '/');
+    if (path && location.pathname !== path) {
+      history.pushState(null, '', path);
+      return;
+    }
+    if (!path && viewForPath(location.pathname)) {
+      history.pushState(null, '', '/');
+      return;
+    }
+    const action = lessonHistoryAction({
+      view,
+      historyView: viewFromHistoryState(history.state),
+    });
+    if (action.type === 'push') history.pushState(lessonHistoryState(action.view), '', '/');
+    else if (action.type === 'replace') history.replaceState(lessonHistoryState(action.view), '', '/');
+    else if (action.type === 'back') history.back();
   }, [view]);
 
   useEffect(() => {
-    const onPop = () => setView(viewForPath(location.pathname) ?? 'home');
+    const onPop = () => {
+      const routed = viewForPath(location.pathname);
+      if (routed) {
+        setView(routed);
+        return;
+      }
+      const store = useWondralStore.getState();
+      // Phone Back from a lesson: close it and stay on Home. Do not follow
+      // the browser off the site.
+      if (isLessonView(store.view) || store.currentRootId) {
+        store.closeRoot();
+        return;
+      }
+      setView('home');
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [setView]);
