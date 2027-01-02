@@ -1022,6 +1022,20 @@ describe('after Hear clip: hold spoken-sound + meaning until next tap', () => {
     );
   });
 
+  it('drops the leftover root Hear line on a piece, pieces, or school-word question', () => {
+    const aqua = {
+      hearFinished: true,
+      listening: false,
+      won: false,
+      say: 'AH-kwuh',
+      mean: 'water',
+      askingMean: false,
+    };
+    expect(hearHoldWhileAsking(aqua).line).toBe('ah kwuh · water');
+    expect(hearHoldWhileAsking({ ...aqua, askingOther: true }).line).toBeNull();
+    expect(hearHoldWhileAsking({ ...aqua, askingMean: true }).line).toBe('ah kwuh');
+  });
+
   it('I-know-this then continues Geo → Photo → Aqua — no Rush dump', () => {
     const hops = [
       [geo, photo, 'jee oh · earth', 'Yes — Geo means earth.'],

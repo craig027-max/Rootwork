@@ -494,6 +494,12 @@ export function Deck() {
           mean: card.mean,
           answer: quizAnswer,
         }),
+    askingOther:
+      !introducing &&
+      !finding &&
+      (quizRecall?.beat.kind === 'gloss' ||
+        quizRecall?.beat.kind === 'part' ||
+        quizRecall?.beat.kind === 'build'),
     answer: finding || introducing ? undefined : quizAnswer,
   });
   const cardRecall = recall && recall.rootId === id ? recall : null;
