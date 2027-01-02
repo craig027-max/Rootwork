@@ -567,6 +567,7 @@ describe('Go Premium returns to the plan', () => {
     expect(useWondralStore.getState().pendingUpgrade).toBe(true);
     expect(useWondralStore.getState().pendingRedeemIntent).toBe(true);
     expect(document.querySelector('[data-screen="upgrade-return"]')).toBeNull();
+    expect(document.body.textContent).not.toContain('Back to the plan');
     expect(document.body.textContent).not.toContain('$49');
 
     await clickText('Back to learning');
@@ -596,6 +597,85 @@ describe('Go Premium returns to the plan', () => {
     await clickText('Have a code?');
     expect(useWondralStore.getState().view).toBe('redeem');
     expect(document.body.textContent).not.toContain('Back to the plan');
+  });
+
+  it('returns Sign in, Create account, Already bought, and Forgot password to the plan', async () => {
+    await act(async () => {
+      useWondralStore.setState({
+        view: 'paywall',
+        parentGateAt: Date.now(),
+        pendingUpgrade: false,
+        pendingCheckout: false,
+        pendingRestore: false,
+      });
+    });
+    await show();
+
+    await clickText('Sign in');
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
+      'Sign in, then back to the plan.',
+    );
+    expect(document.body.textContent).toContain('Back to the plan');
+    expect(document.body.textContent).not.toContain('$49');
+    const signInExits = [
+      ...(document.querySelector('[data-screen="auth"]')?.querySelectorAll('button') ?? []),
+    ];
+    for (const button of signInExits) expect(button.className).not.toContain('btn-sm');
+    await clickText('Back to the plan');
+    let plan = document.querySelector('[data-screen="paywall"]');
+    expect(plan?.textContent).toContain('Single Scholar');
+    expect(plan?.textContent).toContain('$49 / year');
+    expect(plan?.textContent).toContain('Purchases aren’t open yet');
+    expect(plan?.textContent).not.toContain('Choose');
+    expect(useWondralStore.getState().view).toBe('paywall');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+    expect(document.querySelector('[data-screen="parent-gate"]')).toBeNull();
+
+    await clickText('Create account');
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toContain(
+      'Create the account, then back to the plan.',
+    );
+    expect(document.body.textContent).toContain('Back to the plan');
+    expect(document.body.textContent).not.toContain('$49');
+    await clickText('Back to the plan');
+    plan = document.querySelector('[data-screen="paywall"]');
+    expect(plan?.textContent).toContain('$49 / year');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+
+    await clickText('Already bought?');
+    expect(document.querySelector('[data-screen="restore-return"]')?.textContent).toContain(
+      'look up a purchase',
+    );
+    expect(document.body.textContent).toContain('Back to the plan');
+    expect(document.body.textContent).not.toContain('$49');
+    await clickText('Back to the plan');
+    plan = document.querySelector('[data-screen="paywall"]');
+    expect(plan?.textContent).toContain('Single Scholar');
+    expect(plan?.textContent).toContain('Purchases aren’t open yet');
+    expect(useWondralStore.getState().pendingRestore).toBe(false);
+    expect(useWondralStore.getState().view).toBe('paywall');
+
+    await clickText('Sign in');
+    await clickText('Forgot password?');
+    expect(document.querySelector('[data-screen="upgrade-return"]')?.textContent).toBe(
+      'Reset the password, then back to the plan.',
+    );
+    expect(document.body.textContent).toContain('Back to sign in');
+    expect(document.body.textContent).toContain('Back to the plan');
+    expect(document.body.textContent).not.toContain('$49');
+    await clickText('Back to the plan');
+    plan = document.querySelector('[data-screen="paywall"]');
+    expect(plan?.textContent).toContain('$49 / year');
+    expect(plan?.textContent).not.toContain('Choose');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
+    expect(document.querySelector('[data-screen="parent-gate"]')).toBeNull();
+
+    await clickText('Parent account');
+    await clickText('Sign in');
+    expect(document.querySelector('[data-screen="upgrade-return"]')).toBeNull();
+    expect(document.body.textContent).not.toContain('Back to the plan');
+    expect(document.body.textContent).toContain('Back to learning');
+    expect(useWondralStore.getState().pendingUpgrade).toBe(false);
   });
 
   it('leaves Parent account’s Have a code on its own path', async () => {

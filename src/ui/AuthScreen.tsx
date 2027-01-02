@@ -109,6 +109,15 @@ export function AuthScreen() {
     setView('home');
   }
 
+  function backToPlan() {
+    const store = useWondralStore.getState();
+    // Have a code? stays on the code path. The plan is waiting behind it.
+    if (store.pendingRedeemCode || store.pendingRedeemEmail || store.pendingRedeemIntent) return;
+    store.clearPendingRestore();
+    store.clearPendingUpgrade();
+    store.setView('paywall');
+  }
+
   async function resendConfirmation() {
     const address = email.trim();
     if (!address) {
@@ -180,6 +189,9 @@ export function AuthScreen() {
     }
   }
 
+  const canReturnToPlan =
+    (pendingUpgrade || pendingRestore) && !pendingRedeem && !passwordRecovery;
+
   if (!hasSupabaseConfig) {
     return (
       <div className="ww-form ww-auth" data-screen="auth-unavailable">
@@ -189,6 +201,7 @@ export function AuthScreen() {
           Parent accounts aren’t available in this preview. The free starter roots still work.
         </p>
         <div className="ww-auth-exits">
+          {canReturnToPlan ? <LinkRow onClick={backToPlan}>Back to the plan</LinkRow> : null}
           <LinkRow onClick={() => setView('home')}>Back to learning</LinkRow>
         </div>
       </div>
@@ -366,6 +379,7 @@ export function AuthScreen() {
         {!passwordRecovery && mode === 'forgot' ? (
           <LinkRow onClick={() => switchMode('sign-in')}>Back to sign in</LinkRow>
         ) : null}
+        {canReturnToPlan ? <LinkRow onClick={backToPlan}>Back to the plan</LinkRow> : null}
         <LinkRow onClick={() => setView('home')}>Back to learning</LinkRow>
       </div>
     </form>
