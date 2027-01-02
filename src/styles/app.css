@@ -3379,10 +3379,6 @@ button.ww-schip:focus-visible {
   .ww-hero-text {
     padding: 8px 14px 6px;
   }
-  .ww-card2.is-intro .ww-scene2 {
-    min-height: 96px;
-    height: clamp(96px, 18svh, 140px);
-  }
   .ww-intro,
   .ww-intro p {
     display: block;
